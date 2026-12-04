@@ -28,7 +28,7 @@ layout: default
             <span>{% include read-time.html content=page.content %}</span>
             {%- if page.tags.size > 0 %}
             <span class="post-meta-sep">&middot;</span>
-            <span class="post-header-tags">{%- for tag in page.tags %}#{{ tag | downcase }}{%- unless forloop.last %} {%- endunless -%}{%- endfor %}</span>
+            <span class="post-header-tags">{%- for tag in page.tags %}<a class="post-header-tag" href="{{ '/tags/' | relative_url }}#tag-{{ tag | slugify }}">#{{ tag | downcase }}</a>{%- endfor %}</span>
             {%- endif %}
           </div>
         </div>

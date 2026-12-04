@@ -35,7 +35,9 @@ exclude:
     "scripts",
     "pagefind.yml",
     ".github",
-    "Rakefile"
+    "Rakefile",
+    "PRODUCT.md",
+    "DESIGN.md"
   ]
 timezone: Asia/Seoul
 

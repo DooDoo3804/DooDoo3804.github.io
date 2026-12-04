@@ -208,8 +208,21 @@ code, kbd, pre, samp, .code-lang-label {
 }
 
 .post-header-tags {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+}
+
+.post-header-tag,
+.post-header-tag:hover,
+.post-header-tag:focus {
     color: var(--accent-primary);
-    word-spacing: 4px;
+    text-decoration: none;
+}
+
+.post-header-tag:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 .post-updated {

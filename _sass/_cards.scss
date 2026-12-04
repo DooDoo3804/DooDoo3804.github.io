@@ -77,21 +77,16 @@
     font-size: 13px;
     font-weight: 400; // JetBrains Mono는 400만 로드 — 기존 500은 400 폴백 렌더 중이라 정규화(시각 불변)
     text-transform: none;
-    cursor: pointer;
+    text-decoration: none;
     transition: all 0.15s;
 }
 
-.category-btn:hover {
+.category-btn:hover,
+.category-btn:focus-visible {
+    text-decoration: none;
     background: rgba(var(--accent-color-raw), 0.06);
     border-color: var(--accent-primary);
     color: var(--text-primary);
-}
-
-.category-btn.active {
-    background: rgba(var(--accent-color-raw), 0.12);
-    color: var(--accent-primary);
-    border-color: var(--accent-primary);
-    font-weight: 600;
 }
 
 /* --- Category Dot --- */
@@ -182,26 +177,6 @@
 .post-item-meta .post-item-tag {
     font-size: 12px;
     color: var(--text-muted);
-}
-
-/* Category filter animation */
-.post-item.filter-enter {
-    animation: filterFadeIn 0.3s ease both;
-}
-
-.post-item.filter-hidden {
-    display: none;
-}
-
-@keyframes filterFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
 }
 
 /* --- Pagination --- */

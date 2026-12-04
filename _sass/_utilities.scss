@@ -76,7 +76,11 @@
    ======================================== */
 pre { overflow-x: auto; }
 .post-container table { overflow-x: auto; }
-.post-container { overflow-wrap: break-word; word-break: break-word; }
+/* 본문은 _base의 keep-all + overflow-wrap(긴 URL)으로 충분. 인라인 코드만 강제 줄바꿈 */
+.post-container :not(pre) > code { overflow-wrap: anywhere; }
+/* 표 안 인라인 코드(O(log n) 등)는 한 덩어리로 — 넘치면 .table-responsive가 가로 스크롤 */
+.post-container td > code,
+.post-container th > code { white-space: nowrap; }
 
 /* ========================================
    DARK MODE TRANSITION (FOUC-safe)
@@ -93,7 +97,6 @@ pre { overflow-x: auto; }
 .transitions-enabled .post-breadcrumb li,
 .transitions-enabled .series-nav,
 .transitions-enabled .related-post-card,
-.transitions-enabled .filter-no-results-card,
 .transitions-enabled .category-btn,
 .transitions-enabled .post-share .share-btn,
 .transitions-enabled footer,
@@ -117,92 +120,6 @@ pre { overflow-x: auto; }
 }
 
 /* ========================================
-   EMPTY STATE CARD
-   ======================================== */
-.filter-no-results {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--text-muted);
-    font-size: 15px;
-    animation: emptyFadeIn 0.4s ease;
-}
-
-.filter-no-results .icon {
-    width: 48px;
-    height: 48px;
-    margin-bottom: 20px;
-    display: block;
-    margin-left: auto;
-    margin-right: auto;
-    color: var(--accent-primary);
-    opacity: 0.5;
-}
-
-.filter-no-results-hint {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-top: 8px;
-}
-
-.filter-no-results-card {
-    display: inline-block;
-    background: var(--bg-surface-raised);
-    border: 1px solid var(--border-subtle);
-    border-radius: var(--radius-lg);
-    padding: 40px 48px;
-    max-width: 400px;
-}
-
-.filter-no-results-card h4 {
-    margin: 0 0 8px;
-    font-size: 17px;
-    color: var(--text-primary);
-    font-weight: 600;
-}
-
-.filter-no-results-reset {
-    display: inline-block;
-    margin-top: 18px;
-    padding: 8px 24px;
-    background: var(--accent-primary);
-    color: #fff;
-    border: none;
-    border-radius: var(--radius-2xl);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    text-decoration: none;
-}
-
-.filter-no-results-reset:hover {
-    background: var(--accent-hover);
-    color: #fff;
-    text-decoration: none;
-}
-
-@keyframes emptyFadeIn {
-    from { opacity: 0; transform: translateY(12px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-[data-theme="dark"] .filter-no-results-card {
-    background: var(--bg-surface-raised);
-    border-color: var(--border-light);
-}
-
-/* [data-theme="dark"] .filter-no-results-card h4 — removed: uses var(--text-primary), inherits */
-/* [data-theme="dark"] .filter-no-results .icon — removed: uses var(--accent-primary), inherits */
-
-[data-theme="dark"] .filter-no-results-reset {
-    background: var(--accent-primary);
-    color: var(--text-on-accent);
-}
-
-[data-theme="dark"] .filter-no-results-reset:hover {
-    background: var(--accent-hover);
-}
-
-/* ========================================
    MOBILE BREAKPOINTS
    ======================================== */
 @media (max-width: 768px) {
@@ -217,7 +134,6 @@ pre { overflow-x: auto; }
     .search-empty-suggestions { gap: 6px; }
     .post-breadcrumb { font-size: 12px; }
     .post-breadcrumb li:not(:last-child)::after { margin: 0 4px; }
-    .filter-no-results-card { padding: 32px 24px; }
 }
 
 /* --- Utility Classes --- */

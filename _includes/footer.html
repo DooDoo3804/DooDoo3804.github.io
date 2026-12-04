@@ -66,20 +66,30 @@
 
     var pendingKey = null;
 
+    // 단일 키 단축키는 포커스가 페이지 자체에 있을 때만 — 입력창·표/코드 스크롤 영역·링크·버튼의
+    // 기본 키 동작(←/→ 가로 스크롤 등)과 수정자 조합(Cmd+← 등), 텍스트 선택 중에는 건드리지 않는다.
+    function isPageTarget(e) {
+        var t = e.target;
+        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName || '')) return false;
+        if (t.closest && t.closest('pre, .table-responsive, [role=region], [tabindex], a, button, summary')) return false;
+        var sel = window.getSelection && window.getSelection();
+        return !(sel && !sel.isCollapsed);
+    }
+
     document.addEventListener('keydown', function(e) {
-        var tag = (e.target.tagName || '').toLowerCase();
-        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable) return;
+        // Esc 닫기 (패널이 열려 있으면 포커스 위치와 무관)
+        if (e.key === 'Escape' && panel.style.display !== 'none') {
+            panel.style.display = 'none';
+            return;
+        }
+
+        if (!isPageTarget(e)) { pendingKey = null; return; }
 
         // ? 토글
         if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
             e.preventDefault();
             panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
-            return;
-        }
-
-        // Esc 닫기
-        if (e.key === 'Escape' && panel.style.display !== 'none') {
-            panel.style.display = 'none';
             return;
         }
 
@@ -480,7 +490,7 @@
             var isInput = tag === 'input' || tag === 'textarea' || tag === 'select' || e.target.isContentEditable;
             var searchActive = searchPage && searchPage.classList.contains('search-active');
 
-            if (e.key === '/' && !isInput) { e.preventDefault(); openSearch(); return; }
+            if (e.key === '/' && !isInput && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); openSearch(); return; }
             if (e.key === 'Escape' && searchActive) { e.preventDefault(); closeSearch(); return; }
 
             if (!searchActive) return;

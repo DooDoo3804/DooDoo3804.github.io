@@ -267,8 +267,8 @@ html {
     font-size: 13px;
     letter-spacing: 0.02em;
     font-family: inherit;
-    word-break: break-word;
-    overflow-wrap: break-word;
+    word-break: keep-all;
+    overflow-wrap: normal;
 }
 
 .post-container table td {
@@ -276,8 +276,8 @@ html {
     border: 1px solid var(--border-subtle);
     vertical-align: top;
     color: var(--text-secondary);
-    word-break: break-word;
-    overflow-wrap: break-word;
+    word-break: keep-all;
+    overflow-wrap: normal;
 }
 
 .post-container table tr:nth-child(even) td {

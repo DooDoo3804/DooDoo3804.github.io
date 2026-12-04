@@ -1,58 +1,9 @@
-/* index.js — Category filter + relative dates for homepage */
+/* index.js — Relative dates for homepage */
 (function() {
     'use strict';
 
     function init() {
-        initCategoryFilter();
         initRelativeDates();
-    }
-
-    /* --- Category Filter --- */
-    function initCategoryFilter() {
-        var buttons = document.querySelectorAll('.category-btn');
-        var items = document.querySelectorAll('.post-item');
-        var noResults = document.querySelector('.filter-no-results');
-
-        buttons.forEach(function(btn) {
-            btn.addEventListener('click', function() {
-                var filter = this.getAttribute('data-filter');
-
-                buttons.forEach(function(b) {
-                    b.classList.remove('active');
-                    b.setAttribute('aria-pressed', 'false');
-                });
-                this.classList.add('active');
-                this.setAttribute('aria-pressed', 'true');
-
-                var visibleCount = 0;
-                items.forEach(function(item) {
-                    var tags = (item.getAttribute('data-tags') || '').split(',');
-                    if (filter === 'all' || tags.indexOf(filter) !== -1) {
-                        item.style.display = '';
-                        item.classList.remove('filter-hidden');
-                        item.style.animationDelay = (visibleCount * 0.04) + 's';
-                        item.classList.add('filter-enter');
-                        visibleCount++;
-                    } else {
-                        item.classList.add('filter-hidden');
-                        item.classList.remove('filter-enter');
-                        item.style.display = 'none';
-                    }
-                });
-
-                if (noResults) {
-                    noResults.style.display = visibleCount === 0 ? 'block' : 'none';
-                }
-            });
-        });
-
-        var resetBtn = document.getElementById('filter-reset-btn');
-        if (resetBtn) {
-            resetBtn.addEventListener('click', function() {
-                var allBtn = document.querySelector('.category-btn[data-filter="all"]');
-                if (allBtn) allBtn.click();
-            });
-        }
     }
 
     /* --- Relative Dates --- */

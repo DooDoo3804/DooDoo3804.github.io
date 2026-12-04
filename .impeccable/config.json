@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "_layouts/post.html"
+        ],
+        "createdAt": "2026-12-04T02:27:35.878Z",
+        "reason": "team-lead: lightbox <img id=lightbox-img> src is set at runtime by inline script; verified in critique Assessment B"
+      }
+    ]
+  }
+}

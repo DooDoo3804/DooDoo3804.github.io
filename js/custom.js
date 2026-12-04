@@ -738,6 +738,52 @@
         });
     }
 
+    /* --- Scroll Regions (overflowing tables + code blocks) --- */
+    // initDiffBlocks가 pre를 다시 만들므로 그 뒤에 실행
+    function initScrollRegions() {
+        if (!document.querySelector('.post-container')) return;
+        // 가로로 넘치는 스크롤 컨테이너(표 래퍼, 코드블록 pre)만 키보드 포커스 가능한 region으로 (WCAG 2.1.1).
+        // 포커스가 잡혀야 ←/→가 페이지 이동 단축키 대신 스크롤에 쓰인다 (footer.html isPageTarget).
+        function tableLabel(wrapper) {
+            var cap = wrapper.querySelector('caption');
+            if (cap && cap.textContent.trim()) return cap.textContent.trim();
+            for (var el = wrapper.previousElementSibling; el; el = el.previousElementSibling) {
+                if (/^H[1-6]$/.test(el.tagName)) {
+                    var h = el.cloneNode(true), anchor = h.querySelector('.heading-anchor');
+                    if (anchor) anchor.remove();
+                    var text = h.textContent.trim();
+                    return /표$/.test(text) ? text : text + ' 표';
+                }
+            }
+            return '표';
+        }
+        function codeLabel(pre) {
+            var host = pre.querySelector('code[class*="language-"]') || pre.closest('[class*="language-"]');
+            var m = host && host.className.match(/language-(\w+)/);
+            return m && m[1] !== 'plaintext' && m[1] !== 'text' ? m[1].toUpperCase() + ' 코드' : '코드';
+        }
+        function updateScrollRegions() {
+            document.querySelectorAll('.post-container .table-responsive, .post-container pre').forEach(function(el) {
+                if (el.tagName === 'PRE' && el.closest('.table-responsive')) return; // 바깥 래퍼가 담당
+                if (el.scrollWidth > el.clientWidth + 1) {
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute('role', 'region');
+                    el.setAttribute('aria-label', el.tagName === 'PRE' ? codeLabel(el) : tableLabel(el));
+                } else {
+                    el.removeAttribute('tabindex');
+                    el.removeAttribute('role');
+                    el.removeAttribute('aria-label');
+                }
+            });
+        }
+        updateScrollRegions();
+        var regionTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(regionTimer);
+            regionTimer = setTimeout(updateScrollRegions, 150);
+        });
+    }
+
     /* --- Init --- */
     // Dark mode must init immediately (before DOMContentLoaded to prevent flash)
     initDarkMode();
@@ -756,6 +802,7 @@
         initShareButtons();
         initMobileShareBar();
         initDiffBlocks();
+        initScrollRegions();
         initCallouts();
         initTextSharePopup();
         initSmartRecommendation();

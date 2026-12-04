@@ -70,30 +70,58 @@ hide-in-nav: true
     var sections = document.querySelectorAll('.tags-detail__section');
     var detail = document.getElementById('tags-detail');
 
+    function setActive(id) {
+        pills.forEach(function(p) {
+            var on = id !== null && p.getAttribute('href') === '#' + id;
+            p.classList.toggle('tag-pill--active', on);
+            if (on) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+        });
+    }
+
+    function closeAll() {
+        sections.forEach(function(s) { s.style.display = 'none'; });
+        setActive(null);
+    }
+
+    function open(id) {
+        var target = id && document.getElementById(id);
+        if (!target || !target.classList.contains('tags-detail__section')) { closeAll(); return; }
+        sections.forEach(function(s) { s.style.display = 'none'; });
+        setActive(id);
+        target.style.display = 'block';
+        target.setAttribute('tabindex', '-1');
+        target.focus({ preventScroll: true });
+        var top = detail.getBoundingClientRect().top + window.pageYOffset - 80;
+        window.scrollTo({ top: top, behavior: 'smooth' });
+    }
+
+    function openFromHash() {
+        var id = '';
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+        open(id);
+    }
+
     pills.forEach(function(pill) {
         pill.addEventListener('click', function(e) {
             e.preventDefault();
             var id = this.getAttribute('href').substring(1);
-
-            // Hide all, show selected
-            sections.forEach(function(s) { s.style.display = 'none'; });
-            pills.forEach(function(p) { p.classList.remove('tag-pill--active'); });
-
-            var target = document.getElementById(id);
-            if (target) {
-                target.style.display = 'block';
-                this.classList.add('tag-pill--active');
-                var top = detail.getBoundingClientRect().top + window.pageYOffset - 80;
-                window.scrollTo({ top: top, behavior: 'smooth' });
-            }
+            history.replaceState(null, '', '#' + id);
+            open(id);
         });
     });
 
     document.querySelectorAll('.tags-detail__close').forEach(function(btn) {
         btn.addEventListener('click', function() {
-            this.closest('.tags-detail__section').style.display = 'none';
-            pills.forEach(function(p) { p.classList.remove('tag-pill--active'); });
+            var id = this.closest('.tags-detail__section').id;
+            var back = document.querySelector('.tag-pill[href="#' + id + '"]') || document.querySelector('.tags-cloud');
+            closeAll();
+            if (!back.matches('a')) back.setAttribute('tabindex', '-1');
+            back.focus({ preventScroll: true });
+            history.replaceState(null, '', location.pathname + location.search);
         });
     });
+
+    window.addEventListener('hashchange', openFromHash);
+    openFromHash();
 })();
 </script>
