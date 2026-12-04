@@ -1,0 +1,18 @@
+{%- comment -%}
+  Shared id/anchor builder — the ONLY place ids for series, tags and
+  categories are made, so every link and every target agree.
+  Usage:
+    {%- capture sid -%}{% include anchor-id.html prefix="series" name=page.series %}{%- endcapture -%}
+    id="{{ sid | strip }}"   href="/series/#{{ sid | strip }}"
+  Rules:
+  - downcase first, so "System Design" and "system design" are one id
+    (tags page merges case variants into one station for the same reason);
+  - Jekyll 4 `slugify` (default mode) keeps Hangul: "알고리즘" -> "알고리즘";
+  - if a slug ever comes out empty (another slugify mode, symbols only),
+    fall back to the percent-encoding of the name with the % signs dropped —
+    ASCII, deterministic, distinct per name — so an id is never empty.
+{%- endcomment -%}
+{%- assign _aid = include.name | downcase | slugify -%}
+{%- if _aid == "" -%}{%- assign _aid = include.name | downcase | url_encode | replace: "%", "" | replace: "+", "-" -%}{%- endif -%}
+{%- if _aid == "" -%}{%- assign _aid = "none" -%}{%- endif -%}
+{{- include.prefix -}}-{{- _aid -}}

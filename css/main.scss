@@ -2,16 +2,9 @@
 # Main stylesheet — compiled by Jekyll's built-in SASS processor
 ---
 @import "variables";
-@import "hux-blog";
-@import "syntax";
-@import "navbar";
 @import "base";
-@import "layout";
-@import "components";
-@import "cards";
+@import "syntax";
+@import "chrome";
+@import "timetable";
 @import "pages";
-@import "search";
-@import "share";
-@import "dark";
 @import "print";
-@import "utilities";

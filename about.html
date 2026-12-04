@@ -1,35 +1,33 @@
 ---
 layout: default
-title: "About"
-description: "About DoYoon Kim — Backend developer focused on Spring Boot, JVM internals, and distributed systems."
+title: "소개"
+description: "백엔드 개발자 김도윤(DoYoon Kim) 소개 — 기술 스택, 대표 노선(연작), 학력과 경험."
 multilingual: true
-nav-order: 4
+no-catalog: true
+nav-order: 6
 ---
+<div class="tt-page tt-about">
+  <header class="tt-pagehead tt-about__head">
+    <img class="tt-about__avatar" src="{{ '/img/avatar.webp' | relative_url }}" alt="" width="64" height="64" decoding="async">
+    <div>
+      <h1 data-i18n-kr="소개" data-i18n-en="About" data-i18n-ja="自己紹介">소개</h1>
+      <p class="tt-pagehead__lead" data-i18n-kr="이 블로그를 쓰는 사람과 다루는 노선을 소개합니다." data-i18n-en="About the person who writes this blog and the lines it covers." data-i18n-ja="このブログを書いている人と、扱っている路線を紹介します。">이 블로그를 쓰는 사람과 다루는 노선을 소개합니다.</p>
+    </div>
+    {% include multilingual-sel.html %}
+  </header>
 
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-  <h1 class="page-heading">About</h1>
-
-  {% include multilingual-sel.html %}
-
-  <!-- Korean Version -->
-  <div class="kr post-container">
+  <div class="kr tt-about__body" lang="ko">
     {% capture about_kr %}{% include about/kr.md %}{% endcapture %}
     {{ about_kr | markdownify }}
   </div>
 
-  <!-- English Version -->
-  <div class="en post-container">
+  <div class="en tt-about__body" lang="en">
     {% capture about_en %}{% include about/en.md %}{% endcapture %}
     {{ about_en | markdownify }}
   </div>
 
-  <!-- Japanese Version -->
-  <div class="ja post-container">
+  <div class="ja tt-about__body" lang="ja">
     {% capture about_ja %}{% include about/ja.md %}{% endcapture %}
     {{ about_ja | markdownify }}
   </div>
-</div>
-</div>
 </div>

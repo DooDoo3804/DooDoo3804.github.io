@@ -52,19 +52,14 @@ jobs:
         env:
           JEKYLL_ENV: production
 
-      - name: Stamp sw.js CACHE_VERSION with build timestamp
+      - name: Verify sw.js kill-switch is published
+        # The site no longer ships a service worker. sw.js stays as a kill-switch so
+        # browsers that installed the old one update to it, clear caches and
+        # unregister. If it went missing, the update check would 404 and old
+        # installs would keep serving stale caches — so fail the build instead.
         run: |
-          if [ ! -f _site/sw.js ]; then
-            echo "::error::_site/sw.js not found — service worker missing from build output"
-            exit 1
-          fi
-          if ! grep -q __BUILD_VERSION__ _site/sw.js; then
-            echo "::error::sw.js placeholder __BUILD_VERSION__ missing — source sw.js was renamed or pre-stamped"
-            exit 1
-          fi
-          sed -i "s/__BUILD_VERSION__/v$(date +%Y%m%d%H%M%S)/" _site/sw.js
-          if grep -q __BUILD_VERSION__ _site/sw.js; then
-            echo "::error::sw.js stamp failed — __BUILD_VERSION__ placeholder still present"
+          if [ ! -f _site/sw.js ] || ! grep -q "registration.unregister" _site/sw.js; then
+            echo "::error::_site/sw.js kill-switch missing — old service-worker installs would never be released"
             exit 1
           fi
 

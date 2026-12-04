@@ -1,32 +1,24 @@
-<!-- Search -->
-<div class="search-page" role="dialog" aria-modal="true" aria-labelledby="search-dialog-title" aria-hidden="true">
-  <h2 id="search-dialog-title" class="sr-only">Search</h2>
-  <div class="search-icon-close-container">
-    <button class="search-icon-close" aria-label="Close search">
+<dialog class="tt-dialog tt-search" id="search-dialog" aria-labelledby="search-dialog-title" data-pagefind="{{ '/pagefind/pagefind.js' | relative_url }}" data-pagefind-ignore>
+  <div class="tt-dialog__head">
+    <h2 id="search-dialog-title">글 검색</h2>
+    <button type="button" class="tt-iconbtn tt-dialog__close" data-dialog-close aria-label="검색 닫기">
       <svg class="icon" aria-hidden="true"><use href="#icon-xmark"/></svg>
     </button>
   </div>
-  <div class="search-main container">
-    <div class="row">
-      <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-        <div class="search-input-wrapper">
-          <svg class="icon search-input-icon" aria-hidden="true"><use href="#icon-magnifying-glass"/></svg>
-          <input type="text" id="search-input" placeholder="Search posts..." autocomplete="off" spellcheck="false" aria-label="Search posts">
-        </div>
-        <div class="search-hint">Press <kbd>/</kbd> to search, <kbd>Esc</kbd> to close, <kbd>↑↓</kbd> to navigate</div>
-        <div id="search-result-count" class="search-result-count" aria-live="polite"></div>
-        <div id="search-results" class="mini-post-list" aria-live="polite"></div>
-        <div id="search-empty-state" class="search-empty-state" style="display:none;">
-          <div class="search-empty-icon"><svg class="icon" aria-hidden="true"><use href="#icon-magnifying-glass"/></svg></div>
-          <p class="search-empty-text"></p>
-          <div class="search-empty-suggestions">
-            <span>Try:</span>
-            <a href="#" class="search-suggestion-link search-clear-btn">Clear search</a>
-            <a href="{{ site.baseurl }}/tags/" class="search-suggestion-link">Browse by tags</a>
-            <a href="{{ site.baseurl }}/archive/" class="search-suggestion-link">View all posts</a>
-          </div>
-        </div>
+  <div class="tt-dialog__body">
+    <form class="tt-search__form" role="search" onsubmit="return false">
+      <div class="tt-search__field">
+        <svg class="icon" aria-hidden="true"><use href="#icon-magnifying-glass"/></svg>
+        <label for="search-input" class="sr-only">검색어</label>
+        <input type="search" id="search-input" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="search-results" placeholder="제목·본문에서 찾기" autocomplete="off" spellcheck="false" enterkeyhint="search" aria-describedby="search-hint">
       </div>
+    </form>
+    <p class="tt-search__hint" id="search-hint"><kbd>↑</kbd> <kbd>↓</kbd> 결과 이동 · <kbd>Enter</kbd> 열기 · <kbd>Esc</kbd> 닫기</p>
+    <p class="tt-search__count" id="search-result-count" role="status" aria-live="polite"></p>
+    <ol class="tt-search__results" id="search-results" role="listbox" aria-label="검색 결과"></ol>
+    <div class="tt-search__empty" id="search-empty-state" hidden>
+      <p class="tt-search__empty-text"></p>
+      <p><a href="{{ '/tags/' | relative_url }}">태그로 찾기</a> <a href="{{ '/archive/' | relative_url }}">전체 글 보기</a></p>
     </div>
   </div>
-</div>
+</dialog>

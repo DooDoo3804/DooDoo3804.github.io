@@ -1,50 +1,35 @@
 ---
 layout: default
-title: "Projects"
-description: "DoYoon Kim의 프로젝트 포트폴리오 — Spring Boot REST API, 시스템 디자인 스터디, 알고리즘 풀이, Docker/Kubernetes 인프라 실습 등 백엔드 개발 프로젝트 모음."
-nav-order: 2
+title: "프로젝트"
+description: "김도윤의 프로젝트 — 이 블로그, Spring Boot REST API 서버, 알고리즘 풀이, 인프라 실습 등."
+no-catalog: true
+nav-order: 5
 ---
+<div class="tt-page tt-projects">
+  <header class="tt-pagehead">
+    <h1>프로젝트</h1>
+    <p class="tt-pagehead__lead">직접 만들고 운영하는 프로젝트 <span class="tt-num">{{ site.data.projects.size }}</span>개입니다.</p>
+  </header>
 
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-  <h1 class="page-heading">Projects</h1>
-
-  <div class="project-grid">
-  {% for project in site.data.projects %}
-  <div class="project-card{% if project.featured %} project-card--featured{% endif %}">
-    <div class="project-card-header">
-      <h3 class="project-card-title">{{ project.title }}</h3>
-      {% if project.status == "active" %}
-      <span class="project-status project-status--active">Active</span>
-      {% elsif project.status == "completed" %}
-      <span class="project-status project-status--completed">Completed</span>
-      {% endif %}
-    </div>
-    <p class="project-card-desc">{{ project.description }}</p>
-    {% if project.tech %}
-    <div class="project-card-tech">
-      {% for t in project.tech %}
-      <span class="project-tech-tag">{{ t }}</span>
-      {% endfor %}
-    </div>
-    {% endif %}
-    <div class="project-card-links">
-      {% if project.github %}
-      <a href="{{ project.github }}" target="_blank" rel="noopener noreferrer">
-        <svg class="icon" aria-hidden="true"><use href="#icon-github"/></svg> GitHub
-      </a>
-      {% endif %}
-      {% if project.demo %}
-      <a href="{{ project.demo }}" target="_blank" rel="noopener noreferrer">
-        <svg class="icon" aria-hidden="true"><use href="#icon-globe"/></svg> Demo
-      </a>
-      {% endif %}
-    </div>
-  </div>
-  {% endfor %}
-  </div>
-
-</div>
-</div>
+  <ol class="tt-projects__list">
+  {%- for project in site.data.projects %}
+    <li class="tt-project">
+      <div class="tt-project__head">
+        <h2>{{ project.title }}</h2>
+        <p class="tt-project__meta">
+          {%- if project.year %}<span class="tt-num">{{ project.year }}</span>{% endif -%}
+          {%- if project.status == "active" %} · 진행 중{% elsif project.status == "completed" %} · 완료{% endif -%}
+        </p>
+      </div>
+      <p class="tt-project__desc">{{ project.description }}</p>
+      {%- if project.tech %}
+      <p class="tt-project__tech"><span class="sr-only">사용 기술: </span>{{ project.tech | join: " · " }}</p>
+      {%- endif %}
+      <p class="tt-project__links">
+        {%- if project.github %}<a href="{{ project.github }}">GitHub 저장소</a>{% endif -%}
+        {%- if project.demo %}<a href="{{ project.demo }}">데모</a>{% endif -%}
+      </p>
+    </li>
+  {%- endfor %}
+  </ol>
 </div>

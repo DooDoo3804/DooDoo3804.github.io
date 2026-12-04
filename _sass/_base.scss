@@ -1,21 +1,208 @@
-/* --- Typography --- */
+/* ========================================
+   Base — reset, global type, browser surfaces, post-content typography.
+   ======================================== */
 
-body {
-    font-family: var(--font-sans);
+@font-face {
+    font-family: 'DooDoo Text';
+    src: url('/assets/fonts/doodoo-text-ksx.woff2') format('woff2-variations'),
+         url('/assets/fonts/doodoo-text-ksx.woff2') format('woff2');
+    font-weight: 45 930;
+    font-style: normal;
+    font-display: swap;
 }
 
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--nav-height) + 16px);
+    scrollbar-color: var(--rule) transparent;
+    background: var(--ground);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html { scroll-behavior: smooth; }
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    caret-color: var(--accent);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* keep-all is for Korean (no breaks inside 어절). Japanese has no spaces between
+   words, so keep-all would forbid every break there; English is unaffected but reset
+   for clarity. Japanese takes strict kinsoku instead. */
+:lang(ja) {
+    word-break: normal;
+    line-break: strict;
+}
+
+:lang(en) {
+    word-break: normal;
+}
+
+main {
+    flex: 1 0 auto;
+    display: block;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--ink);
+    text-wrap: balance;
+}
+
+p { margin: 0 0 1em; text-wrap: pretty; }
+
+a {
+    color: var(--accent);
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: var(--accent-hover);
+}
+
+img, svg, video { max-width: 100%; }
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button { cursor: pointer; }
+
+code, kbd, pre, samp {
+    font-family: var(--font-mono);
+}
+
+hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+}
+
+table { border-collapse: collapse; }
+
+/* Wide tables and code scroll inside their own box, never the page.
+   (.table-responsive wraps every post table — js/custom.js initResponsiveWrappers) */
+.table-responsive {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+pre {
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Without JS there is no .table-responsive wrapper, so the table itself
+   becomes the horizontal scroll box (the page must never scroll sideways). */
+html:not(.js) .post-container table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+::selection { background: rgba(var(--accent-rgb), 0.22); color: var(--ink); }
+::placeholder { color: var(--ink-muted); opacity: 1; }
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+[hidden] { display: none !important; }
+
+.icon {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em;
+    fill: currentColor;
+    flex-shrink: 0;
+}
+
+.sr-only {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.skip-link {
+    position: absolute;
+    top: -60px;
+    left: 16px;
+    z-index: 1000;
+    padding: 10px 18px;
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: 700;
+    font-size: 14px;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    top: 0;
+    color: var(--text-on-accent);
+}
+
+/* Shared tabular/mono figure + 노선 마크 (used by every page) */
+.tt-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
+}
+
+.tt-linemark {
+    display: inline-block;
+    flex: none;
+    width: 18px;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--line, var(--line-none));
+}
+
+/* ========================================
+   Post content typography (calm reading column)
+   ======================================== */
 .post-container {
-    line-height: 1.8;
     font-size: 17px;
-    max-width: 720px;
+    line-height: 1.8;
     word-break: keep-all;
     overflow-wrap: break-word;
 }
 
 @media (max-width: 576px) {
-    .post-container {
-        font-size: 16px;
-    }
+    .post-container { font-size: 16px; }
 }
 
 .post-container p {
@@ -24,477 +211,191 @@ body {
     widows: 2;
 }
 
-/* --- Heading hierarchy (single source of truth) ---
-   Modular scale, rem-based. h4–h6 keep body text color (no muted grey);
-   h6 alone may read slightly subdued via lighter weight. Mobile uses clamp()
-   so headings never grow larger than their desktop size. */
-.post-container h1,
-.post-container h2,
-.post-container h3,
-.post-container h4,
-.post-container h5,
-.post-container h6 {
-    font-family: var(--font-display);
-    line-height: 1.3;
-    font-weight: 700;
-    color: var(--text-primary);
-    letter-spacing: -0.02em;
+.post-container h5 { font-size: 1rem; margin: 24px 0 8px; }
+.post-container h6 { font-size: 0.9375rem; margin: 24px 0 8px; color: var(--ink-2); }
+
+.post-container a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
 }
 
-.post-container > h1:first-child,
-.post-container > h2:first-child,
-.post-container > h3:first-child,
-.post-container > h4:first-child {
-    margin-top: 0;
+.post-container a:hover {
+    color: var(--accent-hover);
+    text-decoration-thickness: 2px;
 }
 
-.post-container h1 { font-size: clamp(1.75rem, 1.5rem + 1.1vw, 2rem);    margin-top: 56px; margin-bottom: 20px; }
-.post-container h2 { font-size: clamp(1.5rem, 1.35rem + 0.7vw, 1.75rem); margin-top: 44px; margin-bottom: 16px; }
-.post-container h3 { font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.375rem); margin-top: 32px; margin-bottom: 12px; }
-.post-container h4 { font-size: 1.125rem; margin-top: 24px; margin-bottom: 10px; }
-.post-container h5 { font-size: 1rem;     margin-top: 24px; margin-bottom: 8px; }
-.post-container h6 { font-size: 0.875rem; margin-top: 24px; margin-bottom: 8px; font-weight: 600; color: var(--text-secondary); }
-
-.post-container h4 + p,
-.post-container h5 + p,
-.post-container h6 + p {
-    margin-top: 10px;
-}
-
-/* --- Blockquote --- */
-.post-container blockquote {
-    border-left: 4px solid var(--accent-primary);
-    background: rgba(var(--accent-color-raw), 0.04);
-    border-radius: 0;
-    padding: 4px 0 4px 20px;
-    margin: 1.5em 0;
-    color: var(--text-muted);
-    font-family: inherit;
-    font-style: normal;
-    position: relative;
-}
-
-.post-container blockquote p {
-    font-size: inherit;
-}
-
-.post-container blockquote p:last-child {
-    margin-bottom: 0;
-}
-
-[data-theme="dark"] .post-container blockquote {
-    background: rgba(var(--accent-color-raw), 0.08);
-    color: var(--text-muted);
-}
-
-/* --- GitHub-style Callouts --- */
-.post-container blockquote.callout {
-    border-left-width: 3px;
-    border-radius: 6px;
-    padding: 12px 16px;
-    margin: 16px 0;
-    color: var(--text-primary);
-    background: none;
-
-    .callout-title {
-        font-weight: 600;
-        font-family: var(--font-mono);
-        font-size: 0.85em;
-        margin-bottom: 4px;
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-
-    .callout-icon {
-        font-style: normal;
-        line-height: 1;
-    }
-
-    p {
-        color: var(--text-secondary);
-    }
-}
-
-.post-container blockquote.callout-note {
-    border-left-color: #6366f1;
-    background: rgba(99, 102, 241, 0.06);
-    .callout-title { color: #6366f1; }
-}
-
-.post-container blockquote.callout-tip {
-    border-left-color: #22c55e;
-    background: rgba(34, 197, 94, 0.06);
-    .callout-title { color: #22c55e; }
-}
-
-.post-container blockquote.callout-important {
-    border-left-color: #8b5cf6;
-    background: rgba(139, 92, 246, 0.06);
-    .callout-title { color: #8b5cf6; }
-}
-
-.post-container blockquote.callout-warning {
-    border-left-color: #eab308;
-    background: rgba(234, 179, 8, 0.06);
-    .callout-title { color: #b45309; }
-}
-
-.post-container blockquote.callout-caution {
-    border-left-color: #ef4444;
-    background: rgba(239, 68, 68, 0.06);
-    .callout-title { color: #ef4444; }
-}
-
-[data-theme="dark"] .post-container blockquote.callout-note {
-    background: rgba(99, 102, 241, 0.10);
-}
-
-[data-theme="dark"] .post-container blockquote.callout-tip {
-    background: rgba(34, 197, 94, 0.10);
-}
-
-[data-theme="dark"] .post-container blockquote.callout-important {
-    background: rgba(139, 92, 246, 0.10);
-}
-
-[data-theme="dark"] .post-container blockquote.callout-warning {
-    background: rgba(234, 179, 8, 0.10);
-    .callout-title { color: #eab308; }
-}
-
-[data-theme="dark"] .post-container blockquote.callout-caution {
-    background: rgba(239, 68, 68, 0.10);
-}
-
-/* --- Mark Highlight --- */
-.post-container mark {
-    background: rgba(234, 179, 8, 0.2);
-    color: inherit;
-    padding: 0.1em 0.3em;
-    border-radius: 3px;
-}
-
-[data-theme="dark"] .post-container mark {
-    background: rgba(234, 179, 8, 0.25);
-}
-
-/* --- Footnotes --- */
-.post-container .footnote {
-    color: var(--accent-primary);
+/* external link: a small typographic arrow after the text */
+.post-container a[href^="http"]:not([href*="doodoo3804.github.io"])::after {
+    content: "\2197";
+    display: inline-block;
+    margin-left: 0.15em;
+    font-size: 0.75em;
+    color: var(--ink-muted);
     text-decoration: none;
-    font-family: var(--font-mono);
-
-    &:hover { text-decoration: underline; }
 }
 
-.post-container .footnotes {
-    margin-top: 48px;
-    padding-top: 24px;
-    border-top: 1px solid var(--border-light);
-    font-size: 0.875em;
-    color: var(--text-muted);
-
-    ol { padding-left: 20px; }
-    li { margin-bottom: 8px; }
-
-    .reversefootnote {
-        color: var(--accent-primary);
-        text-decoration: none;
-        font-family: var(--font-mono);
-
-        &:hover { text-decoration: underline; }
-    }
+.post-container a[href^="http"]:has(> img)::after {
+    content: none;
 }
 
-/* --- Scrollbar --- */
-html {
-    scroll-padding-top: 80px;
-    scrollbar-width: thin;
-    scrollbar-color: var(--border-medium) transparent;
-}
-
-/* --- Custom Scrollbar (Webkit) --- */
-::-webkit-scrollbar {
-    width: 8px;
-}
-
-::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-    background: var(--border-medium);
-    border-radius: var(--radius-sm);
-}
-
-::-webkit-scrollbar-thumb:hover {
-    background: var(--text-muted);
-}
-
-/* --- Custom Text Selection --- */
-::selection {
-    background: rgba(var(--accent-color-raw), 0.3);
-    color: inherit;
-    text-shadow: none;
-}
-
-::-moz-selection {
-    background: rgba(var(--accent-color-raw), 0.3);
-    color: inherit;
-    text-shadow: none;
-}
-
-/* --- Post Content - Tables --- */
-.post-container table {
-    width: 100%;
-    max-width: 100%;
-    margin: 1.5em 0;
-    border-collapse: collapse;
-    table-layout: auto;
-    font-size: 15px;
-    background: var(--bg-surface);
-    border: 1px solid var(--border-subtle);
-}
-
-.post-container table th {
-    background: rgba(var(--accent-color-raw), 0.06);
-    color: var(--text-primary);
+.post-container strong {
+    color: var(--ink);
     font-weight: 700;
-    padding: 10px 14px;
-    border: 1px solid var(--border-subtle);
-    text-align: left;
-    font-size: 13px;
-    letter-spacing: 0.02em;
-    font-family: inherit;
-    word-break: keep-all;
-    overflow-wrap: normal;
 }
 
-.post-container table td {
-    padding: 9px 14px;
-    border: 1px solid var(--border-subtle);
-    vertical-align: top;
-    color: var(--text-secondary);
-    word-break: keep-all;
-    overflow-wrap: normal;
+.post-container ul,
+.post-container ol {
+    margin: 0 0 1.5em;
+    padding-left: 1.5em;
 }
 
-.post-container table tr:nth-child(even) td {
-    background: rgba(0, 0, 0, 0.02);
-}
+.post-container ul { list-style: disc; }
+.post-container ul ul { list-style: circle; }
 
-[data-theme="dark"] .post-container table {
-    border-color: var(--border-light);
-}
-
-[data-theme="dark"] .post-container table th {
-    border-color: var(--border-light);
-}
-
-[data-theme="dark"] .post-container table td {
-    border-color: var(--border-light);
-}
-
-[data-theme="dark"] .post-container table tr:nth-child(even) td {
-    background: rgba(255, 255, 255, 0.02);
-}
-
-/* --- Post Content - HR (responsive gradient divider) --- */
-.post-container hr {
-    border: none;
-    height: 1px;
-    margin: 2.5em 0;
-    background: linear-gradient(
-        to right,
-        transparent,
-        var(--border-medium) 20%,
-        var(--border-medium) 80%,
-        transparent
-    );
-}
-
-/* --- Post Content - Lists (Terminal Prompt Style) --- */
-.post-container ul {
-    list-style: none;
-    padding-left: 1.25em;
-}
-
-.post-container ul > li {
-    position: relative;
-}
-
-.post-container ul > li::before {
-    content: '\25B8';
-    color: var(--accent-primary);
-    font-family: var(--font-mono);
-    position: absolute;
-    left: -1.25em;
+.post-container li::marker {
+    color: var(--ink-muted);
 }
 
 .post-container ol {
-    padding-left: 2em;
     font-variant-numeric: tabular-nums;
 }
 
 .post-container ol > li::marker {
     font-family: var(--font-mono);
-    color: var(--accent-primary);
-    font-weight: 600;
-}
-
-/* --- Post Content - Strong/Em --- */
-.post-container strong {
-    color: var(--text-primary);
-    font-weight: 700;
-}
-
-[data-theme="dark"] .post-container strong {
-    color: #fff;
-}
-
-/* --- Post Content - Image Captions --- */
-/* --- Post Content - Details/Summary (Collapsible Sections) --- */
-.post-container details {
-    margin: 16px 0;
-    border: 1px solid var(--border-light);
-    border-radius: 6px;
-    overflow: hidden;
-
-    summary {
-        padding: 10px 16px;
-        font-weight: 600;
-        font-family: var(--font-mono);
-        font-size: 0.9em;
-        cursor: pointer;
-        user-select: none;
-        background: rgba(0, 0, 0, 0.02);
-        list-style: none;
-
-        &::-webkit-details-marker { display: none; }
-
-        &::before {
-            content: "▶";
-            display: inline-block;
-            margin-right: 8px;
-            font-size: 0.7em;
-            transition: transform 0.2s;
-        }
-    }
-
-    &[open] summary::before {
-        transform: rotate(90deg);
-    }
-
-    > *:not(summary) {
-        padding: 0 16px;
-    }
-}
-
-[data-theme="dark"] .post-container details {
-    border-color: var(--border-medium);
-
-    summary {
-        background: rgba(255, 255, 255, 0.03);
-    }
-}
-
-/* --- Post Content - Kbd (Keyboard Key) --- */
-.post-container kbd {
-    display: inline-block;
-    padding: 2px 6px;
-    font-family: var(--font-mono);
-    font-size: 0.8em;
-    line-height: 1.4;
-    color: var(--text-primary);
-    background: rgba(0, 0, 0, 0.06);
-    border: 1px solid var(--border-light);
-    border-radius: 4px;
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
-    vertical-align: middle;
-}
-
-[data-theme="dark"] .post-container kbd {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: var(--border-medium);
-    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.3);
-}
-
-/* --- Post Content - Abbreviation --- */
-.post-container abbr[title] {
-    text-decoration: none;
-    border-bottom: 1px dashed var(--text-muted);
-    cursor: help;
-}
-
-[data-theme="dark"] .post-container abbr[title] {
-    border-bottom-color: var(--text-muted);
-}
-
-/* --- Post Content - Definition List --- */
-.post-container dl {
-    margin: 1.5em 0;
-}
-
-.post-container dt {
-    font-weight: 600;
-    font-family: var(--font-mono);
-    font-size: 0.95em;
-    color: var(--text-primary);
-    margin-top: 12px;
-}
-
-.post-container dt:first-child {
-    margin-top: 0;
-}
-
-.post-container dd {
-    margin-left: 24px;
-    margin-bottom: 12px;
-    color: var(--text-secondary);
-}
-
-[data-theme="dark"] .post-container dt {
-    color: #fff;
-}
-
-/* --- Post Content - Var (Variable) --- */
-.post-container var {
-    font-family: var(--font-mono);
-    font-style: italic;
-    color: var(--accent-primary);
     font-size: 0.9em;
 }
 
-/* --- Post Content - Samp (Sample Output) --- */
-.post-container samp {
-    font-family: var(--font-mono);
-    font-size: 0.85em;
-    background: rgba(0, 0, 0, 0.06);
-    padding: 0.15em 0.4em;
-    border-radius: 3px;
-    color: var(--text-secondary);
+.post-container li { margin-bottom: 0.25em; }
+.post-container li p { margin: 0 0 0.25em; }
+.post-container li > ul,
+.post-container li > ol { margin-bottom: 0.25em; }
+
+.post-container img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.5em auto;
+    border: 1px solid var(--rule);
 }
 
-[data-theme="dark"] .post-container samp {
-    background: rgba(255, 255, 255, 0.06);
+[data-theme="dark"] .post-container img:not(.lightbox-img) {
+    filter: brightness(0.92);
 }
 
-/* --- Post Content - Image Captions --- */
-/* --- Placeholder Style --- */
-::placeholder {
-    color: var(--text-muted);
-    opacity: 0.7;
-}
+.post-container figure { margin: 1.5em 0; }
 
 .post-container img + em,
 .post-container figcaption {
     display: block;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-top: 8px;
-    margin-bottom: 1.5em;
+    margin: 8px 0 1.5em;
+    color: var(--ink-muted);
+    font-size: 14px;
     font-style: normal;
-    opacity: 0.8;
+    text-align: center;
+}
+
+.post-container mark {
+    padding: 0.05em 0.25em;
+    background: rgba(var(--accent-rgb), 0.16);
+    color: inherit;
+}
+
+.post-container kbd {
+    display: inline-block;
+    padding: 1px 6px;
+    border: 1px solid var(--rule);
+    border-bottom-width: 2px;
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.82em;
+    line-height: 1.4;
+    vertical-align: 0.05em;
+}
+
+.post-container abbr[title] {
+    text-decoration: underline dotted;
+    cursor: help;
+}
+
+.post-container dl { margin: 1.5em 0; }
+.post-container dt { margin-top: 12px; font-weight: 700; }
+.post-container dt:first-child { margin-top: 0; }
+.post-container dd { margin: 0 0 12px 24px; color: var(--ink-2); }
+
+.post-container var {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+}
+
+.post-container samp {
+    padding: 0.1em 0.35em;
+    background: var(--surface);
+    font-size: 0.86em;
+}
+
+.post-container details {
+    margin: 1.5em 0;
+    border: 1px solid var(--rule);
+}
+
+.post-container details > summary {
+    padding: 10px 16px;
+    background: var(--surface);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.post-container details[open] > summary {
+    border-bottom: 1px solid var(--rule);
+}
+
+.post-container details > *:not(summary) {
+    padding: 0 16px;
+}
+
+.post-container details > *:not(summary):first-of-type { margin-top: 12px; }
+
+.post-container .footnotes {
+    margin-top: 48px;
+    padding-top: 16px;
+    border-top: 1px solid var(--rule);
+    color: var(--ink-2);
+    font-size: 15px;
+}
+
+.post-container .footnote,
+.post-container .reversefootnote {
+    font-family: var(--font-mono);
+    text-decoration: none;
+}
+
+.MathJax_SVG_Display {
+    overflow-x: auto;
+}
+
+/* Heading permalink (#), added by post.html */
+.heading-anchor {
+    margin-left: 0.3em;
+    color: var(--ink-muted);
+    font-family: var(--font-mono);
+    font-size: 0.75em;
+    font-weight: 400;
+    text-decoration: none;
+    opacity: 0;
+}
+
+h2:hover > .heading-anchor,
+h3:hover > .heading-anchor,
+h4:hover > .heading-anchor,
+.heading-anchor:focus-visible {
+    opacity: 1;
+}
+
+.heading-anchor.copied { color: var(--accent); opacity: 1; }
+
+@media (hover: none) {
+    .heading-anchor { opacity: 1; }
 }

@@ -1,36 +1,24 @@
 ---
-title: Knowledge Graph
+title: 지식 그래프
 layout: default
-description: "Explore the connections between blog posts"
-nav-order: 1.5
+description: "글 사이의 연결(공유 태그·같은 노선·같은 카테고리)을 그래프로 보여 줍니다."
 no-catalog: true
 hide-in-nav: true
-header-bg-css: "linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1f2a38 100%)"
 ---
 
-<div class="container" style="padding-top:48px; padding-bottom:60px;">
-    <div class="row">
-        <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-            <h1 style="margin-bottom: 8px;">{{ page.title }}</h1>
-            <p style="color: var(--text-muted); margin-bottom: 24px;">{{ page.description }}</p>
-        </div>
-    </div>
-    <div class="row">
-        <div class="col-lg-10 col-lg-offset-1">
-            <div id="knowledge-graph" class="knowledge-graph-container" role="img" aria-label="Knowledge graph showing connections between blog posts"></div>
-            <div id="graph-tooltip" class="graph-tooltip" style="display:none;"></div>
-        </div>
-    </div>
+<div class="tt-page tt-graph">
+    <header class="tt-pagehead">
+        <h1>{{ page.title }}</h1>
+        <p class="tt-pagehead__lead">{{ page.description }} 점은 글, 색은 카테고리 노선색입니다.</p>
+    </header>
+    <div id="knowledge-graph" class="knowledge-graph-container" role="img" aria-label="블로그 글 사이의 연결을 보여 주는 지식 그래프"></div>
+    <div id="graph-tooltip" class="graph-tooltip" style="display:none;"></div>
     <noscript>
-        <div class="row">
-            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-                <p>This interactive knowledge graph requires JavaScript to display. It visualizes connections between blog posts based on shared tags, categories, and series.</p>
-            </div>
-        </div>
+        <p>이 그래프는 JavaScript가 필요합니다. 같은 내용은 <a href="{{ '/archive/' | relative_url }}">아카이브</a>와 <a href="{{ '/series/' | relative_url }}">노선도</a>에서 볼 수 있습니다.</p>
     </noscript>
 </div>
 
-<script src="https://d3js.org/d3.v7.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script>
 (function() {
     // Jekyll 빌드 시 노드/엣지 데이터 생성
@@ -69,20 +57,12 @@ header-bg-css: "linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1f2a38 100%)"
         }
     }
 
-    // 카테고리별 색상 (기존 _variables.scss 참조)
-    var catColors = {
-        'algorithm': '#2ecc71',
-        'cs': '#9b59b6',
-        'database': '#e67e22',
-        'db': '#e67e22',
-        'infra': '#3498db',
-        'kotlin': '#7f52ff',
-        'react': '#61dafb',
-        'spring': '#6db33f',
-        'system-design': '#e74c3c',
-        'backend': '#e67e22',
-        'jvm': '#f39c12'
-    };
+    // 카테고리 노선색: _variables.scss의 --line-* 토큰을 그대로 읽는다
+    var rootStyle = getComputedStyle(document.documentElement);
+    var catColors = {};
+    ['algorithm','cs','database','infra','jvm','kotlin','react','spring','system-design'].forEach(function(c) {
+        catColors[c] = rootStyle.getPropertyValue('--line-' + c).trim();
+    });
 
     var container = document.getElementById('knowledge-graph');
     var tooltip = document.getElementById('graph-tooltip');
@@ -127,7 +107,7 @@ header-bg-css: "linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1f2a38 100%)"
         .selectAll('line')
         .data(links)
         .join('line')
-        .attr('stroke', 'var(--border-light)')
+        .attr('stroke', 'var(--rule)')
         .attr('stroke-width', function(d) { return Math.min(d.weight, 4); })
         .attr('stroke-opacity', 0.3);
 
@@ -137,8 +117,8 @@ header-bg-css: "linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1f2a38 100%)"
         .data(nodes)
         .join('circle')
         .attr('r', 8)
-        .attr('fill', function(d) { return catColors[d.category] || 'var(--accent-primary)'; })
-        .attr('stroke', 'var(--bg-surface)')
+        .attr('fill', function(d) { return catColors[d.category] || 'var(--ink-muted)'; })
+        .attr('stroke', 'var(--ground)')
         .attr('stroke-width', 2)
         .attr('cursor', 'pointer')
         .call(d3.drag()
@@ -155,9 +135,9 @@ header-bg-css: "linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1f2a38 100%)"
         .data(nodes)
         .join('text')
         .text(function(d) { return d.title.length > 20 ? d.title.substring(0, 20) + '...' : d.title; })
-        .attr('font-size', 10)
-        .attr('font-family', 'var(--font-mono)')
-        .attr('fill', 'var(--text-secondary)')
+        .attr('font-size', 12)
+        .attr('font-family', 'var(--font-sans)')
+        .attr('fill', 'var(--ink-2)')
         .attr('dx', 14)
         .attr('dy', 4);
 
@@ -165,7 +145,7 @@ header-bg-css: "linear-gradient(135deg, #0d1117 0%, #161b22 50%, #1f2a38 100%)"
     node.on('mouseover', function(event, d) {
         tooltip.style.display = 'block';
         tooltip.innerHTML = '<strong>' + d.title + '</strong><br>' +
-            '<span style="color:' + (catColors[d.category] || '#999') + '">' + d.category + '</span> · ' + d.date + '<br>' +
+            d.category + ' · ' + d.date + '<br>' +
             d.tags.join(', ');
         tooltip.style.left = (event.pageX + 15) + 'px';
         tooltip.style.top = (event.pageY - 10) + 'px';

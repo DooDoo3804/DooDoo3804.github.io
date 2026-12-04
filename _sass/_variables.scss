@@ -1,169 +1,85 @@
-/* Google Fonts loaded via <link> in head.html for better performance */
-
 /* ========================================
-   DooDoo IT Blog - Custom Styles
+   시각표 토큰 — one system, two grounds.
+   Light = 시각표 책자의 종이 흰 바탕, dark = 야간 운행표의 잉크 바탕
+   (dark is its own palette, not an inversion of light).
+   Contrast (WCAG, measured): ink 16.5 / 14.6, ink-2 9.2 / 9.9,
+   muted 5.5 / 6.4, accent 7.6 / 8.7 on --ground (light / dark);
+   all text tokens ≥5.1:1 on --surface, ≥4.6:1 on --surface-2.
    ======================================== */
-
-/* --- Design System Variables --- */
 :root {
-    /* Primary/hover swapped vs. the previous indigo (#6366f1 default / #4f46e5
-       hover): #6366f1 measures 4.46:1 on white, just under the 4.5:1 AA floor
-       for normal text. #4f46e5 (6.29:1) is now the resting link/accent color;
-       the lighter #6366f1 is reserved for hover/focus, which also gains an
-       underline, so the brief contrast dip there is paired with a non-color cue. */
-    --accent-primary: #4f46e5;
-    --accent-secondary: #64748b;
-    --accent-gradient: linear-gradient(135deg, #4f46e5, #818cf8);
-    --accent-color-raw: 79, 70, 229;
-    --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-    --font-display: 'Plus Jakarta Sans', var(--font-sans);
-    --text-primary: #2d3748;
-    --text-secondary: #5a6577;
-    /* was #8a94a6 (2.90:1 on --bg-surface, fails WCAG AA 4.5:1); now 4.52:1+ */
-    --text-muted: #64748b;
-    --bg-surface: #f8f9fb;
-    --bg-surface-raised: #fff;
-    --border-light: #e2e5ea;
-    --border-medium: #d4d8e0;
-    --border-subtle: #dfe3ea;
-    --border-divider: #eceef2;
-    --heading-dark: #1e293b;
-    --text-on-accent: #fff;
-    --text-base: #2d3748;
-    --color-success: #2ea043;
-    --accent-hover: #6366f1;
-    --bg-surface-hover: #eef0f4;
+    /* --- Neutral ramp --- */
+    --ground: #fafaf8;          /* 종이 흰 바탕 — near-neutral print white, not cream */
+    --surface: #f1f1ee;         /* 코드·표 머리 등 한 단계 들어간 면 */
+    --surface-2: #e7e7e3;       /* hover / pressed */
+    --ink: #1b1b1a;             /* 본문 잉크 */
+    --ink-2: #45453f;           /* 리드·보조 텍스트 */
+    --ink-muted: #666660;       /* 메타·라벨 (≥4.5:1 on ground and surface) */
+    --rule: #d5d5cf;            /* 가는 괘선 (decorative, non-text) */
+    --rule-heavy: #1b1b1a;      /* 굵은 머리 괘선 = ink */
 
-    /* Window-chrome tokens (LEO-8 visual renewal) — the dark "editor window"
-       treatment shared by the nav bar, the hero terminal, code blocks and the
-       404 page. Theme-independent on purpose: the chrome reads as an IDE/
-       terminal surface regardless of light/dark site theme, same way a code
-       editor's dark theme doesn't change when the OS switches appearance. */
-    --chrome-bg: #181825;
-    --chrome-bg-raised: #1e1e2e;
-    --chrome-border: #313244;
-    --chrome-text: #cdd6f4;
-    --chrome-text-muted: #9399b2;
-    --chrome-accent: #a6e3a1;
-    --chrome-dot-red: #ff5f57;
-    --chrome-dot-yellow: #febc2e;
-    --chrome-dot-green: #28c840;
-    --code-bg: #1e1e2e;
-    /* Default/unspanned token text color inside code blocks (One Dark
-       foreground). Same value the .n/.nx/.o/.p token rules in _syntax.scss
-       already use explicitly — named so untagged (language-plaintext) blocks,
-       which get zero token spans, can share it instead of drifting. */
-    --code-fg: #abb2bf;
+    /* --- Accent: links + focus only (deep timetable blue, not purple) --- */
+    --accent: #1d4f9c;
+    --accent-hover: #153a75;
+    --accent-rgb: 29, 79, 156;
+    --text-on-accent: #ffffff;  /* 8.0:1 on --accent */
+
+    /* --- 노선색 (category line colours) ---
+       Non-text marks only: route rail, station dots, line marks, running-head rule.
+       Every value ≥3.15:1 on BOTH grounds (non-text 3:1). Chosen by search for
+       maximum minimum ΔE across normal, protan, deutan and tritan simulations
+       (worst pair ΔE 10.1 under CVD, 26.8 normal); the category name always
+       travels with the colour, so colour is never the only cue.
+       contrast: light ground / dark ground */
+    --line-jvm: #d56255;            /* 3.5 / 5.0  vermilion — Java's red, warmest line */
+    --line-algorithm: #b88422;      /* 3.2 / 5.6  ochre — light-value warm, parts from vermilion by lightness */
+    --line-spring: #378c4f;         /* 4.0 / 4.4  leaf green — Spring's own green, mid value */
+    --line-database: #249a9d;       /* 3.3 / 5.4  teal — light-value cool, separates from green on the tritan axis */
+    --line-react: #2f77a2;          /* 4.7 / 3.7  steel blue — darker than teal so they part in every simulation */
+    --line-infra: #405fd4;          /* 5.3 / 3.3  ultramarine — the deepest blue, distinct from steel by chroma */
+    --line-kotlin: #9c58c4;         /* 4.4 / 4.0  violet — Kotlin's purple; a line mark, never the brand accent */
+    --line-system-design: #ce5c8b;  /* 3.6 / 4.8  rose — sits between vermilion and violet, light value */
+    --line-cs: #916138;             /* 5.1 / 3.5  umber — the dark warm, parts from ochre/vermilion by lightness */
+    --line-none: var(--rule-heavy);
+
+    /* --- Type --- */
+    /* DooDoo Text = self-hosted Pretendard subset (KS X 1001 + Latin), renamed per OFL RFN.
+       Glyphs outside the subset fall through to the system Korean face. */
+    --font-sans: 'DooDoo Text', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+    /* --- Structure --- */
     --nav-height: 56px;
+    --radius-sm: 2px;
+    --radius-md: 3px;
+    --shadow-md: 0 2px 6px rgba(27, 27, 26, 0.10);
+    --shadow-lg: 0 6px 18px rgba(27, 27, 26, 0.12);
 
-    /* Spacing tokens */
-    --space-1: 4px;
-    --space-3: 12px;
-    --space-4: 16px;
+    /* --- Code --- */
+    --code-bg: var(--surface);
+    --code-fg: var(--ink);
 
-    /* Shadow tokens */
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
-    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
-
-    /* Border-radius tokens */
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
-    --radius-2xl: 20px;
-    --radius-full: 9999px;
-
-    /* Terminal palette (Catppuccin) — used by author-hero, code blocks, search */
-    --terminal-bg: #1e1e2e;
-    --terminal-header: #181825;
-    --terminal-border: #313244;
-    --terminal-surface1: #45475a;
-    --terminal-text: #cdd6f4;
-    --terminal-subtext: #bac2de;
-    --terminal-overlay: #9399b2;
-    --terminal-muted: #585b70;
-    --terminal-blue: #89b4fa;
-    --terminal-green: #a6e3a1;
-
-    /* Category accent colors — Tailwind 500 scale (tone-aligned, all distinct) */
-    --cat-algo: #22c55e;          /* green-500 */
-    --cat-cs: #a855f7;            /* purple-500 */
-    --cat-db: #f97316;            /* orange-500 */
-    --cat-infra: #3b82f6;         /* blue-500 */
-    --cat-kotlin: #8b5cf6;        /* violet-500 */
-    --cat-react: #06b6d4;         /* cyan-500 */
-    --cat-spring: #84cc16;        /* lime-500 */
-    --cat-jvm: #ef4444;           /* red-500 */
-    --cat-system-design: #ec4899; /* pink-500 (was dup of jvm) */
-    --cat-backend: #f59e0b;       /* amber-500 (was dup of db) */
-
-    /* Aliases under the real post-category slugs (algorithm/database), not
-       the short tokens above (algo/db). .cat-card--algorithm/--database in
-       _pages.scss already remap through these short tokens via --cat-accent,
-       but any direct var(--cat-{{ post.categories | first | downcase }})
-       usage (archive git-log dots, homepage pinned-post dots) needs the
-       real-slug name to resolve at all — without this it silently renders
-       an invisible dot for exactly these two categories. */
-    --cat-algorithm: var(--cat-algo);
-    --cat-database: var(--cat-db);
-
-    /* Text/icon variants for the 5 categories whose -500 accent fails 3:1 on
-       white/near-white card chips (algo 2.28:1, db 2.80:1, react 2.43:1,
-       spring 1.98:1, backend 2.15:1). Darkened to -800 for 6:1+ vs the chip
-       tint. Accent bars/hover borders keep the bright -500 — contrast only
-       matters where the color IS the text/icon, per --cat-accent-text below. */
-    --cat-algo-text: #166534;
-    --cat-db-text: #9a3412;
-    --cat-react-text: #155e75;
-    --cat-spring-text: #3f6212;
-    --cat-backend-text: #92400e;
+    /* --- Notices --- */
+    --notice-warn: #8f3a12;     /* 주의·경고 라벨 잉크: 7.2:1 on ground, 6.7:1 on surface */
 }
+
 [data-theme="dark"] {
-    --accent-primary: #818cf8;
-    --accent-secondary: #94a3b8;
-    --accent-color-raw: 129, 140, 248;
-    --text-primary: #e6edf3;
-    --text-secondary: #9ca3af;
-    /* was #6b7280 (3.03:1 on --bg-surface-raised, fails WCAG AA 4.5:1); now 5.71:1+ */
-    --text-muted: #94a3b8;
-    --bg-surface: #111827;
-    --bg-surface-raised: #1e293b;
-    --border-light: #30363d;
-    --border-medium: #444;
-    --border-subtle: #21262d;
-    --border-divider: #1c2128;
-    --heading-dark: #c9d1d9;
-    --text-on-accent: #0d1117;
-    --text-base: #c9d1d9;
-    --accent-gradient: linear-gradient(135deg, #818cf8, #a5b4fc);
-    --color-success: #3fb950;
-    --accent-hover: #a5b4fc;
-    --bg-surface-hover: #1f2937;
+    --ground: #121519;          /* 야간 운행표 잉크 바탕 */
+    --surface: #1a1e24;
+    --surface-2: #232830;
+    --ink: #e8e5de;
+    --ink-2: #c2beb5;
+    --ink-muted: #9d998f;
+    --rule: #2e343d;
+    --rule-heavy: #e8e5de;
 
-    /* Dark mode already clears 3:1 with the bright -500 accents (3.45–7.4:1
-       vs --bg-surface-raised), so restore them instead of inheriting the
-       light-mode darkened -text variants, which would read as too dim here. */
-    --cat-algo-text: var(--cat-algo);
-    --cat-db-text: var(--cat-db);
-    --cat-react-text: var(--cat-react);
-    --cat-spring-text: var(--cat-spring);
-    --cat-backend-text: var(--cat-backend);
+    --accent: #8fb3f5;
+    --accent-hover: #b5cdfa;
+    --accent-rgb: 143, 179, 245;
+    --text-on-accent: #0d1014;  /* 9.0:1 on --accent */
 
-    /* Code block bg — sits ABOVE --bg-surface-raised (#1e293b) as the most-elevated
-       code surface (page < card < code block), GitHub-dark style. Contrast vs page
-       bg #111827 ≈ 1.30, clearly brighter than raised. */
-    --code-bg-dark: #232e44;
+    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.5);
 
-    /* Shadow tokens — slightly stronger for dark backgrounds */
-    --shadow-sm: 0 1px 3px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.12);
-    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.2), 0 2px 4px -1px rgba(0,0,0,0.12);
-    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.25), 0 4px 6px -2px rgba(0,0,0,0.12);
+    --notice-warn: #f0a47c;     /* 9.0:1 on ground, 8.2:1 on surface */
 }
 
-// Breakpoints (define only — gradual adoption in future sprints)
-$bp-mobile: 576px;
-$bp-tablet: 768px;
-$bp-desktop: 992px;
-$bp-wide: 1200px;

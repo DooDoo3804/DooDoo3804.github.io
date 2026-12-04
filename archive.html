@@ -1,47 +1,51 @@
 ---
-title: Archive
+title: 아카이브
 layout: default
-description: "Browse all posts by date"
+description: "DooDoo IT Blog의 모든 글을 월별 운행표로 정리했습니다. 카테고리로 걸러 볼 수 있습니다."
 no-catalog: true
-nav-order: 1
+nav-order: 2
 ---
+{%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,spring,system-design" | split: "," -%}
+<div class="tt-page tt-archive">
+  <header class="tt-pagehead">
+    <h1>아카이브</h1>
+    <p class="tt-pagehead__lead">글 <span class="tt-num">{{ site.posts.size }}</span>편을 월별 운행표로 정리했습니다.</p>
+  </header>
 
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-
-  <div class="terminal-hero archive-terminal">
-    <div class="terminal-hero-bar" aria-hidden="true">
-      <span class="chrome-dot chrome-dot--red"></span>
-      <span class="chrome-dot chrome-dot--yellow"></span>
-      <span class="chrome-dot chrome-dot--green"></span>
-      <span class="terminal-hero-path">doodoo@blog:~$ git log --oneline --all</span>
-    </div>
-    <div class="terminal-hero-body archive-terminal-body">
-      <h1 class="sr-only">Archive</h1>
-
-      {% assign posts_by_year = site.posts | group_by_exp: "post", "post.date | date: '%Y'" %}
-      {% for year in posts_by_year %}
-      <div class="git-log-year">
-        <h2 class="archive-year">// {{ year.name }} <span class="archive-year-count">({{ year.items | size }} posts)</span></h2>
-        <div class="git-log-entries">
-          {% for post in year.items %}
-          {% assign post_cat = post.categories | first | downcase %}
-          <a href="{{ post.url | prepend: site.baseurl }}" class="git-log-entry">
-            <span class="git-hash">{{ post.url | slugify | truncate: 7, "" }}</span>
-            <time class="git-date">{{ post.date | date: "%Y-%m-%d" }}</time>
-            <span class="git-message">{{ post.title }}</span>
-            {% if post_cat %}
-            <span class="git-branch"><span class="cat-dot" style="background: var(--cat-{{ post_cat }})" aria-hidden="true"></span>{{ post_cat }}</span>
-            {% endif %}
-          </a>
-          {% endfor %}
-        </div>
-      </div>
-      {% endfor %}
-    </div>
+  <div class="tt-filter" role="group" aria-label="카테고리로 거르기" data-archive-filter hidden>
+    <button type="button" class="tt-chip" data-cat="all" aria-pressed="true">전체<span class="tt-chip__count tt-num">{{ site.posts.size }}</span></button>
+    {%- for cat_name in cat_names %}
+    {%- assign cat_posts = site.categories[cat_name] -%}
+    {%- if cat_posts.size > 0 -%}
+    {%- include cat-meta.html -%}
+    <button type="button" class="tt-chip" data-cat="{{ cat_name }}" aria-pressed="false" style="--line: var(--line-{{ cat_name }})"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></button>
+    {%- endif -%}
+    {%- endfor %}
   </div>
+  <p class="tt-filter__status sr-only" aria-live="polite" data-archive-status></p>
 
-</div>
-</div>
+  {%- assign by_month = site.posts | group_by_exp: "post", "post.date | date: '%Y-%m'" %}
+  {%- for month in by_month %}
+  {%- assign ym = month.name | split: "-" %}
+  <section class="tt-month" aria-labelledby="m-{{ month.name }}" data-month>
+    <div class="tt-sectionhead">
+      <h2 id="m-{{ month.name }}"><span class="tt-num">{{ ym[0] }}</span>년 <span class="tt-num">{{ ym[1] | plus: 0 }}</span>월</h2>
+      <p class="tt-sectionhead__aside"><span class="tt-num" data-month-count>{{ month.items | size }}</span>편</p>
+    </div>
+    <ol class="tt-rows">
+      {%- for post in month.items %}
+      {%- assign p_cat = post.categories | first | downcase %}
+      {%- include post-line.html post=post %}
+      <li class="tt-row" data-cat="{{ p_cat }}" style="--line: var(--line-{{ post_line }}, var(--line-none))">
+        <span class="tt-linemark" aria-hidden="true"></span>
+        <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        <span class="tt-row__sub">
+          <time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+          <span class="tt-row__meta">{% if post.series %}{{ post.series }} 선{% else %}{% assign cat_name = p_cat %}{% include cat-meta.html %}{{ display_name }}{% endif %}</span>
+        </span>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
 </div>

@@ -1,6 +1,6 @@
 - title: "DooDoo3804.github.io"
-  description: "Jekyll 기반 기술 블로그. 다크모드, 반응형 디자인, PWA, 검색 기능, React 위젯 통합 등 모던 웹 기술을 적용한 개인 포트폴리오 블로그. GitHub Actions CI/CD 자동 배포."
-  description_en: "A Jekyll-based tech blog with dark mode, responsive design, PWA, search, and React integration. Deployed via GitHub Actions CI/CD."
+  description: "Jekyll 기반 기술 블로그. 다크모드, 반응형 디자인, 검색 기능, React 위젯 통합 등 모던 웹 기술을 적용한 개인 포트폴리오 블로그. GitHub Actions CI/CD 자동 배포."
+  description_en: "A Jekyll-based tech blog with dark mode, responsive design, search, and React integration. Deployed via GitHub Actions CI/CD."
   tech:
     - Jekyll
     - React

@@ -1,0 +1,865 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T06:22:50+00:00",
+  "title": "Design System: DooDoo IT Blog",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "종이 흰 바탕",
+        "canonical": "oklch(98.5% 0.003 106.4)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403f",
+          "#5e5e5c",
+          "#80807f",
+          "#a5a5a3",
+          "#cacac9",
+          "#eeeeee"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "들어간 면",
+        "canonical": "oklch(95.7% 0.004 106.5)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403e",
+          "#5e5e5b",
+          "#80807e",
+          "#a5a5a3",
+          "#cacac9",
+          "#eeeeee"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "눌림 면",
+        "canonical": "oklch(92.7% 0.005 106.5)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242423",
+          "#40403e",
+          "#5e5e5b",
+          "#80807d",
+          "#a5a5a2",
+          "#cacac9",
+          "#eeeeed"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "본문 잉크",
+        "canonical": "oklch(22.2% 0.002 106.6)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403f",
+          "#5e5e5d",
+          "#80807f",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "보조 잉크",
+        "canonical": "oklch(38.8% 0.010 106.9)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#40403c",
+          "#5e5e58",
+          "#81817b",
+          "#a5a5a0",
+          "#cbcbc7",
+          "#eeeeec"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "메타 잉크",
+        "canonical": "oklch(50.8% 0.009 106.7)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#40403c",
+          "#5e5e59",
+          "#81817b",
+          "#a5a5a0",
+          "#cbcbc7",
+          "#eeeeed"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "가는 괘선",
+        "canonical": "oklch(87.1% 0.008 106.6)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#40403d",
+          "#5e5e59",
+          "#80807c",
+          "#a5a5a1",
+          "#cbcbc8",
+          "#eeeeed"
+        ]
+      },
+      "rule-heavy": {
+        "role": "neutral",
+        "displayName": "굵은 머리 괘선",
+        "canonical": "oklch(22.2% 0.002 106.6)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403f",
+          "#5e5e5d",
+          "#80807f",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "시각표 파랑",
+        "canonical": "oklch(43.9% 0.137 259.1)",
+        "tonalRamp": [
+          "#030b1b",
+          "#0f2343",
+          "#203f70",
+          "#315ca0",
+          "#5180ca",
+          "#81a6e0",
+          "#b2ccf5",
+          "#e6effe"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "시각표 파랑 hover",
+        "canonical": "oklch(35.8% 0.110 259.5)",
+        "tonalRamp": [
+          "#050b18",
+          "#14243d",
+          "#274066",
+          "#3c5d93",
+          "#5c81bc",
+          "#89a6d5",
+          "#b7cced",
+          "#e5efff"
+        ]
+      },
+      "text-on-accent": {
+        "role": "neutral",
+        "displayName": "accent 위 글자",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "notice-warn": {
+        "role": "neutral",
+        "displayName": "경고 잉크",
+        "canonical": "oklch(45.9% 0.126 42.3)",
+        "tonalRamp": [
+          "#170602",
+          "#3b190a",
+          "#642e18",
+          "#8f4526",
+          "#b86746",
+          "#d49379",
+          "#edbfad",
+          "#feeae2"
+        ]
+      },
+      "ground-night": {
+        "role": "neutral",
+        "displayName": "종이 흰 바탕 (다크)",
+        "canonical": "oklch(19.4% 0.009 255.6)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3e4043",
+          "#5b5e62",
+          "#7d8085",
+          "#a2a5a9",
+          "#c9cbcd",
+          "#edeef0"
+        ]
+      },
+      "surface-night": {
+        "role": "neutral",
+        "displayName": "들어간 면 (다크)",
+        "canonical": "oklch(23.4% 0.013 258.4)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222427",
+          "#3d4044",
+          "#5a5e64",
+          "#7c8187",
+          "#a1a5aa",
+          "#c8cbcf",
+          "#edeef1"
+        ]
+      },
+      "surface-2-night": {
+        "role": "neutral",
+        "displayName": "눌림 면 (다크)",
+        "canonical": "oklch(27.5% 0.016 259.8)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#222428",
+          "#3c4046",
+          "#595e66",
+          "#7b8189",
+          "#a0a5ac",
+          "#c7cbd0",
+          "#edeef1"
+        ]
+      },
+      "ink-night": {
+        "role": "neutral",
+        "displayName": "본문 잉크 (다크)",
+        "canonical": "oklch(92.2% 0.010 87.5)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252421",
+          "#41403c",
+          "#605d58",
+          "#82807a",
+          "#a6a4a0",
+          "#cccac7",
+          "#efeeec"
+        ]
+      },
+      "ink-2-night": {
+        "role": "neutral",
+        "displayName": "보조 잉크 (다크)",
+        "canonical": "oklch(80.2% 0.013 86.8)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252421",
+          "#423f3a",
+          "#605d56",
+          "#838078",
+          "#a7a49e",
+          "#cccac6",
+          "#efeeec"
+        ]
+      },
+      "ink-muted-night": {
+        "role": "neutral",
+        "displayName": "메타 잉크 (다크)",
+        "canonical": "oklch(68.3% 0.015 88.7)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#252420",
+          "#42403a",
+          "#615d55",
+          "#838077",
+          "#a7a49d",
+          "#cccac5",
+          "#efeeeb"
+        ]
+      },
+      "rule-night": {
+        "role": "neutral",
+        "displayName": "가는 괘선 (다크)",
+        "canonical": "oklch(32.3% 0.018 258.4)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#212428",
+          "#3c4046",
+          "#585e67",
+          "#7a818a",
+          "#a0a5ad",
+          "#c7cbd0",
+          "#eceff2"
+        ]
+      },
+      "rule-heavy-night": {
+        "role": "neutral",
+        "displayName": "굵은 머리 괘선 (다크)",
+        "canonical": "oklch(92.2% 0.010 87.5)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#252421",
+          "#41403c",
+          "#605d58",
+          "#82807a",
+          "#a6a4a0",
+          "#cccac7",
+          "#efeeec"
+        ]
+      },
+      "accent-night": {
+        "role": "primary",
+        "displayName": "시각표 파랑 (다크)",
+        "canonical": "oklch(76.6% 0.103 262.1)",
+        "tonalRamp": [
+          "#050b17",
+          "#17243c",
+          "#2b3f64",
+          "#415d90",
+          "#6180b8",
+          "#8ca5d2",
+          "#bacbeb",
+          "#e7effe"
+        ]
+      },
+      "accent-hover-night": {
+        "role": "primary",
+        "displayName": "시각표 파랑 hover (다크)",
+        "canonical": "oklch(84.6% 0.068 262.9)",
+        "tonalRamp": [
+          "#070b13",
+          "#1c2434",
+          "#334058",
+          "#4c5e80",
+          "#6d80a6",
+          "#95a5c3",
+          "#c0cbe0",
+          "#e8effb"
+        ]
+      },
+      "text-on-accent-night": {
+        "role": "neutral",
+        "displayName": "accent 위 글자 (다크)",
+        "canonical": "oklch(17.2% 0.010 255.7)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232426",
+          "#3d4043",
+          "#5a5e62",
+          "#7d8085",
+          "#a2a5a9",
+          "#c8cbcd",
+          "#edeef0"
+        ]
+      },
+      "notice-warn-night": {
+        "role": "neutral",
+        "displayName": "경고 잉크 (다크)",
+        "canonical": "oklch(78.4% 0.105 48.5)",
+        "tonalRamp": [
+          "#150702",
+          "#371c0d",
+          "#5d331c",
+          "#874c2c",
+          "#af6e4b",
+          "#cb977d",
+          "#e7c2af",
+          "#feeadf"
+        ]
+      },
+      "line-jvm": {
+        "role": "tertiary",
+        "displayName": "버밀리언 (JVM)",
+        "canonical": "oklch(63.4% 0.148 28.5)",
+        "tonalRamp": [
+          "#190403",
+          "#40140f",
+          "#6b261f",
+          "#993a31",
+          "#c35d51",
+          "#dd8c80",
+          "#f5bab1",
+          "#ffe9e5"
+        ]
+      },
+      "line-algorithm": {
+        "role": "tertiary",
+        "displayName": "오커 (알고리즘)",
+        "canonical": "oklch(64.9% 0.124 78.0)",
+        "tonalRamp": [
+          "#120900",
+          "#322000",
+          "#563a00",
+          "#7c5501",
+          "#a57721",
+          "#c29e65",
+          "#e0c6a0",
+          "#fbecd6"
+        ]
+      },
+      "line-spring": {
+        "role": "tertiary",
+        "displayName": "잎 녹색 (Spring)",
+        "canonical": "oklch(57.3% 0.124 150.0)",
+        "tonalRamp": [
+          "#020f04",
+          "#0a2c14",
+          "#174c27",
+          "#266e3b",
+          "#49935b",
+          "#7db488",
+          "#b0d6b7",
+          "#dff5e3"
+        ]
+      },
+      "line-database": {
+        "role": "tertiary",
+        "displayName": "틸 (Database)",
+        "canonical": "oklch(62.6% 0.098 197.6)",
+        "tonalRamp": [
+          "#000e0f",
+          "#022a2b",
+          "#05494b",
+          "#0b6b6d",
+          "#2c9093",
+          "#6fb2b4",
+          "#a8d4d5",
+          "#dbf4f5"
+        ]
+      },
+      "line-react": {
+        "role": "tertiary",
+        "displayName": "스틸 블루 (React)",
+        "canonical": "oklch(54.4% 0.098 238.6)",
+        "tonalRamp": [
+          "#020d15",
+          "#0b2738",
+          "#18445e",
+          "#276488",
+          "#4988af",
+          "#7dabcb",
+          "#b0d0e6",
+          "#dff2ff"
+        ]
+      },
+      "line-infra": {
+        "role": "tertiary",
+        "displayName": "울트라마린 (Infra)",
+        "canonical": "oklch(53.0% 0.183 268.3)",
+        "tonalRamp": [
+          "#040920",
+          "#131f4d",
+          "#253880",
+          "#3853b6",
+          "#5677e3",
+          "#83a1f4",
+          "#b6cafb",
+          "#e8eefe"
+        ]
+      },
+      "line-kotlin": {
+        "role": "tertiary",
+        "displayName": "바이올렛 (Kotlin)",
+        "canonical": "oklch(58.5% 0.170 311.3)",
+        "tonalRamp": [
+          "#110519",
+          "#301640",
+          "#532a6b",
+          "#783f99",
+          "#9e61c3",
+          "#bd8fda",
+          "#dcbcf1",
+          "#f5e9fe"
+        ]
+      },
+      "line-system-design": {
+        "role": "tertiary",
+        "displayName": "로즈 (System Design)",
+        "canonical": "oklch(62.9% 0.152 356.5)",
+        "tonalRamp": [
+          "#18040c",
+          "#3e1225",
+          "#682441",
+          "#95375f",
+          "#bf5982",
+          "#d988a6",
+          "#f2b8cb",
+          "#ffe7ef"
+        ]
+      },
+      "line-cs": {
+        "role": "tertiary",
+        "displayName": "엄버 (CS)",
+        "canonical": "oklch(53.5% 0.084 60.0)",
+        "tonalRamp": [
+          "#120903",
+          "#321f0f",
+          "#56381f",
+          "#7c5331",
+          "#a27550",
+          "#c09d80",
+          "#dfc5b1",
+          "#fbebe0"
+        ]
+      },
+      "print-paper": {
+        "role": "neutral",
+        "displayName": "인쇄 종이",
+        "canonical": "oklch(100.0% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "print-surface": {
+        "role": "neutral",
+        "displayName": "인쇄 면",
+        "canonical": "oklch(96.4% 0.003 106.4)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242423",
+          "#40403f",
+          "#5e5e5d",
+          "#80807f",
+          "#a4a4a4",
+          "#cacac9",
+          "#eeeeed"
+        ]
+      },
+      "print-surface-2": {
+        "role": "neutral",
+        "displayName": "인쇄 눌림 면",
+        "canonical": "oklch(93.3% 0.005 106.5)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242423",
+          "#40403e",
+          "#5e5e5c",
+          "#80807e",
+          "#a5a5a3",
+          "#cacac9",
+          "#eeeeec"
+        ]
+      },
+      "print-ink": {
+        "role": "neutral",
+        "displayName": "인쇄 잉크 (순수 검정)",
+        "canonical": "oklch(0.0% 0.000 0.0)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "print-ink-2": {
+        "role": "neutral",
+        "displayName": "인쇄 보조 잉크",
+        "canonical": "oklch(25.2% 0.000 89.9)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#808080",
+          "#a4a4a4",
+          "#cacaca",
+          "#eeeeee"
+        ]
+      },
+      "print-ink-muted": {
+        "role": "neutral",
+        "displayName": "인쇄 메타 잉크",
+        "canonical": "oklch(40.8% 0.007 106.7)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#242422",
+          "#40403e",
+          "#5e5e5c",
+          "#80807e",
+          "#a5a5a2",
+          "#cbcbc8",
+          "#efefec"
+        ]
+      },
+      "print-rule": {
+        "role": "neutral",
+        "displayName": "인쇄 괘선",
+        "canonical": "oklch(79.7% 0.008 106.6)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#242422",
+          "#40403d",
+          "#5e5e5b",
+          "#80807e",
+          "#a5a5a2",
+          "#cbcbc8",
+          "#efefeb"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "포스트 제목 하나."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "본문 h2, 위 56px + 1px 괘선."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "섹션 머리 h2 (2px 굵은 괘선 위)."
+      },
+      "lead": {
+        "displayName": "Lead",
+        "purpose": "포스트 리드, ink-2."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "포스트 본문, 68ch 칼럼, 576px 이하 16px."
+      },
+      "body-ui": {
+        "displayName": "Body UI",
+        "purpose": "사이트 기본 글자, 운행표 행 제목(600)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "표 머리, callout 라벨, 목차 제목. 대문자·넓은 자간 없음."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "행 날짜·메타, 노선 역 수, 읽는 시간, tabular-nums."
+      },
+      "code": {
+        "displayName": "Code",
+        "purpose": "코드 블록 본문."
+      },
+      "page-title": {
+        "displayName": "Page title",
+        "purpose": "목록 페이지 h1."
+      },
+      "name": {
+        "displayName": "Name",
+        "purpose": "홈 머리의 이름 하나."
+      },
+      "subhead": {
+        "displayName": "Subhead",
+        "purpose": "본문 h3, 홈 노선 카드 h2."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "본문 표, 관련 글 제목, 내비 링크, 각주."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "러닝헤드, 포스트 메타, 탭·아이콘 버튼, 푸터, 검색 발췌."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "역 번호·개수, 코드 언어 라벨, kbd, 검색 힌트. 텍스트 하한 12px."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 2px 6px rgba(27, 27, 26, 0.10)",
+        "purpose": "모바일 메뉴·목차 패널, 그래프 툴팁. 다크 rgba(0,0,0,0.45)."
+      },
+      {
+        "name": "dialog",
+        "value": "0 6px 18px rgba(27, 27, 26, 0.12)",
+        "purpose": "모달 dialog. 다크 rgba(0,0,0,0.5)."
+      },
+      {
+        "name": "stop-ring",
+        "value": "0 0 0 2px var(--ground), 0 0 0 3px var(--line)",
+        "purpose": "현재 정차역 이중 링(그림자 아님, 바탕 간격 테두리)."
+      }
+    ],
+    "motion": [
+      {
+        "name": "dialog-in",
+        "value": "0.18s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "대화상자 등장: opacity + translateY(-6px). reduced-motion에서 끔."
+      },
+      {
+        "name": "state",
+        "value": "0.15s ease-out",
+        "purpose": "복사 버튼 배경·글자색 전환."
+      },
+      {
+        "name": "fade",
+        "value": "0.2s ease-out",
+        "purpose": "맨 위로 버튼 나타남. reduced-motion에서 끔."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "575px"
+      },
+      {
+        "name": "tablet",
+        "value": "767px"
+      },
+      {
+        "name": "nav-collapse",
+        "value": "899px"
+      },
+      {
+        "name": "rail-fold",
+        "value": "991px"
+      },
+      {
+        "name": "toc",
+        "value": "1199px"
+      },
+      {
+        "name": "print",
+        "value": "@media print — tokens reset to print-* paper values"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "시각표 파랑 사각 버튼. 404 주 행동 같은 드문 주 행동에만.",
+      "html": "<a class=\"ds-button\" href=\"#\">홈으로</a>",
+      "css": ".ds-button{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--accent,#1d4f9c);border-radius:3px;background:var(--accent,#1d4f9c);color:var(--text-on-accent,#fff);font-weight:700;text-decoration:none;font-family:var(--font-sans,system-ui)}.ds-button:hover{background:var(--accent-hover,#153a75);border-color:var(--accent-hover,#153a75)}.ds-button:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "굵은 괘선 테두리의 보조 버튼.",
+      "html": "<a class=\"ds-button-quiet\" href=\"#\">검색 열기</a>",
+      "css": ".ds-button-quiet{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--rule-heavy,#1b1b1a);border-radius:3px;background:var(--ground,#fafaf8);color:var(--ink,#1b1b1a);font-weight:700;text-decoration:none;font-family:var(--font-sans,system-ui)}.ds-button-quiet:hover{background:var(--surface,#f1f1ee)}.ds-button-quiet:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}"
+    },
+    {
+      "name": "Index Tab",
+      "kind": "chip",
+      "refersTo": "index-tab",
+      "description": "카테고리·아카이브 필터, 언어 전환. 노선 마크 · 이름 · 모노 개수. 눌림은 잉크로 채움.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-pressed=\"true\"><span class=\"ds-mark\" style=\"--line:#249a9d\"></span>Database<span class=\"ds-count\">4</span></button><button class=\"ds-tab\" aria-pressed=\"false\"><span class=\"ds-mark\" style=\"--line:#378c4f\"></span>Spring<span class=\"ds-count\">7</span></button></div>",
+      "css": ".ds-tabs{display:flex;gap:6px;flex-wrap:wrap}.ds-tab{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 12px;border:1px solid var(--rule,#d5d5cf);border-radius:3px;background:var(--ground,#fafaf8);color:var(--ink,#1b1b1a);font:14px/1.3 var(--font-sans,system-ui);cursor:pointer}.ds-tab:hover{border-color:var(--rule-heavy,#1b1b1a)}.ds-tab:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}.ds-tab[aria-pressed=true]{border-color:var(--ink,#1b1b1a);background:var(--ink,#1b1b1a);color:var(--ground,#fafaf8);font-weight:700}.ds-mark{width:18px;height:6px;border-radius:3px;background:var(--line)}.ds-tab[aria-pressed=true] .ds-mark{box-shadow:0 0 0 1px var(--ground,#fafaf8)}.ds-count{color:var(--ink-muted,#666660);font:12px var(--font-mono,ui-monospace);font-variant-numeric:tabular-nums}.ds-tab[aria-pressed=true] .ds-count{color:inherit}"
+    },
+    {
+      "name": "Search Field",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "검색 대화상자의 각진 입력. 필드 전체에 포커스 링.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"16\" height=\"16\" aria-hidden=\"true\"><circle cx=\"11\" cy=\"11\" r=\"7\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/><path d=\"M20 20l-4-4\" stroke=\"currentColor\" stroke-width=\"2\"/></svg><input type=\"search\" placeholder=\"글 제목, 태그, 내용 검색\"></label>",
+      "css": ".ds-search{display:flex;align-items:center;gap:10px;padding:0 14px;border:1px solid var(--rule-heavy,#1b1b1a);background:var(--ground,#fafaf8);color:var(--ink-muted,#666660)}.ds-search input{flex:1;min-width:0;height:46px;border:0;background:transparent;font:17px var(--font-sans,system-ui);color:var(--ink,#1b1b1a);outline:none}.ds-search:focus-within{outline:2px solid var(--accent,#1d4f9c);outline-offset:1px}"
+    },
+    {
+      "name": "Search Results",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "검색 대화상자 결과 행. hover는 surface, 키보드 활성 항목은 surface-2 + 안쪽 2px 잉크 outline.",
+      "html": "<ul class=\"ds-results\"><li><a href=\"#\"><span class=\"ds-rt\">pgvector 벡터 검색</span><span class=\"ds-rx\">HNSW와 IVFFlat 인덱스를 비교한다.</span></a></li><li class=\"is-active\"><a href=\"#\"><span class=\"ds-rt\">인덱스 알고리즘 비교</span><span class=\"ds-rx\">B-Tree, Hash, LSM-Tree의 쓰기·읽기 비용.</span></a></li></ul>",
+      "css": ".ds-results{list-style:none;margin:0;padding:0;border-top:2px solid var(--rule-heavy,#1b1b1a);font-family:var(--font-sans,system-ui)}.ds-results li{border-bottom:1px solid var(--rule,#d5d5cf)}.ds-results a{display:block;padding:12px 4px;color:var(--ink,#1b1b1a);text-decoration:none}.ds-results a:hover{background:var(--surface,#f1f1ee)}.ds-results a:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:-2px}.ds-results li.is-active a{background:var(--surface-2,#e7e7e3);outline:2px solid var(--ink,#1b1b1a);outline-offset:-2px}.ds-rt{display:block;font-size:16px;font-weight:700;line-height:1.45}.ds-rx{display:block;margin-top:4px;color:var(--ink-2,#45453f);font-size:14px;line-height:1.6}"
+    },
+    {
+      "name": "Navigation",
+      "kind": "nav",
+      "refersTo": "icon-button",
+      "description": "56px 상단 바. 워드마크, 링크(현재 페이지는 잉크 굵은 밑줄), 각진 아이콘 버튼.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-mark\" href=\"#\">DooDoo IT Blog</a><a href=\"#\" aria-current=\"page\">글</a><a href=\"#\">시리즈</a><a href=\"#\">태그</a><button class=\"ds-iconbtn\">검색 <kbd>/</kbd></button></nav>",
+      "css": ".ds-nav{display:flex;align-items:center;gap:4px;height:56px;padding:0 24px;background:var(--ground,#fafaf8);border-bottom:1px solid var(--rule,#d5d5cf);font-family:var(--font-sans,system-ui)}.ds-nav-mark{margin-right:auto;color:var(--ink,#1b1b1a);font-size:16px;font-weight:800;letter-spacing:-0.01em;text-decoration:none}.ds-nav>a:not(.ds-nav-mark){padding:6px 10px;color:var(--ink-2,#45453f);font-size:15px;text-decoration:none}.ds-nav>a:not(.ds-nav-mark):hover{color:var(--ink,#1b1b1a)}.ds-nav a[aria-current=page]{color:var(--ink,#1b1b1a);font-weight:700;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:8px}.ds-nav a:focus-visible,.ds-iconbtn:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}.ds-iconbtn{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 10px;margin-left:6px;border:1px solid var(--rule,#d5d5cf);border-radius:3px;background:var(--ground,#fafaf8);color:var(--ink-2,#45453f);font-size:14px;cursor:pointer}.ds-iconbtn:hover{border-color:var(--rule-heavy,#1b1b1a);color:var(--ink,#1b1b1a)}.ds-iconbtn kbd{padding:1px 5px;border:1px solid var(--rule,#d5d5cf);border-radius:2px;color:var(--ink-muted,#666660);font:12px var(--font-mono,ui-monospace)}"
+    },
+    {
+      "name": "Timetable Row",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "카드 대신 쓰는 목록 행: 날짜 · 노선 마크 · 제목 · 메타.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><time class=\"ds-date\">2026.11.20</time><span class=\"ds-mark\" style=\"--line:#249a9d\"></span><a class=\"ds-title\" href=\"#\">인덱스 알고리즘 비교: B-Tree, Hash, LSM-Tree</a><span class=\"ds-meta\">12분</span></li><li class=\"ds-row\"><time class=\"ds-date\">2026.11.12</time><span class=\"ds-mark\" style=\"--line:#378c4f\"></span><a class=\"ds-title\" href=\"#\">Spring Batch 청크 처리</a><span class=\"ds-meta\">9분</span></li></ul>",
+      "css": ".ds-rows{list-style:none;margin:0;padding:0;border-top:2px solid var(--rule-heavy,#1b1b1a);font-family:var(--font-sans,system-ui)}.ds-row{display:grid;grid-template-columns:92px 18px minmax(0,1fr) auto;column-gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--rule,#d5d5cf)}.ds-date,.ds-meta{color:var(--ink-muted,#666660);font:13px var(--font-mono,ui-monospace);font-variant-numeric:tabular-nums}.ds-mark{width:18px;height:6px;border-radius:3px;background:var(--line);position:relative;top:-0.15em}.ds-title{color:var(--ink,#1b1b1a);font-size:16px;font-weight:600;line-height:1.5;text-decoration:none}.ds-title:hover,.ds-title:focus-visible{color:var(--accent,#1d4f9c);text-decoration:underline}"
+    },
+    {
+      "name": "Route Diagram",
+      "kind": "custom",
+      "refersTo": "",
+      "description": "시그니처. 세로 노선 + 원형 정차역, 현재 역은 채움과 이중 링.",
+      "html": "<div class=\"ds-route\" style=\"--line:#249a9d\"><p class=\"ds-route-title\">PostgreSQL 마스터</p><ol class=\"ds-stops\"><li><a href=\"#\"><span class=\"ds-dot\"></span><span class=\"ds-no\">01</span><span>MVCC와 VACUUM</span></a></li><li class=\"is-current\"><a href=\"#\" aria-current=\"page\"><span class=\"ds-dot\"></span><span class=\"ds-no\">02</span><span>인덱스 알고리즘 비교</span></a></li><li><a href=\"#\"><span class=\"ds-dot\"></span><span class=\"ds-no\">03</span><span>pgvector 벡터 검색</span></a></li></ol></div>",
+      "css": ".ds-route{width:188px;font:13px var(--font-sans,system-ui);color:var(--ink,#1b1b1a)}.ds-route-title{margin:0 0 14px;font-weight:700;line-height:1.4}.ds-stops{list-style:none;margin:0;padding:0}.ds-stops li{position:relative}.ds-stops li:not(:last-child)::after{content:'';position:absolute;left:6px;top:15px;bottom:-15px;width:4px;background:var(--line)}.ds-stops a{display:grid;grid-template-columns:16px 22px minmax(0,1fr);column-gap:8px;align-items:start;padding:6px 0;color:var(--ink-2,#45453f);text-decoration:none;line-height:1.45}.ds-stops a:hover span:last-child{color:var(--ink,#1b1b1a);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}.ds-stops a:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}.ds-dot{position:relative;z-index:1;box-sizing:border-box;width:16px;height:16px;margin-top:1px;border-radius:50%;border:3px solid var(--line);background:var(--ground,#fafaf8)}.ds-no{font:12px/1.6 var(--font-mono,ui-monospace);color:var(--ink-muted,#666660)}.is-current a{color:var(--ink,#1b1b1a);font-weight:700}.is-current .ds-dot{background:var(--line);box-shadow:0 0 0 2px var(--ground,#fafaf8),0 0 0 3px var(--line)}.is-current .ds-no{color:var(--ink,#1b1b1a)}"
+    },
+    {
+      "name": "Code Block",
+      "kind": "card",
+      "refersTo": "",
+      "description": "운행표 같은 코드 틀: 굵은 상단 괘선, 언어 라벨과 복사 버튼 머리 띠.",
+      "html": "<div class=\"ds-code\"><div class=\"ds-code-head\"><span>SQL</span><button class=\"ds-copy\">복사</button></div><pre>CREATE INDEX idx_user_email\n  ON users USING btree (email);</pre></div>",
+      "css": ".ds-code{border:1px solid var(--rule,#d5d5cf);border-top:2px solid var(--rule-heavy,#1b1b1a);background:var(--surface,#f1f1ee)}.ds-code-head{display:flex;justify-content:space-between;align-items:center;height:36px;padding:0 6px 0 14px;border-bottom:1px solid var(--rule,#d5d5cf);font:12px var(--font-mono,ui-monospace);letter-spacing:.04em;color:var(--ink-muted,#666660)}.ds-copy{height:28px;padding:0 10px;border:1px solid var(--rule,#d5d5cf);border-radius:2px;background:var(--ground,#fafaf8);color:var(--ink-2,#45453f);font:12px var(--font-sans,system-ui);letter-spacing:0;cursor:pointer;transition:background-color .15s ease-out,color .15s ease-out}.ds-copy:hover{background:var(--surface-2,#e7e7e3);color:var(--ink,#1b1b1a)}.ds-copy:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}.ds-code pre{margin:0;padding:14px 16px 16px;font:14px/1.65 var(--font-mono,ui-monospace);color:var(--ink,#1b1b1a);overflow-x:auto}"
+    }
+  ],
+  "narrative": {
+    "northStar": "인쇄 철도 시각표",
+    "overview": "사이트 전체가 한 권의 시각표 책자다. 시리즈는 노선, 글은 정차역, 카테고리는 노선색이다. 라이트는 시각표 책자의 종이 흰 바탕, 다크는 야간 운행표의 깊은 잉크 바탕이며, 다크는 라이트의 반전이 아니라 따로 고른 팔레트다. 면을 칠하지 않고 괘선으로 구획한다: 가는 괘선(1px `rule`)이 행을 나누고, 굵은 머리 괘선(2px `rule-heavy`)이 표·코드·섹션의 머리를 잡는다. 숫자는 모두 고정폭 tabular figures로 운행표처럼 줄을 맞춘다.\n\n본문은 조용하다. 노선색은 띠·정차역 점·노선 마크에만 쓰고 텍스트와 배경은 언제나 중립 잉크다. 시그니처는 단 하나, 노선 다이어그램(세로 선 + 원형 역, 현재 역 채움)이며 포스트의 왼쪽 여백 레일에서 쓰인다. 홈의 노선 색인과 소개 페이지의 노선 목록은 같은 선을 짧게 축약한 형태다. 이 세계는 이전의 다크 터미널 크롬(트래픽라이트, 프롬프트 문구, 깜빡이는 커서)을 대체했고, 썸네일 카드 피드도 쓰지 않는다.\n\n밀도는 인쇄물 쪽이다: 그림자 없는 평면, 각진 모서리(0–3px), 한국어 장문에 맞춘 68ch 칼럼(17px / 1.8), 행 단위 목록.",
+    "keyCharacteristics": [
+      "괘선으로 구획하는 평면 — 표면 색 대신 1px 가는 괘선과 2px 굵은 머리 괘선",
+      "노선색 9개는 비텍스트 마크 전용, 항상 카테고리 이름과 함께",
+      "날짜·역 번호·개수·코드는 모노 tabular figures, 그 외는 DooDoo Text(Pretendard 서브셋)",
+      "유일한 시그니처: 노선 다이어그램(4px 선 + 16px 원형 역, 현재 역 채움 + 이중 링)",
+      "목록은 카드가 아니라 운행표 행(날짜 · 노선 마크 · 제목 · 메타)"
+    ],
+    "rules": [
+      {
+        "name": "The Line-Colour-Is-A-Mark Rule",
+        "body": "노선색은 띠, 정차역 점, 노선 마크(18×6px), 러닝헤드 상단 6px 선, 읽기 진행 막대에만 쓴다. 텍스트 색이나 면 배경으로 쓰지 않으며, 언제나 카테고리 이름이 옆에 붙어 색이 유일한 단서가 되지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Blue Rule",
+        "body": "상호작용 색은 시각표 파랑 하나다. 보라를 accent로 쓰지 않는다. hover는 파랑을 더 어둡게(라이트)·더 밝게(다크) 옮길 뿐 새 색을 들이지 않는다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Own Night Rule",
+        "body": "다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 `[data-theme=\"dark\"]`에 따로 고른 값을 함께 정의한다.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mono-For-Figures Rule",
+        "body": "모노는 날짜·역 번호·개수·코드·키 표기에만 쓴다. 제목, 라벨, 내비, 버튼에는 쓰지 않는다.",
+        "section": "typography"
+      },
+      {
+        "name": "The No-Small-Text Rule",
+        "body": "텍스트는 12px 미만으로 내리지 않는다. 상대 크기는 `max(12px, …)`로 하한을 건다.",
+        "section": "typography"
+      },
+      {
+        "name": "The Ruled-Not-Raised Rule",
+        "body": "문서 흐름 안의 요소(행, 표, 코드, 버튼, 탭, 주석)는 그림자를 갖지 않는다. 구획이 필요하면 괘선을 쓰고, 강조가 필요하면 괘선을 굵게 한다.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** 구획을 괘선으로 만든다: 행은 1px `rule`, 머리는 2px `rule-heavy`, 떠 있는 상자만 3px 상단 괘선.",
+      "**Do** 노선색을 `--line` 하나로 주입하고, 시리즈·카테고리가 없으면 `var(--line-none)`(`rule-heavy`)으로 떨어뜨린다. 노선 띠가 없어도 레이아웃은 그대로 선다.",
+      "**Do** 날짜·역 번호·개수에는 모노 tabular figures(`tt-num`)를 쓴다.",
+      "**Do** 텍스트 대비 4.5:1, 노선색 등 비텍스트 3:1을 두 테마 모두에서 지킨다. accent 위 글자는 `text-on-accent`만.",
+      "**Do** 움직임은 `prefers-reduced-motion: no-preference` 안에서만 켜고, 0.15–0.2s ease-out 수준으로 짧게 둔다."
+    ],
+    "donts": [
+      "**Don't** 터미널 코스튬(트래픽라이트, `$ whoami`, git log 장식, 깜빡이는 커서)을 들이지 않는다.",
+      "**Don't** 썸네일 카드 피드나 Medium/velog식 카드 목록을 만들지 않는다. 목록은 운행표 행이다.",
+      "**Don't** 노선색을 텍스트 색이나 면 배경으로 쓰지 않는다.",
+      "**Don't** 보라를 accent로 쓰지 않는다. 바이올렛은 Kotlin 노선 마크일 뿐이다.",
+      "**Don't** 상태 표시에 측면 탭 스트라이프(카드 왼쪽 굵은 색 막대)를 쓰지 않는다. 현재 위치는 채운 정차역 점이나 잉크 밑줄로 표시한다.",
+      "**Don't** 문서 흐름 안의 요소에 그림자를 주지 않는다.",
+      "**Don't** 바운스·오버슈트 이징을 쓰지 않는다.",
+      "**Don't** 노선 다이어그램을 장식으로 다른 곳에 복제하지 않는다. 노선 자체를 축약해 보여주는 색인(홈, 소개)만 예외다."
+    ]
+  }
+}

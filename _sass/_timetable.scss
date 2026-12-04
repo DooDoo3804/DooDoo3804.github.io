@@ -1,0 +1,942 @@
+/* ========================================
+   시각표 — post page frame.
+   The world owns the frame (running head, route rail, title opener, the way
+   tables and code are set); the reading column stays calm.
+   Signature: the route diagram — one vertical line in the series' line
+   colour with round stops, the current stop filled. Used once, on the rail.
+   Line colours (--line-*) are non-text marks only.
+   ======================================== */
+
+/* Primitives (.sr-only, .tt-num, .tt-linemark, selection, scrollbars) live in _base.scss */
+
+/* Reading progress rides the line colour */
+.tt-post #reading-progress-bar {
+    background: var(--line);
+}
+
+.tt-post {
+    --tt-gutter: 24px;
+    --tt-sticky-top: calc(var(--nav-height) + 24px);
+    color: var(--ink);
+}
+
+/* ========================================
+   Running head — 전폭 띠, 노선색 굵은 선
+   ======================================== */
+.tt-runhead {
+    border-top: 6px solid var(--line);
+    border-bottom: 1px solid var(--rule);
+    background: var(--ground);
+}
+
+.tt-runhead__inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 9px var(--tt-gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 24px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.tt-runhead p {
+    margin: 0;
+}
+
+.tt-runhead__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 8px;
+    color: var(--ink-2);
+}
+
+.tt-runhead__series {
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tt-runhead__series:hover,
+.tt-runhead__series:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tt-runhead__sep,
+.tt-head__sep {
+    color: var(--ink-muted);
+}
+
+.tt-runhead__current {
+    color: var(--ink);
+    font-weight: 400;
+}
+
+.tt-runhead__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--ink-2);
+}
+
+/* ========================================
+   Layout — rail | column | TOC
+   ======================================== */
+.tt-layout {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 0 var(--tt-gutter) 96px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "route"
+        "head"
+        "body";
+}
+
+@media (min-width: 992px) {
+    .tt-layout {
+        grid-template-columns: 188px minmax(0, 68ch);
+        grid-template-areas:
+            "route head"
+            "route body";
+        column-gap: 56px;
+        justify-content: center;
+    }
+}
+
+@media (min-width: 1200px) {
+    .tt-layout {
+        grid-template-columns: 188px minmax(0, 68ch) 200px;
+        grid-template-areas:
+            "route head toc"
+            "route body toc";
+    }
+}
+
+/* ========================================
+   Route rail — the signature.
+   Desktop: vertical line in the left margin, one stop per post.
+   Mobile: folds into a horizontal strip under the running head.
+   ======================================== */
+.tt-route {
+    grid-area: route;
+    font-size: 13px;
+}
+
+.tt-route__title {
+    margin: 0 0 14px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+}
+
+.tt-route__stops {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tt-stop {
+    position: relative;
+    margin: 0;
+}
+
+.tt-stop a {
+    position: relative;
+    display: grid;
+    grid-template-columns: 16px 22px minmax(0, 1fr);
+    column-gap: 8px;
+    align-items: start;
+    padding: 6px 0;
+    color: var(--ink-2);
+    text-decoration: none;
+    line-height: 1.45;
+}
+
+.tt-stop__dot {
+    position: relative;
+    z-index: 1;
+    box-sizing: border-box;
+    width: 16px;
+    height: 16px;
+    margin-top: 1px;
+    border-radius: 50%;
+    border: 3px solid var(--line);
+    background: var(--ground);
+}
+
+/* track segment from this stop's centre to the next stop's centre */
+.tt-stop:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 15px;
+    bottom: -15px;
+    width: 4px;
+    background: var(--line);
+}
+
+.tt-stop__no {
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--ink-muted);
+}
+
+.tt-stop__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+    word-break: keep-all;
+}
+
+.tt-stop a:hover .tt-stop__name {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}
+
+.tt-stop.is-current a {
+    color: var(--ink);
+    font-weight: 700;
+}
+
+.tt-stop.is-current .tt-stop__dot {
+    background: var(--line);
+    box-shadow: 0 0 0 2px var(--ground), 0 0 0 3px var(--line);
+}
+
+.tt-stop.is-current .tt-stop__no {
+    color: var(--ink);
+}
+
+@media (min-width: 992px) {
+    .tt-route {
+        position: sticky;
+        top: var(--tt-sticky-top);
+        align-self: start;
+        max-height: calc(100vh - var(--tt-sticky-top) - 24px);
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 48px 4px 8px 0;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rule) transparent;
+    }
+}
+
+@media (max-width: 991px) {
+    .tt-route {
+        margin: 0 calc(var(--tt-gutter) * -1);
+        padding: 10px var(--tt-gutter) 6px;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .tt-route .tt-route__title {
+        display: none;
+    }
+
+    .tt-route .tt-route__stops {
+        display: flex;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+    }
+
+    .tt-route .tt-route__stops::-webkit-scrollbar {
+        display: none;
+    }
+
+    /* only when the strip really overflows (classes set by initRouteStrip):
+       fade the edge(s) that hide more stops */
+    .tt-route .tt-route__stops.can-scroll-start {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+        mask-image: linear-gradient(to right, transparent 0, #000 28px);
+    }
+
+    .tt-route .tt-route__stops.can-scroll-end {
+        -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28px);
+        mask-image: linear-gradient(to left, transparent 0, #000 28px);
+    }
+
+    .tt-route .tt-route__stops.can-scroll-start.can-scroll-end {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    }
+
+    .tt-route .tt-stop {
+        flex: 1 0 34px;
+    }
+
+    .tt-route .tt-stop a {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 0;
+        min-height: 44px;
+    }
+
+    .tt-route .tt-stop:not(:last-child)::after {
+        left: 50%;
+        right: auto;
+        top: 11px;
+        bottom: auto;
+        width: 100%;
+        height: 4px;
+    }
+
+    .tt-route .tt-stop__dot {
+        margin-top: 1px;
+    }
+
+    .tt-route .tt-stop__name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+
+    .tt-route .tt-stop.is-current .tt-stop__no {
+        font-weight: 400;
+    }
+}
+
+/* ========================================
+   Title opener
+   ======================================== */
+.tt-head {
+    grid-area: head;
+    padding: 48px 0 28px;
+    margin-bottom: 40px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.tt-head__title {
+    margin: 0 0 16px;
+    font-family: var(--font-sans);
+    font-size: clamp(1.75rem, 1.25rem + 1.6vw, 2.5rem);
+    font-weight: 750;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    word-break: keep-all;
+    text-wrap: balance;
+}
+
+.tt-head__lead {
+    margin: 0 0 20px;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--ink-2);
+    word-break: keep-all;
+    text-wrap: pretty;
+}
+
+.tt-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 10px;
+    margin: 0;
+    font-size: 14px;
+    color: var(--ink-muted);
+}
+
+.tt-head__meta .tt-num {
+    font-size: 13px;
+}
+
+.tt-head__cat {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-2);
+}
+
+.tt-head__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 10px 0 0;
+    font-size: 13px;
+}
+
+.tt-head__tags .post-header-tag {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+.tt-head__tags .post-header-tag:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 991px) {
+    .tt-head {
+        padding-top: 28px;
+        margin-bottom: 28px;
+    }
+}
+
+/* ========================================
+   Reading column — calm
+   ======================================== */
+.tt-body {
+    grid-area: body;
+    min-width: 0;
+}
+
+.tt-body .post-container {
+    max-width: none;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    float: none;
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--ink);
+}
+
+.tt-body .post-container p,
+.tt-body .post-container li {
+    color: var(--ink);
+    text-wrap: pretty;
+}
+
+.tt-body .post-container h2,
+.tt-body .post-container h3,
+.tt-body .post-container h4 {
+    text-wrap: balance;
+    word-break: keep-all;
+}
+
+.tt-body .post-container h2 {
+    margin: 56px 0 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--rule);
+    font-size: clamp(1.375rem, 1.25rem + 0.5vw, 1.5rem);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+}
+
+.tt-body .post-container h3 {
+    margin: 36px 0 12px;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--ink);
+}
+
+.tt-body .post-container h4 {
+    margin: 28px 0 10px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.tt-body .post-container > h2:first-child,
+.tt-body .post-container > h3:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+.tt-body .post-container :not(pre) > code {
+    padding: 0.1em 0.35em;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.86em;
+}
+
+.tt-body .post-container hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 48px 0;
+}
+
+/* An author's --- already rules the section; the heading after it doesn't add a second one */
+.tt-body .post-container hr + h2,
+.tt-body .post-container hr + h3 {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+}
+
+/* ========================================
+   Tables — set like a timetable:
+   heavy rules top and under the header, hairline rows, tabular figures,
+   numeric columns right-aligned (cells marked by initTableNumerals).
+   ======================================== */
+.tt-body .post-container .table-responsive {
+    margin: 28px 0;
+    border-radius: 0;
+}
+
+.tt-body .post-container table {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-top: 2px solid var(--rule-heavy);
+    border-bottom: 2px solid var(--rule-heavy);
+    border-collapse: collapse;
+    background: transparent;
+    font-size: 15px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+}
+
+.tt-body .post-container table th {
+    padding: 10px 12px 8px;
+    border: 0;
+    border-bottom: 1px solid var(--rule-heavy);
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    text-align: left;
+    vertical-align: bottom;
+}
+
+.tt-body .post-container table td {
+    padding: 9px 12px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    vertical-align: top;
+}
+
+.tt-body .post-container table tr:last-child td {
+    border-bottom: 0;
+}
+
+.tt-body .post-container table tr:nth-child(even) td {
+    background: transparent;
+}
+
+.tt-body .post-container table td:first-child {
+    font-weight: 600;
+}
+
+/* inline code inside 13–15px table text must stay ≥12px */
+.tt-body .post-container table :not(pre) > code {
+    font-size: max(12px, 0.86em);
+}
+
+.tt-body .post-container table .tt-cell-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* ========================================
+   Code — one frame: header strip (language · copy), hairline sides,
+   heavy top rule like a table. Line numbers only from 5 lines.
+   ======================================== */
+.tt-body .post-container div.highlighter-rouge {
+    position: relative;
+    margin: 28px 0;
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--rule-heavy);
+    border-radius: 0;
+    background: var(--code-bg);
+}
+
+.tt-body .post-container div.highlighter-rouge::before {
+    content: "";
+    display: block;
+    height: 36px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.tt-body .post-container div.highlighter-rouge .highlight {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.tt-body .post-container div.highlighter-rouge pre.highlight {
+    position: relative;
+    margin: 0;
+    padding: 14px 16px 16px;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    background-image: none;
+    box-shadow: none;
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-x: auto;
+    word-wrap: normal;
+}
+
+.tt-body .post-container div.highlighter-rouge pre.highlight:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.tt-body .post-container pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+}
+
+.code-lang-label {
+    position: absolute;
+    top: 0;
+    left: 14px;
+    z-index: 1;
+    height: 36px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 36px;
+    letter-spacing: 0.04em;
+    color: var(--ink-muted);
+    user-select: none;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    z-index: 2;
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--ground);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 26px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.15s ease-out, color 0.15s ease-out;
+}
+
+.code-copy-btn:hover {
+    background: var(--surface-2);
+    color: var(--ink);
+}
+
+.code-copy-btn--success {
+    color: var(--ink);
+    border-color: var(--rule-heavy);
+}
+
+/* code must be a block: an inline <code>'s padding only exists on its first
+   line fragment, which pushed every later line number outside the frame */
+pre code.has-line-numbers {
+    display: block;
+    counter-reset: line;
+    padding-left: 3.2em !important;
+}
+
+code .code-line {
+    display: block;
+    position: relative;
+}
+
+code.has-line-numbers .code-line::before {
+    counter-increment: line;
+    content: counter(line);
+    position: absolute;
+    left: -3.2em;
+    width: 2.4em;
+    text-align: right;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.code-line.highlighted {
+    background: rgba(var(--accent-rgb), 0.12);
+}
+
+/* Bare <pre> without Rouge: same frame, no header strip */
+.tt-body .post-container > pre:not(.highlight) {
+    margin: 28px 0;
+    padding: 14px 16px;
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--rule-heavy);
+    border-radius: 0;
+    background: var(--code-bg);
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-x: auto;
+}
+
+/* ========================================
+   TOC — right margin, sticky
+   ======================================== */
+.tt-toc {
+    grid-area: toc;
+    display: none;
+    min-width: 0;
+}
+
+@media (min-width: 1200px) {
+    .tt-toc {
+        display: block;
+    }
+}
+
+.tt-toc .side-catalog {
+    position: sticky;
+    top: var(--tt-sticky-top);
+    max-height: calc(100vh - var(--tt-sticky-top) - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-top: 48px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule) transparent;
+}
+
+.tt-toc__title {
+    margin: 0 0 8px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--rule-heavy);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.tt-toc .catalog-body {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tt-toc .catalog-body li {
+    margin: 0;
+}
+
+.tt-toc .catalog-body li a,
+.tt-toc .catalog-body li.active a,
+.tt-toc .catalog-body li.completed a {
+    position: relative;
+    display: block;
+    padding: 5px 0 5px 14px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--ink-muted);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-toc .catalog-body li.h3_nav a {
+    padding-left: 26px;
+    font-size: 12.5px;
+}
+
+.tt-toc .catalog-body li a:hover {
+    color: var(--ink);
+    background: none;
+}
+
+.tt-toc .catalog-body li.active a {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* current section: a filled stop in the line colour (leading mark, not a side bar) */
+.tt-toc .catalog-body li.active a::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.85em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line);
+}
+
+.tt-toc .catalog-body li.h3_nav.active a::before {
+    left: 12px;
+}
+
+/* Under 1200px the TOC lives in the nav (목차 button + panel, _chrome.scss) */
+
+/* ========================================
+   같은 주제의 글 — timetable rows
+   ======================================== */
+.tt-related {
+    margin-top: 72px;
+    border-top: 2px solid var(--rule-heavy);
+}
+
+.tt-related__title {
+    margin: 12px 0 4px;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+}
+
+.tt-related__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tt-related__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        "link date"
+        "series series";
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.tt-related__link {
+    grid-area: link;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--ink);
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-related__link .tt-linemark {
+    position: relative;
+    top: -0.2em;
+}
+
+.tt-related__link:hover .tt-related__name,
+.tt-related__link:focus-visible .tt-related__name {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tt-related__series {
+    grid-area: series;
+    padding-left: 28px;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+.tt-related__series:empty {
+    display: none;
+}
+
+.tt-related__date {
+    grid-area: date;
+    font-size: 13px;
+    color: var(--ink-muted);
+}
+
+/* ========================================
+   Print — the frame folds away, the column stays
+   ======================================== */
+@media print {
+    .tt-route,
+    .tt-toc,
+    .tt-related {
+        display: none !important;
+    }
+
+    .tt-layout {
+        display: block;
+        padding: 0;
+    }
+
+    .tt-runhead {
+        border-top-width: 3px;
+    }
+}
+
+/* ========================================
+   Quotes and notices (callouts) — set like a timetable's printed notes:
+   a plain quote is indented with a hairline; a notice is a full hairline
+   frame with a heavy top rule and its label (참고·팁·중요·주의·경고).
+   Warning and caution labels take the warning ink; nothing else is coloured.
+   ======================================== */
+
+.tt-body .post-container blockquote {
+    margin: 28px 0;
+    padding: 2px 0 2px 20px;
+    border: 0;
+    border-left: 2px solid var(--rule);
+    border-radius: 0;
+    background: none;
+    color: var(--ink-2);
+}
+
+.tt-body .post-container blockquote p {
+    color: inherit;
+}
+
+.tt-body .post-container blockquote.callout {
+    padding: 0 18px 12px;
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--rule-heavy);
+    border-radius: 0;
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.tt-body .post-container blockquote.callout p {
+    color: var(--ink);
+}
+
+/* even breathing: the title bar sits 12px above the text, the text 14px above the frame */
+.tt-body .post-container blockquote.callout > :last-child,
+.tt-body .post-container blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+.tt-body .post-container blockquote.callout .callout-title {
+    margin: 0 -18px 12px;
+    padding: 6px 18px;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--ink);
+}
+
+.tt-body .post-container blockquote.callout-warning,
+.tt-body .post-container blockquote.callout-caution {
+    border-top-color: var(--notice-warn);
+}
+
+.tt-body .post-container blockquote.callout-warning .callout-title,
+.tt-body .post-container blockquote.callout-caution .callout-title {
+    color: var(--notice-warn);
+}

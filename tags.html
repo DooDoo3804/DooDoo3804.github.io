@@ -1,67 +1,116 @@
 ---
-title: Tags
+title: 태그
 layout: default
-description: "Browse all posts by tag"
+description: "모든 태그를 역 색인처럼 가나다·알파벳 순으로 모았습니다. 태그를 고르면 해당 글 목록이 열립니다."
 no-catalog: true
-nav-order: 3
-hide-in-nav: true
+nav-order: 4
 ---
+{%- comment -%}
+  역 색인. Case variants ("Spring"/"spring") merge into one station, keyed by
+  the lower-cased name — the same key anchor-id.html uses, so every
+  /tags/#tag-… link on the site lands on exactly one section.
+  Sort key "group!name!low!Name": "!" (0x21) separates fields and spaces in the
+  name become '"' (0x22), so "spring" sorts before "spring batch" (with ":" or a
+  space-separated key the longer name came first).
+  Groups: 가나다 (by 초성), then A–Z, then 기타. Hangul initials are found by
+  comparing the first syllable to each 초성's first syllable (UTF-8 order
+  equals code-point order).
+{%- endcomment -%}
+{%- assign cho_first = "가,까,나,다,따,라,마,바,빠,사,싸,아,자,짜,차,카,타,파,하" | split: "," -%}
+{%- assign cho_label = "ㄱ,ㄱ,ㄴ,ㄷ,ㄷ,ㄹ,ㅁ,ㅂ,ㅂ,ㅅ,ㅅ,ㅇ,ㅈ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ" | split: "," -%}
+{%- assign seen = "" | split: "" -%}
+{%- capture station_keys -%}
+  {%- for t in site.tags -%}
+    {%- assign low = t[0] | downcase -%}
+    {%- if seen contains low -%}{%- continue -%}{%- endif -%}
+    {%- assign seen = seen | push: low -%}
+    {%- assign c = low | slice: 0 -%}
+    {%- assign grp = "3~기타" -%}
+    {%- if c >= "가" and c <= "힣" -%}
+      {%- for f in cho_first -%}{%- if c >= f -%}{%- assign gi = forloop.index0 -%}{%- endif -%}{%- endfor -%}
+      {%- capture grp -%}1{{ cho_label[gi] }}~{{ cho_label[gi] }}{%- endcapture -%}
+    {%- elsif c >= "a" and c <= "z" -%}
+      {%- capture grp -%}2{{ c }}~{{ c | upcase }}{%- endcapture -%}
+    {%- endif -%}
+    {{ grp }}!{{ low | replace: " ", '"' }}!{{ low }}!{{ t[0] }}|||
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign stations = station_keys | split: "|||" | sort -%}
 
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-  <h1 class="page-heading">Tags</h1>
-  <p class="tags-subtitle">태그를 클릭하면 관련 포스트를 확인할 수 있습니다.</p>
+<div class="tt-page tt-tags">
+  <header class="tt-pagehead">
+    <h1>태그</h1>
+    <p class="tt-pagehead__lead">태그 <span class="tt-num">{{ seen.size }}</span>개를 역 색인처럼 모았습니다. 태그를 고르면 해당 글 목록이 열립니다.</p>
+  </header>
 
-  {% capture tags_with_count %}{% for tag in site.tags %}{{ tag[1].size | prepend: "0000" | slice: -4, 4 }}::{{ tag[0] }}{% unless forloop.last %}|||{% endunless %}{% endfor %}{% endcapture %}
-  {% assign sorted_tag_items = tags_with_count | split: "|||" | sort | reverse %}
+  {%- comment -%} group jump bar {%- endcomment -%}
+  {%- assign prev_grp = "" -%}
+  <nav class="tt-index" aria-label="색인 바로가기">
+    <ul>
+    {%- for st in stations -%}
+      {%- assign g = st | split: "!" | first -%}
+      {%- if g != prev_grp -%}
+        {%- assign g_label = g | split: "~" | last -%}
+        {%- capture gid -%}{% include anchor-id.html prefix="idx" name=g_label %}{%- endcapture -%}
+        <li><a href="#{{ gid | strip }}">{{ g_label }}</a></li>
+        {%- assign prev_grp = g -%}
+      {%- endif -%}
+    {%- endfor %}
+    </ul>
+  </nav>
 
-  {% assign max_count = 0 %}
-  {% for item in sorted_tag_items limit:1 %}
-    {% assign parts = item | split: "::" %}
-    {% assign tag_name = parts[1] | strip %}
-    {% assign max_count = site.tags[tag_name].size %}
-  {% endfor %}
-
-  <div class="tags-cloud">
-    {% for item in sorted_tag_items %}
-    {% assign parts = item | split: "::" %}
-    {% assign tag_name = parts[1] | strip %}
-    {% assign tag_posts = site.tags[tag_name] %}
-    {% assign t_size = tag_posts.size %}
-    {% assign ratio = t_size | times: 100 | divided_by: max_count %}
-    {% if ratio >= 60 %}{% assign tag_tier = "tag-tier-1" %}{% elsif ratio >= 30 %}{% assign tag_tier = "tag-tier-2" %}{% elsif ratio >= 15 %}{% assign tag_tier = "tag-tier-3" %}{% else %}{% assign tag_tier = "tag-tier-4" %}{% endif %}
-    <a href="#tag-{{ tag_name | slugify }}" class="tag-pill {{ tag_tier }}">{{ tag_name }}<sup>{{ t_size }}</sup></a>
-    {% endfor %}
-  </div>
-
-  <!-- Hidden post sections for in-page navigation -->
-  <div class="tags-detail" id="tags-detail">
-    {% for item in sorted_tag_items %}
-    {% assign parts = item | split: "::" %}
-    {% assign tag_name = parts[1] | strip %}
-    {% assign tag_posts = site.tags[tag_name] %}
-    <div class="tags-detail__section" id="tag-{{ tag_name | slugify }}" style="display:none;">
-      <div class="tags-detail__header">
-        <h2>{{ tag_name }}</h2>
-        <span>{{ tag_posts.size }} posts</span>
-        <button class="tags-detail__close" aria-label="Close">&times;</button>
-      </div>
-      <ul>
-        {% assign sorted_posts = tag_posts | sort: "date" | reverse %}
-        {% for post in sorted_posts %}
-        <li>
-          <time>{{ post.date | date: "%Y-%m-%d" }}</time>
-          <a href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-        </li>
-        {% endfor %}
+  <div class="tt-stations">
+  {%- assign prev_grp = "" -%}
+  {%- for st in stations -%}
+    {%- assign parts = st | split: "!" -%}
+    {%- assign g = parts[0] -%}
+    {%- assign low = parts[2] -%}
+    {%- if g != prev_grp -%}
+      {%- unless forloop.first %}</ul></section>{% endunless -%}
+      {%- assign g_label = g | split: "~" | last -%}
+      {%- capture gid -%}{% include anchor-id.html prefix="idx" name=g_label %}{%- endcapture %}
+    <section class="tt-stations__group" aria-labelledby="{{ gid | strip }}">
+      <h2 class="tt-stations__letter" id="{{ gid | strip }}">{{ g_label }}</h2>
+      <ul class="tt-stations__list">
+      {%- assign prev_grp = g -%}
+    {%- endif -%}
+    {%- assign t_count = 0 -%}{%- assign t_name = parts[3] -%}
+    {%- for t in site.tags -%}{%- assign tl = t[0] | downcase -%}{%- if tl == low -%}{%- assign t_count = t_count | plus: t[1].size -%}{%- endif -%}{%- endfor -%}
+    {%- capture tid -%}{% include anchor-id.html prefix="tag" name=low %}{%- endcapture %}
+        <li><a href="#{{ tid | strip }}" class="tag-pill"><span class="tag-pill__name">{{ t_name }}</span><span class="tag-pill__count tt-num">{{ t_count }}</span></a></li>
+    {%- if forloop.last %}
       </ul>
-    </div>
-    {% endfor %}
+    </section>
+    {%- endif -%}
+  {%- endfor %}
   </div>
 
-</div>
-</div>
+  <div class="tags-detail" id="tags-detail">
+  {%- for st in stations -%}
+    {%- assign parts = st | split: "!" -%}
+    {%- assign low = parts[2] -%}
+    {%- assign t_posts = "" | split: "" -%}
+    {%- for t in site.tags -%}{%- assign tl = t[0] | downcase -%}{%- if tl == low -%}{%- assign t_posts = t_posts | concat: t[1] -%}{%- endif -%}{%- endfor -%}
+    {%- assign t_posts = t_posts | uniq | sort: "date" | reverse -%}
+    {%- capture tid -%}{% include anchor-id.html prefix="tag" name=low %}{%- endcapture %}
+    <section class="tags-detail__section" id="{{ tid | strip }}" aria-labelledby="{{ tid | strip }}-h">
+      <div class="tt-sectionhead tags-detail__header">
+        <h2 id="{{ tid | strip }}-h">{{ parts[3] }} <span class="tags-detail__count"><span class="tt-num">{{ t_posts.size }}</span>편</span></h2>
+        <button type="button" class="tags-detail__close tt-iconbtn" aria-label="{{ parts[3] }} 목록 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-xmark"/></svg></button>
+      </div>
+      <ol class="tt-rows">
+        {%- for post in t_posts %}
+        {%- include post-line.html post=post %}
+        <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
+          <span class="tt-linemark" aria-hidden="true"></span>
+          <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <span class="tt-row__sub"><time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></span>
+        </li>
+        {%- endfor %}
+      </ol>
+    </section>
+  {%- endfor %}
+  </div>
 </div>
 
 <script>
@@ -113,7 +162,7 @@ hide-in-nav: true
     document.querySelectorAll('.tags-detail__close').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var id = this.closest('.tags-detail__section').id;
-            var back = document.querySelector('.tag-pill[href="#' + id + '"]') || document.querySelector('.tags-cloud');
+            var back = document.querySelector('.tag-pill[href="#' + id + '"]') || document.querySelector('.tt-stations');
             closeAll();
             if (!back.matches('a')) back.setAttribute('tabindex', '-1');
             back.focus({ preventScroll: true });

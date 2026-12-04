@@ -1,8 +1,8 @@
 ---
-layout: default
-title: Private
+layout: page
+title: 비공개 노트
 protected: true
-description: "Password-protected private content."
+description: "비밀번호로 보호된 페이지입니다."
 sitemap: false
 robots: noindex
 ---

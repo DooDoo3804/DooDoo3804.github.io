@@ -1,0 +1,26 @@
+{%- comment -%}
+  About: the 3 representative lines = the 3 series with the most stops
+  (ties → the more recently extended line). Labels are passed per language.
+  Params: title, unit (역 / stops / 駅), latest (최신 역 / latest / 最新)
+{%- endcomment -%}
+{%- assign _names = site.posts | where_exp: "p", "p.series" | map: "series" | uniq -%}
+{%- capture _keys -%}{%- for n in _names -%}{%- include series-line.html name=n -%}{%- assign _l = series_stops | last -%}{{ series_stops.size | prepend: "00" | slice: -2, 2 }}{{ _l.date | date: "%Y%m%d" }}::{{ n }}{% unless forloop.last %}|||{% endunless %}{%- endfor -%}{%- endcapture -%}
+{%- assign _top = _keys | split: "|||" | sort | reverse -%}
+<section class="tt-about__lines" aria-labelledby="about-lines-{{ include.lang }}">
+<h2 id="about-lines-{{ include.lang }}">{{ include.title }}</h2>
+<ol class="tt-lines__list">
+{%- for k in _top limit: 3 -%}
+{%- assign n = k | split: "::" | last -%}
+{%- include series-line.html name=n -%}
+{%- assign _l = series_stops | last -%}
+{%- capture sid -%}{% include anchor-id.html prefix="series" name=n %}{%- endcapture -%}
+<li class="tt-line" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))">
+<a class="tt-line__name" href="{{ '/series/' | relative_url }}#{{ sid | strip }}" lang="ko">{{ n }} 선</a>
+<span class="tt-line__count"><span class="tt-num">{{ series_stops.size }}</span>{{ include.unit }}</span>
+<span class="tt-line__track" aria-hidden="true">{% for s in series_stops %}<i{% if forloop.last %} class="is-latest"{% endif %}></i>{% endfor %}</span>
+<span class="tt-line__latest"><span class="sr-only">{{ include.latest }}:</span><a href="{{ _l.url | relative_url }}" lang="ko">{{ _l.title }}</a></span>
+<time class="tt-line__date tt-num" datetime="{{ _l.date | date_to_xmlschema }}">{{ _l.date | date: "%Y-%m-%d" }}</time>
+</li>
+{%- endfor -%}
+</ol>
+</section>

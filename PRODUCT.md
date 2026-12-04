@@ -56,7 +56,7 @@ DooDoo IT Blog는 백엔드 개발 학습 기록을 주제별 연작으로 정�
 ## Evidence on Hand
 
 - **실제 콘텐츠:** `_posts/` 아래 48편, 시리즈 front matter, 비교표와 코드 예제
-- **프로필 자산:** `_includes/about/{kr,en,ja}.md`, `img/avatar.gif`
+- **프로필 자산:** `_includes/about/{kr,en,ja}.md`, 아바타 이미지(`img/` 아래 webp/png)
 - **없는 것:** 트래픽 수치, 독자 후기, 추천사, 외부 언급. 이후 작업에서 이런 내용을 지어내지 않는다.
 
 ## Product Principles
