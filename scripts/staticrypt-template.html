@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<!--
+  StatiCrypt 3.5.4 password template, restyled for the 시각표 world (DESIGN.md).
+  Used by scripts/encrypt-pages.sh via `-t`. Lives in scripts/ so Jekyll never touches it.
+  Decryption logic below is the stock 3.5.4 script; only markup, copy and styles differ.
+  Placeholders (StatiCrypt's template_* / js_* names) are filled from the CLI flags in encrypt-pages.sh.
+-->
+<html lang="ko" class="staticrypt-html">
+    <head>
+        <meta charset="utf-8" />
+        <title>/*[|template_title|]*/0 | DooDoo IT Blog</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        <meta name="robots" content="noindex" />
+        <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)" />
+        <link rel="shortcut icon" href="/img/favicon.ico" />
+        <link rel="preload" href="/assets/fonts/doodoo-text-ksx.woff2" as="font" type="font/woff2" crossorigin />
+
+        <!-- do not cache this page -->
+        <meta http-equiv="cache-control" content="max-age=0" />
+        <meta http-equiv="cache-control" content="no-cache" />
+        <meta http-equiv="expires" content="0" />
+        <meta http-equiv="expires" content="Tue, 01 Jan 1980 1:00:00 GMT" />
+        <meta http-equiv="pragma" content="no-cache" />
+
+        <!-- same saved-theme key as _includes/head.html -->
+        <script>
+            (function () {
+                try { var t = localStorage.getItem("doodoo-blog-theme"); } catch (e) {}
+                if (t === "dark" || t === "light") document.documentElement.setAttribute("data-theme", t);
+            })();
+        </script>
+
+        <style>
+            @font-face {
+                font-family: "DooDoo Text";
+                src: url("/assets/fonts/doodoo-text-ksx.woff2") format("woff2-variations"),
+                     url("/assets/fonts/doodoo-text-ksx.woff2") format("woff2");
+                font-weight: 45 930;
+                font-style: normal;
+                font-display: swap;
+            }
+
+            /* tokens = DESIGN.md / _variables.scss */
+            :root {
+                color-scheme: light;
+                --ground: #fafaf8;
+                --ink: #1b1b1a;
+                --ink-2: #45453f;
+                --ink-muted: #666660;
+                --rule: #d5d5cf;
+                --rule-heavy: #1b1b1a;
+                --accent: #1d4f9c;
+                --accent-hover: #153a75;
+                --text-on-accent: #ffffff;
+                --notice-warn: #8f3a12;
+                --gutter: 24px;
+            }
+            :root[data-theme="dark"] {
+                color-scheme: dark;
+                --ground: #121519;
+                --ink: #e8e5de;
+                --ink-2: #c2beb5;
+                --ink-muted: #9d998f;
+                --rule: #2e343d;
+                --rule-heavy: #e8e5de;
+                --accent: #8fb3f5;
+                --accent-hover: #b5cdfa;
+                --text-on-accent: #0d1014;
+                --notice-warn: #f0a47c;
+            }
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme]) {
+                    color-scheme: dark;
+                    --ground: #121519;
+                    --ink: #e8e5de;
+                    --ink-2: #c2beb5;
+                    --ink-muted: #9d998f;
+                    --rule: #2e343d;
+                    --rule-heavy: #e8e5de;
+                    --accent: #8fb3f5;
+                    --accent-hover: #b5cdfa;
+                    --text-on-accent: #0d1014;
+                    --notice-warn: #f0a47c;
+                }
+            }
+
+            *, *::before, *::after { box-sizing: border-box; }
+
+            html { background: var(--ground); color: var(--ink); -webkit-text-size-adjust: 100%; }
+
+            body {
+                margin: 0;
+                min-height: 100vh;
+                background: var(--ground);
+                color: var(--ink);
+                font-family: "DooDoo Text", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+                font-size: 16px;
+                line-height: 1.6;
+                word-break: keep-all;
+                overflow-wrap: break-word;
+                -webkit-font-smoothing: antialiased;
+            }
+
+            a { color: var(--accent); text-underline-offset: 3px; }
+            a:hover { color: var(--accent-hover); }
+            :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+            ::selection { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--ink); }
+
+            .hidden { display: none !important; }
+
+            /* top bar — same as .tt-nav, wordmark only */
+            .lock-nav { border-bottom: 1px solid var(--rule); }
+            .lock-nav__inner {
+                max-width: 1320px;
+                height: 56px;
+                margin: 0 auto;
+                padding: 0 var(--gutter);
+                display: flex;
+                align-items: center;
+            }
+            .lock-nav__mark {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+                color: var(--ink);
+                font-size: 16px;
+                font-weight: 800;
+                text-decoration: none;
+            }
+            .lock-nav__mark:hover { color: var(--ink); text-decoration: underline; }
+
+            /* running head — no line, so the heavy rule stands in (var(--line-none)) */
+            .lock-runhead {
+                border-top: 6px solid var(--rule-heavy);
+                border-bottom: 1px solid var(--rule);
+            }
+            .lock-runhead p {
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: 9px var(--gutter);
+                font-size: 14px;
+                line-height: 1.5;
+                color: var(--ink-2);
+            }
+            .lock-runhead strong { color: var(--ink); font-weight: 700; }
+
+            .lock-page {
+                max-width: calc(480px + 2 * var(--gutter));
+                margin: 0 auto;
+                padding: 48px var(--gutter) 96px;
+            }
+
+            .lock-head {
+                padding-bottom: 24px;
+                margin-bottom: 32px;
+                border-bottom: 1px solid var(--rule);
+            }
+            .lock-head h1 {
+                margin: 0;
+                font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+                font-weight: 750;
+                line-height: 1.35;
+                letter-spacing: -0.02em;
+            }
+            .lock-head p {
+                margin: 12px 0 0;
+                font-size: 17px;
+                line-height: 1.6;
+                color: var(--ink-2);
+            }
+
+            /* the form: ruled box, heavy head rule (like callouts / code) */
+            .lock-form {
+                margin: 0;
+                padding: 24px;
+                border: 1px solid var(--rule);
+                border-top: 2px solid var(--rule-heavy);
+            }
+
+            .lock-label {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 15px;
+                font-weight: 700;
+            }
+
+            .lock-field {
+                display: flex;
+                align-items: stretch;
+                height: 46px;
+                border: 1px solid var(--rule-heavy);
+                background: var(--ground);
+            }
+            .lock-field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+            .lock-field.is-invalid { border-color: var(--notice-warn); }
+
+            .lock-field input {
+                flex: 1;
+                min-width: 0;
+                margin: 0;
+                padding: 0 14px;
+                border: 0;
+                border-radius: 0;
+                background: transparent;
+                color: var(--ink);
+                font: inherit;
+                font-size: 17px;
+                outline: none;
+            }
+
+            .lock-toggle {
+                flex: none;
+                min-width: 64px;
+                margin: 0;
+                padding: 0 12px;
+                border: 0;
+                border-left: 1px solid var(--rule);
+                border-radius: 0;
+                background: transparent;
+                color: var(--ink-2);
+                font: inherit;
+                font-size: 14px;
+                cursor: pointer;
+            }
+            .lock-toggle:hover { color: var(--ink); }
+            .lock-toggle:focus-visible { outline-offset: -2px; }
+
+            .lock-error {
+                margin: 8px 0 0;
+                font-size: 14px;
+                font-weight: 700;
+                line-height: 1.5;
+                color: var(--notice-warn);
+            }
+            .lock-error:empty { display: none; }
+
+            .lock-remember {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                min-height: 44px;
+                margin-top: 12px;
+                font-size: 15px;
+                color: var(--ink-2);
+                cursor: pointer;
+            }
+            .lock-remember input {
+                width: 20px;
+                height: 20px;
+                margin: 0;
+                accent-color: var(--accent);
+                cursor: pointer;
+            }
+
+            .lock-submit {
+                display: block;
+                width: 100%;
+                height: 44px;
+                margin-top: 16px;
+                padding: 0 16px;
+                border: 0;
+                border-radius: 3px;
+                background: var(--accent);
+                color: var(--text-on-accent);
+                font: inherit;
+                font-size: 16px;
+                font-weight: 700;
+                cursor: pointer;
+            }
+            .lock-submit:hover { background: var(--accent-hover); }
+            .lock-submit[aria-busy="true"] { cursor: progress; }
+
+            .lock-back {
+                display: inline-flex;
+                align-items: center;
+                min-height: 44px;
+                margin-top: 20px;
+                font-size: 15px;
+            }
+
+            .lock-status {
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: 48px var(--gutter);
+                font-size: 15px;
+                color: var(--ink-muted);
+            }
+
+            @media (max-width: 575px) {
+                :root { --gutter: 16px; }
+                .lock-form { padding: 20px 16px; }
+            }
+        </style>
+    </head>
+
+    <body class="staticrypt-body">
+        <header class="lock-nav">
+            <div class="lock-nav__inner">
+                <a class="lock-nav__mark" href="/">DooDoo IT Blog</a>
+            </div>
+        </header>
+        <div class="lock-runhead">
+            <p><strong>비공개 역</strong> · 비밀번호가 있어야 서는 역</p>
+        </div>
+
+        <div id="staticrypt_loading" class="lock-status" role="status">확인하는 중…</div>
+        <noscript><style>#staticrypt_loading { display: none; }</style><p class="lock-status">이 페이지를 열려면 자바스크립트가 필요합니다.</p></noscript>
+
+        <main id="staticrypt_content" class="lock-page hidden">
+            <div class="lock-head">
+                <h1>/*[|template_title|]*/0</h1>
+                <p>/*[|template_instructions|]*/0</p>
+            </div>
+
+            <form id="staticrypt-form" class="lock-form" action="#" method="post" novalidate>
+                <label class="lock-label" for="staticrypt-password">비밀번호</label>
+                <div class="lock-field" id="staticrypt-field">
+                    <input
+                        id="staticrypt-password"
+                        type="password"
+                        name="password"
+                        autocomplete="current-password"
+                        aria-describedby="staticrypt-error"
+                        autofocus
+                    />
+                    <button type="button" class="lock-toggle" id="staticrypt-toggle" aria-controls="staticrypt-password">/*[|template_toggle_show|]*/0</button>
+                </div>
+                <p class="lock-error" id="staticrypt-error" aria-live="assertive" aria-atomic="true"></p>
+
+                <label id="staticrypt-remember-label" class="lock-remember hidden">
+                    <input id="staticrypt-remember" type="checkbox" name="remember" />
+                    /*[|template_remember|]*/0
+                </label>
+
+                <button type="submit" class="lock-submit">/*[|template_button|]*/0</button>
+            </form>
+
+            <a class="lock-back" href="/">블로그로 돌아가기</a>
+        </main>
+
+        <script>
+            // these variables will be filled when generating the file - the template format is '/*[|variable_name|]*/0'
+            const staticryptInitiator = /*[|js_staticrypt|]*/ 0;
+            const templateError = "/*[|template_error|]*/0",
+                templateToggleAltShow = "/*[|template_toggle_show|]*/0",
+                templateToggleAltHide = "/*[|template_toggle_hide|]*/0",
+                isRememberEnabled = /*[|is_remember_enabled|]*/ 0,
+                staticryptConfig = /*[|staticrypt_config|]*/ 0;
+
+            // you can edit these values to customize some of the behavior of StatiCrypt
+            const templateConfig = {
+                rememberExpirationKey: "staticrypt_expiration",
+                rememberPassphraseKey: "staticrypt_passphrase",
+                replaceHtmlCallback: null,
+                clearLocalStorageCallback: null,
+            };
+
+            // init the staticrypt engine
+            const staticrypt = staticryptInitiator.init(staticryptConfig, templateConfig);
+
+            const passwordInput = document.getElementById("staticrypt-password"),
+                field = document.getElementById("staticrypt-field"),
+                errorEl = document.getElementById("staticrypt-error"),
+                submitButton = document.querySelector(".lock-submit");
+
+            // try to automatically decrypt on load if there is a saved password
+            window.onload = async function () {
+                const { isSuccessful } = await staticrypt.handleDecryptOnLoad();
+
+                // if we didn't decrypt anything on load, show the password prompt. Otherwise the content has already been
+                // replaced, no need to do anything
+                if (!isSuccessful) {
+                    document.getElementById("staticrypt_loading").classList.add("hidden");
+                    document.getElementById("staticrypt_content").classList.remove("hidden");
+                    passwordInput.focus();
+
+                    // show the remember me checkbox
+                    if (isRememberEnabled) {
+                        document.getElementById("staticrypt-remember-label").classList.remove("hidden");
+                    }
+                }
+            };
+
+            // toggle password visibility (text button; its label says what the next press does)
+            const toggleButton = document.getElementById("staticrypt-toggle");
+            toggleButton.addEventListener("click", function () {
+                const show = passwordInput.type === "password";
+                passwordInput.type = show ? "text" : "password";
+                toggleButton.textContent = show ? templateToggleAltHide : templateToggleAltShow;
+            });
+
+            function clearError() {
+                errorEl.textContent = "";
+                field.classList.remove("is-invalid");
+                passwordInput.removeAttribute("aria-invalid");
+            }
+            passwordInput.addEventListener("input", clearError);
+
+            // handle password form submission
+            document.getElementById("staticrypt-form").addEventListener("submit", async function (e) {
+                e.preventDefault();
+
+                const password = passwordInput.value,
+                    isRememberChecked = document.getElementById("staticrypt-remember").checked;
+
+                clearError();
+                if (!password) {
+                    showError("비밀번호를 입력해 주세요.");
+                    return;
+                }
+
+                let isSuccessful = false;
+                submitButton.setAttribute("aria-busy", "true");
+                try {
+                    ({ isSuccessful } = await staticrypt.handleDecryptionOfPage(password, isRememberChecked));
+                } finally {
+                    submitButton.removeAttribute("aria-busy");
+                }
+
+                if (!isSuccessful) showError(templateError);
+            });
+
+            function showError(message) {
+                // set on the next frame so a repeated identical message is still announced
+                requestAnimationFrame(function () {
+                    errorEl.textContent = message;
+                });
+                field.classList.add("is-invalid");
+                passwordInput.setAttribute("aria-invalid", "true");
+                passwordInput.select();
+                passwordInput.focus();
+            }
+        </script>
+    </body>
+</html>

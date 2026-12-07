@@ -734,6 +734,7 @@
                 pending = null;
                 if (e.key === 'h') window.location.href = '/';
                 else if (e.key === 'a') window.location.href = '/archive/';
+                else if (e.key === 'p') window.location.href = '/private/';
                 return;
             }
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

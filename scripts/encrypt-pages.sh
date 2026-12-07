@@ -30,6 +30,9 @@ if [ -z "$PASSWORD" ]; then
 fi
 
 SITE_DIR="_site"
+# Site-styled lock screen (copy, tokens, a11y); decryption script is StatiCrypt 3.5.4's own.
+TEMPLATE="$(dirname "$0")/staticrypt-template.html"
+[ -f "$TEMPLATE" ] || { echo "Error: template not found: $TEMPLATE"; exit 1; }
 
 if [ ! -d "$SITE_DIR" ]; then
   echo "Error: $SITE_DIR not found. Run 'bundle exec jekyll build' first."
@@ -77,10 +80,14 @@ for f in $(find . -maxdepth 1 \( -name "*.md" -o -name "*.html" \) -not -path ".
     -p "$PASSWORD" \
     --short \
     -d "$tmpdir" \
-    --template-title "Password Protected" \
-    --template-instructions "Enter the password to view this page." \
-    --template-color-primary "#000000" \
-    --template-color-secondary "#222222"
+    -t "$TEMPLATE" \
+    --template-title "비공개 노트" \
+    --template-instructions "비밀번호를 입력하면 이 노트가 열립니다." \
+    --template-button "열기" \
+    --template-remember "이 기기에서 기억하기" \
+    --template-error "비밀번호가 맞지 않습니다. 다시 입력해 주세요." \
+    --template-toggle-show "보기" \
+    --template-toggle-hide "숨기기"
 
   # StatiCrypt outputs to $tmpdir/<filename>
   encrypted="$tmpdir/$(basename "$target")"

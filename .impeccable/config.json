@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-04T02:27:35.878Z",
         "reason": "team-lead: lightbox <img id=lightbox-img> src is set at runtime by inline script; verified in critique Assessment B"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "scripts/staticrypt-template.html"
+        ],
+        "createdAt": "2026-12-07T06:27:56.659Z",
+        "reason": "frontend-dev agent: .lock-field is a bordered input wrapper whose children carry their own inset (input padding 0 14px, toggle 0 12px); screenshots in .impeccable/review/private show text 14px from the border"
       }
     ]
   }
