@@ -168,6 +168,13 @@
         }
 
         function openPanel() {
+            // one dropdown at a time: opening 목차 folds the nav menu
+            var menu = document.getElementById('tt-menu');
+            if (menu && menu.classList.contains('is-open')) {
+                menu.classList.remove('is-open');
+                var mb = document.querySelector('.tt-nav__menu');
+                if (mb) mb.setAttribute('aria-expanded', 'false');
+            }
             panel.classList.add('mobile-toc-panel--open');
             toggle.setAttribute('aria-expanded', 'true');
         }
@@ -211,11 +218,11 @@
      * Hide TOC containers when there are not enough headings.
      */
     function hideToc() {
-        var catalogContainer = document.querySelector('.catalog-container');
-        if (catalogContainer) catalogContainer.style.display = 'none';
-
-        var mobileTocWrapper = document.querySelector('.mobile-toc-wrapper');
-        if (mobileTocWrapper) mobileTocWrapper.style.display = 'none';
+        // too few headings: no TOC column and no 목차 button in the nav
+        var column = document.querySelector('.tt-toc');
+        if (column) column.style.display = 'none';
+        var toggle = document.querySelector('.mobile-toc-toggle');
+        if (toggle) toggle.hidden = true;
     }
 
     /**

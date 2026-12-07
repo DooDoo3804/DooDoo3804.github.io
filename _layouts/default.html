@@ -4,24 +4,23 @@
 {% include head.html %}
 
 <body>
-
     {% include icons.svg %}
-    <a href="#main-content" class="skip-link">Skip to content</a>
+    <a href="#main-content" class="skip-link">본문으로 건너뛰기</a>
 
     {% include nav.html %}
-    {% include search.html %}
 
-    <main id="main-content" class="page-content">
+    <main id="main-content" tabindex="-1">
     {{ content }}
     </main>
 
-    <!-- Back to Top -->
-    <button id="back-to-top" aria-label="Back to top">
+    <button type="button" id="back-to-top" aria-label="맨 위로">
         <svg class="icon" aria-hidden="true"><use href="#icon-chevron-up"/></svg>
     </button>
 
-    {% include footer.html %}
+    <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
 
+    {% include footer.html %}
+    {% include search.html %}
 </body>
 
 </html>

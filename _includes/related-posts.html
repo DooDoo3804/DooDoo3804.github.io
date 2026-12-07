@@ -1,14 +1,14 @@
 {% comment %}
-  Related Posts Component
-  Shows up to 3 related posts with weighted scoring.
-  Priority: same series > tag overlap (3+, 2, 1) × category boost > category-only > recent.
+  Related Posts — 같은 주제의 글 (topic-based, 2~3편).
+  Same-series posts are already stops on the route rail, so they come last.
+  Priority: tag overlap (3+, 2, 1) × category boost > category-only (all from
+  other lines) > newest posts from other lines > nearest stops of this line.
   Within each bucket, posts are naturally sorted newest-first by Jekyll.
   Single-pass collection with bucket sorting for performance.
 {% endcomment %}
 
 {% assign maxRelated = 3 %}
 {% assign currentCat = page.categories | first %}
-{% assign series_matches = "" | split: "" %}
 {% assign tag3_cat_matches = "" | split: "" %}
 {% assign tag3_matches = "" | split: "" %}
 {% assign tag2_cat_matches = "" | split: "" %}
@@ -16,11 +16,22 @@
 {% assign tag1_cat_matches = "" | split: "" %}
 {% assign tag1_matches = "" | split: "" %}
 {% assign cat_matches = "" | split: "" %}
+{% assign series_matches = "" | split: "" %}
+
+{% comment %}
+  Ubiquitous tags (on more than half of all posts, e.g. "Backend") say nothing about
+  topic — sharing one doesn't make two posts "같은 주제". Computed, not hard-coded.
+{% endcomment %}
+{% assign ubiquitous_tags = "" | split: "" %}
+{% assign half_posts = site.posts.size | divided_by: 2 %}
+{% for t in site.tags %}
+  {% if t[1].size > half_posts %}{% assign ubiquitous_tags = ubiquitous_tags | push: t[0] %}{% endif %}
+{% endfor %}
 
 {% for p in site.posts %}
   {% if p.url == page.url %}{% continue %}{% endif %}
 
-  {% comment %} Bucket: same series (highest priority) {% endcomment %}
+  {% comment %} Same series = already on the route rail: keep only as a last resort {% endcomment %}
   {% if page.series and p.series == page.series %}
     {% assign series_matches = series_matches | push: p %}
     {% continue %}
@@ -29,6 +40,7 @@
   {% comment %} Count common tags {% endcomment %}
   {% assign commonTags = 0 %}
   {% for tag in page.tags %}
+    {% if ubiquitous_tags contains tag %}{% continue %}{% endif %}
     {% if p.tags contains tag %}
       {% assign commonTags = commonTags | plus: 1 %}
     {% endif %}
@@ -63,9 +75,6 @@
 
 {% comment %} Merge buckets in priority order {% endcomment %}
 {% assign related = "" | split: "" %}
-{% for p in series_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
 {% for p in tag3_cat_matches %}
   {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
 {% endfor %}
@@ -88,50 +97,89 @@
   {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
 {% endfor %}
 
-{% comment %} Only render if we have at least 1 related post {% endcomment %}
-{% if related.size > 0 %}
-<section class="related-posts" aria-label="Related posts">
-    <h4 class="related-posts-heading">Related Posts</h4>
-    <div class="related-posts-grid">
-    {% for post in related %}
-        <article class="related-post-card" tabindex="0" role="link" data-url="{{ post.url | prepend: site.baseurl }}" aria-label="{{ post.title }}">
-            <div class="rp-tag">
-                {% if post.series and post.series == page.series %}
-                <span class="rp-series-badge">{{ post.series }}</span>
-                {% elsif post.tags.size > 0 %}
-                #{{ post.tags | first | downcase }}
-                {% endif %}
-            </div>
-            <h5 class="rp-title"><a href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a></h5>
-            {% assign excerpt_text = post.excerpt | strip_html | strip | truncate: 80 %}
-            {% if excerpt_text != "" %}
-            <div class="rp-excerpt">{{ excerpt_text }}</div>
-            {% endif %}
-            <div class="rp-meta">
-                <span class="rp-date">{{ post.date | date: "%Y-%m-%d" }}</span>
-                {% if post.categories.size > 0 %}
-                <span class="rp-category">#{{ post.categories | first | downcase }}</span>
-                {% endif %}
-            </div>
-        </article>
+{% comment %}
+  Every post ends with 2–3 suggestions. When topic matches can't reach 2, fill in order:
+  1. recent posts of the same category on other lines — already taken above
+     (cat_matches holds every same-category post outside this line, newest first);
+  2. a recent stop (one of the last 3) of OTHER lines, one per line, so the end of the page offers a
+     way off this line (the rail already lists every stop of it). Which lines is a
+     per-post hash (days since epoch of the post's date + its position in site.posts):
+     the first line at hash mod n, the second a hash-chosen step 1..n-1 further on, so
+     neither the first pick nor the pair repeats in lockstep across posts;
+  3. only if still short, the nearest stops of this same line.
+  Either fill means the list is no longer "same topic" (heading below).
+  Note: series-line.html reassigns series_* — nothing in post.html reads them after
+  this include.
+{% endcomment %}
+{% assign topical_count = related.size %}
+{% if related.size < 2 %}
+  {% assign other_lines = "" | split: "" %}
+  {% assign page_pos = 0 %}
+  {% for p in site.posts %}
+    {% if p.url == page.url %}{% assign page_pos = forloop.index0 %}{% endif %}
+    {% if p.series and p.series != page.series %}
+      {% unless other_lines contains p.series %}{% assign other_lines = other_lines | push: p.series %}{% endunless %}
+    {% endif %}
+  {% endfor %}
+  {% if other_lines.size > 0 %}
+    {% assign n_lines = other_lines.size %}
+    {% assign post_hash = page.date | date: "%s" | divided_by: 86400 | plus: page_pos %}
+    {% assign first_li = post_hash | modulo: n_lines %}
+    {% assign step = 1 %}
+    {% if n_lines > 2 %}{% assign step = post_hash | divided_by: n_lines | modulo: n_lines %}{% if step < 1 %}{% assign step = 1 %}{% endif %}{% endif %}
+    {% comment %} hash picks first, then first+step; if a pick is already listed, walk on by 1 {% endcomment %}
+    {% assign second_li = first_li | plus: step | modulo: n_lines %}
+    {% assign picks = "" | split: "" | push: first_li | push: second_li %}
+    {% for i in (1..n_lines) %}{% assign w = first_li | plus: i | modulo: n_lines %}{% assign picks = picks | push: w %}{% endfor %}
+    {% for li in picks %}
+      {% if related.size >= 2 %}{% break %}{% endif %}
+      {% assign other_line = other_lines[li] %}
+      {% include series-line.html name=other_line %}
+      {% comment %} one of the line's 3 most recent stops, by hash, so one line's newest post isn't everyone's pick {% endcomment %}
+      {% assign recent_n = series_stops.size | at_most: 3 %}
+      {% assign back = post_hash | divided_by: 7 | plus: forloop.index | modulo: recent_n %}
+      {% assign stop_i = series_stops.size | minus: 1 | minus: back %}
+      {% assign latest_stop = series_stops[stop_i] %}
+      {% assign already = related | where: "url", latest_stop.url | size %}
+      {% if already == 0 %}{% assign related = related | push: latest_stop %}{% endif %}
     {% endfor %}
-    </div>
+  {% endif %}
+{% endif %}
+{% if related.size < 2 %}
+  {% assign page_ts = page.date | date: "%s" | plus: 0 %}
+  {% capture dist_keys %}{% for p in series_matches %}{% assign d = p.date | date: "%s" | plus: 0 | minus: page_ts %}{% if d < 0 %}{% assign d = d | times: -1 %}{% endif %}{{ d | prepend: "0000000000000" | slice: -13, 13 }}::{{ p.url }}|||{% endfor %}{% endcapture %}
+  {% assign dist_sorted = dist_keys | split: "|||" | sort %}
+  {% for k in dist_sorted %}
+    {% if related.size >= 2 %}{% break %}{% endif %}
+    {% assign u = k | split: "::" | last %}
+    {% assign sp = series_matches | where: "url", u | first %}
+    {% if sp %}{% assign related = related | push: sp %}{% endif %}
+  {% endfor %}
+{% endif %}
+
+{% comment %}
+  Heading honesty: "같은 주제의 글" only when every suggestion is a topic match
+  from another line; if stops of this same line or newest posts had to fill in,
+  the list is "다음에 읽을 글".
+{% endcomment %}
+{% if related.size > topical_count %}{% assign related_heading = "다음에 읽을 글" %}{% else %}{% assign related_heading = "같은 주제의 글" %}{% endif %}
+
+{% comment %} A single orphan suggestion reads as filler; show 2-3. {% endcomment %}
+{% if related.size >= 2 %}
+<section class="tt-related" aria-labelledby="tt-related-title" data-pagefind-ignore>
+  <h2 class="tt-related__title" id="tt-related-title">{{ related_heading }}</h2>
+  <ol class="tt-related__list">
+  {%- for post in related %}
+    {%- include post-line.html post=post %}
+    <li class="tt-related__row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
+      <a class="tt-related__link" href="{{ post.url | relative_url }}">
+        <span class="tt-linemark" aria-hidden="true"></span>
+        <span class="tt-related__name">{{ post.title }}</span>
+      </a>
+      <span class="tt-related__series">{% if post.series %}{{ post.series }} 선{% endif %}</span>
+      <time class="tt-related__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+    </li>
+  {%- endfor %}
+  </ol>
 </section>
-<script>
-(function() {
-    var cards = document.querySelectorAll('.related-post-card[data-url]');
-    cards.forEach(function(card) {
-        card.addEventListener('click', function(e) {
-            if (e.target.closest('a')) return;
-            window.location.href = card.getAttribute('data-url');
-        });
-        card.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                window.location.href = card.getAttribute('data-url');
-            }
-        });
-    });
-})();
-</script>
 {% endif %}

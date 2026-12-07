@@ -10,7 +10,8 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="description" content="{% if page.description %}{{ page.description }}{% elsif page.layout == 'post' or page.path contains '_posts/' %}{{ page.excerpt | strip_html | truncate:155 }}{% else %}{{ site.description }}{% endif %}">
     <meta name="keywords" content="{% if page.keywords %}{{ page.keywords }}{% else %}{{ site.keyword }}{% endif %}">
-    <meta name="theme-color" content="{{ site.chrome-tab-theme-color }}">
+    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)">
 
     <!-- Open Graph -->
     {% if paginator and paginator.page > 1 %}
@@ -135,7 +136,7 @@
         "url": "{{ site.url }}{{ site.baseurl }}/categories/",
         "mainEntity": {
             "@type": "ItemList",
-            "itemListElement": [{% for cat in site.categories %}{"@type":"ListItem","position":{{ forloop.index }},"name":"{{ cat[0] }}","url":"{{ site.url }}{{ site.baseurl }}/categories/#cat-{{ cat[0] | slugify }}"}{% unless forloop.last %},{% endunless %}{% endfor %}]
+            "itemListElement": [{% for cat in site.categories %}{"@type":"ListItem","position":{{ forloop.index }},"name":"{{ cat[0] }}","url":"{{ site.url }}{{ site.baseurl }}/categories/#{% assign cat_key = cat[0] %}{% capture cid %}{% include anchor-id.html prefix="cat" name=cat_key %}{% endcapture %}{{ cid | strip }}"}{% unless forloop.last %},{% endunless %}{% endfor %}]
         }
     }
     </script>
@@ -158,7 +159,7 @@
                 "@type": "ListItem",
                 "position": 2,
                 "name": {{ page.tags.first | jsonify }},
-                "item": "{{ site.url }}{{ site.baseurl }}/tags/#tag-{{ page.tags.first | slugify }}"
+                "item": "{{ site.url }}{{ site.baseurl }}/tags/#{% capture tid %}{% include anchor-id.html prefix="tag" name=page.tags.first %}{% endcapture %}{{ tid | strip }}"
             },{% endif %}
             {
                 "@type": "ListItem",
@@ -171,27 +172,19 @@
     {% endif %}
 
     <!-- Preconnect for external resources -->
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://fonts.gstatic.com">
-    <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com">
     {% if site.goatcounter.enabled and site.goatcounter.code != "REPLACE_WITH_YOUR_CODE" %}
     <link rel="dns-prefetch" href="https://gc.zgo.at">
     {% endif %}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- Google Fonts (non-blocking load with display=swap) -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono:wght@400&display=swap"></noscript>
-
-    <!-- Web App Manifest -->
-    <link rel="manifest" href="{{ site.baseurl }}/pwa/manifest.json">
-
-    <!-- Add to Home Screen (iOS) -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="DooDoo Blog">
-    <link rel="apple-touch-icon" href="{{ site.baseurl }}/pwa/icons/192.png">
+    <!-- Body face: DooDoo Text — self-hosted Pretendard v1.3.9 subset (KS X 1001 Hangul
+         2,350 + Latin/digits/punctuation), variable 45–930, one 440 KB woff2, swap.
+         Missing glyphs fall back to the system Korean face. @font-face lives in _base.scss. -->
+    <link rel="preload" href="{{ '/assets/fonts/doodoo-text-ksx.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <!-- Mono (code · dates · station numbers only): JetBrains Mono 400, non-blocking -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap"></noscript>
 
     <!-- Favicon -->
     <link rel="shortcut icon" href="{{ site.baseurl }}/img/favicon.ico">
@@ -199,35 +192,19 @@
     <!-- Canonical URL -->
     <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
 
-    <!-- Critical CSS (inlined for faster FCP) -->
+    <!-- First paint: theme ground before main.css arrives (values = _variables.scss) -->
     <style>
-        :root {
-            --accent-primary: #6366f1;
-            --accent-gradient: linear-gradient(135deg, #6366f1, #818cf8);
-            --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace;
-            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-            --font-display: 'Plus Jakarta Sans', var(--font-sans);
-            --text-muted: #94a3b8;
-            --text-secondary: #64748b;
-            --border-light: #e8e8e8;
-            --border-medium: #dee2e6;
-        }
-        html { scroll-behavior: smooth; }
-        body {
-            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
-            transition: background-color 0.3s ease, color 0.3s ease;
-        }
+        html { background: #fafaf8; color: #1b1b1a; color-scheme: light; }
+        html[data-theme="dark"] { background: #121519; color: #e8e5de; color-scheme: dark; }
+        @media (prefers-color-scheme: dark) { html:not([data-theme]) { background: #121519; color: #e8e5de; color-scheme: dark; } }
     </style>
-
-    <!-- Grid CSS (minimal Bootstrap 3 replacement) -->
-    <link rel="stylesheet" href="{{ "/css/grid.css" | prepend: site.baseurl }}">
 
     <!-- Custom CSS (all styles compiled via Jekyll SASS) -->
     <link rel="stylesheet" href="{{ "/css/main.css" | prepend: site.baseurl }}">
 
     <!-- Prevent dark mode flash -->
     <script>
-        (function(){try{var t=localStorage.getItem('doodoo-blog-theme')}catch(e){}if(!t)t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);})();
+        (function(){try{var t=localStorage.getItem('doodoo-blog-theme')}catch(e){}if(!t)t=window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js');})();
     </script>
 
     <!-- RSS Feed -->

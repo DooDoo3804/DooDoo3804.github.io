@@ -1,0 +1,6 @@
+# 노선 전용 색 — 시리즈 이름 → _sass/_variables.scss의 --line-<key> 토큰.
+# 규칙은 하나: 여기 있으면 이 색, 없으면 첫 정차역의 카테고리 색(series-line.html).
+# 같은 카테고리에서 출발한 두 노선이 한 색을 나눠 쓰지 않도록, 카테고리 이름을
+# 그대로 쓰지 않는 쪽 노선에만 전용 색을 준다.
+"PostgreSQL 마스터": postgresql-master   # Database 노선과 db 틸을 나누지 않도록
+"백엔드 심화": backend-deep              # Container & Infra 노선과 infra 울트라마린을 나누지 않도록

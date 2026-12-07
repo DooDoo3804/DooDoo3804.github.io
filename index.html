@@ -1,177 +1,122 @@
 ---
 layout: default
-description: "Backend development blog by DoYoon Kim — Spring, JVM, Kotlin, System Design notes and deep-dives."
+no-catalog: true
+description: "김도윤의 백엔드 학습 노트 — Spring, JVM, Kotlin, PostgreSQL, System Design을 주제별 연작(노선)으로 정리합니다."
 ---
+{%- assign first_page = true -%}
+{%- if paginator and paginator.page > 1 -%}{%- assign first_page = false -%}{%- endif -%}
+{%- assign all_series = site.posts | where_exp: "p", "p.series" | map: "series" | uniq -%}
 
-<!-- Author Hero Section: full terminal window (LEO-8 visual renewal) -->
-<div class="container">
-    <div class="row">
-        <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-            <div class="terminal-hero">
-                <div class="terminal-hero-bar" aria-hidden="true">
-                    <span class="chrome-dot chrome-dot--red"></span>
-                    <span class="chrome-dot chrome-dot--yellow"></span>
-                    <span class="chrome-dot chrome-dot--green"></span>
-                    <span class="terminal-hero-path">doodoo@blog:~</span>
-                </div>
-                <div class="terminal-hero-body">
-                    <div class="author-hero-inner">
-                        {% if site.sidebar-avatar %}
-                        {%- comment -%} animated WebP (57KB) for body img; config keeps .gif for JSON-LD/crawlers {%- endcomment -%}
-                        <img class="author-hero-avatar" src="{{ site.sidebar-avatar | replace: '.gif', '.webp' }}" alt="{{ site.title }} avatar" width="64" height="64" loading="eager" fetchpriority="high" />
-                        {% endif %}
-                        <div class="hero-intro">
-                            <p class="hero-prompt">$ whoami</p>
-                            <h1 class="hero-name">DoYoon Kim<span class="hero-cursor" aria-hidden="true"></span></h1>
-                            <p class="hero-role">// Backend Developer</p>
-                        </div>
-                    </div>
-                    <div class="author-hero-code">
-                        <pre class="hero-code-block"><code><span class="code-keyword">const</span> <span class="code-var">doodoo</span> = {
-  <span class="code-key">role</span>: <span class="code-string">"Backend Developer"</span>,
-  <span class="code-key">focus</span>: [<span class="code-string">"Spring"</span>, <span class="code-string">"JVM"</span>, <span class="code-string">"System Design"</span>],
-  <span class="code-key">posts</span>: <span class="code-number">{{ site.posts.size }}</span>,
-  <span class="code-key">github</span>: <span class="code-string">"<a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer">{{ site.github_username }}</a>"</span>
-};</code></pre>
-                    </div>
-                    <div class="blog-stats">
-                        <span class="blog-stats-prompt" aria-hidden="true">&gt;</span>
-                        <span>{{ site.posts.size }} posts</span>
-                        <span class="stats-sep">&middot;</span>
-                        <span>{{ site.categories.size }} categories</span>
-                        <span class="stats-sep">&middot;</span>
-                        <span>since {{ site.posts.last.date | date: "%Y" }}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="tt-page tt-home">
+
+{%- if first_page %}
+  <header class="tt-home__intro">
+    <h1 class="tt-home__name">김도윤의 백엔드 학습 노트</h1>
+    <p class="tt-home__lede">공부한 주제를 연작으로 묶어 <strong>노선</strong>으로, 글 한 편을 <strong>역</strong>으로 정리합니다.</p>
+  </header>
+
+  {%- comment -%} 노선 색인: lines ordered by their latest stop (most recently extended first) {%- endcomment -%}
+  {%- capture line_keys -%}
+    {%- for name in all_series -%}
+      {%- include series-line.html name=name -%}
+      {%- assign last_stop = series_stops | last -%}
+      {{ last_stop.date | date: "%Y%m%d%H%M%S" }}::{{ name }}{% unless forloop.last %}|||{% endunless %}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- assign line_order = line_keys | split: "|||" | sort | reverse -%}
+
+  <section class="tt-lines" aria-labelledby="lines-title">
+    <div class="tt-sectionhead">
+      <h2 id="lines-title">노선 색인</h2>
+      <p class="tt-sectionhead__aside"><span class="tt-num">{{ all_series.size }}</span>개 노선 · <span class="tt-num">{{ site.posts.size }}</span>개 역 · <a href="{{ '/series/' | relative_url }}">노선도 전체 보기</a></p>
     </div>
-</div>
+    <ol class="tt-lines__list">
+      {%- for key in line_order %}
+      {%- assign name = key | split: "::" | last -%}
+      {%- include series-line.html name=name -%}
+      {%- assign last_stop = series_stops | last -%}
+      {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
+      <li class="tt-line" style="--line: var(--line-{{ series_line }}, var(--line-none))">
+        <a class="tt-line__name" href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ name }} 선</a>
+        <span class="tt-line__count"><span class="tt-num">{{ series_stops.size }}</span>역</span>
+        <span class="tt-line__track" aria-hidden="true">{% for s in series_stops %}<i{% if forloop.last %} class="is-latest"{% endif %}></i>{% endfor %}</span>
+        <span class="tt-line__latest">
+          <span class="sr-only">최신 역:</span>
+          <a href="{{ last_stop.url | relative_url }}">{{ last_stop.title }}</a>
+        </span>
+        <time class="tt-line__date tt-num" datetime="{{ last_stop.date | date_to_xmlschema }}">{{ last_stop.date | date: "%Y-%m-%d" }}</time>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
 
-<!-- Pinned Posts -->
-{% if site.pinned_posts %}
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-<div class="pinned-posts">
-  <h3 class="pinned-label">// pinned</h3>
-  {% for pinned_url in site.pinned_posts %}
-    {% assign pinned = site.posts | where: "url", pinned_url | first %}
-    {% if pinned %}
-    <a href="{{ pinned.url | prepend: site.baseurl }}" class="pinned-item" data-category="{{ pinned.categories | first | downcase }}"><span class="cat-dot" style="background: var(--cat-{{ pinned.categories | first | downcase }})"></span>{{ pinned.title }}</a>
-    {% endif %}
-  {% endfor %}
-</div>
-</div>
-</div>
-</div>
-{% endif %}
-
-<!-- Category Filter Bar -->
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-<div class="category-filter">
-    <button class="category-btn active" data-filter="all" aria-pressed="true">*</button>
-    {% assign all_tags = "" | split: "" %}
-    {% for post in site.posts %}
-        {% for tag in post.tags %}
-            {% assign tag_lower = tag | downcase %}
-            {% unless all_tags contains tag_lower %}
-                {% assign all_tags = all_tags | push: tag_lower %}
-            {% endunless %}
-        {% endfor %}
-    {% endfor %}
-    {% for tag in all_tags %}
-    <button class="category-btn" data-filter="{{ tag }}" aria-pressed="false">#{{ tag | downcase }}</button>
-    {% endfor %}
-</div>
-
-<div class="post-list">
-{% assign post_list = paginator.posts | default: site.posts %}
-{% for post in post_list %}
-  {% assign is_pinned = false %}
-  {% for pin_url in site.pinned_posts %}
-    {% if post.url == pin_url %}{% assign is_pinned = true %}{% break %}{% endif %}
-  {% endfor %}
-  {% if is_pinned %}{% continue %}{% endif %}
-<article class="post-item" data-tags="{{ post.tags | join: ',' | downcase }}" data-category="{{ post.categories | first | downcase }}" style="--item-accent: var(--cat-{{ post.categories | first | downcase }})">
-    <a href="{{ post.url | prepend: site.baseurl }}">
-        <h2 class="post-item-title"><span class="cat-dot" style="background: var(--cat-{{ post.categories | first | downcase }})"></span>{{ post.title }}</h2>
-        {% if post.subtitle %}
-        <p class="post-item-excerpt">{{ post.subtitle }}</p>
-        {% else %}
-        <p class="post-item-excerpt">{{ post.content | strip_html | truncatewords: 25 }}</p>
-        {% endif %}
-        <div class="post-item-meta">
-            <time class="post-date" data-date="{{ post.date | date_to_xmlschema }}" title="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-            <span class="read-time">{% include read-time.html content=post.content %}</span>
-            {% for tag in post.tags limit:2 %}
-            <span class="post-item-tag">#{{ tag | downcase }}</span>
-            {% endfor %}
-        </div>
-    </a>
-</article>
-{% endfor %}
-</div>
-
-<!-- No Results Message -->
-<div class="filter-no-results" style="display:none;">
-    <div class="filter-no-results-card">
-        <svg class="icon" aria-hidden="true"><use href="#icon-pen-to-square"/></svg>
-        <h4>No posts in this category yet</h4>
-        <p class="filter-no-results-hint">There are no posts matching this filter.</p>
-        <button class="filter-no-results-reset" id="filter-reset-btn">Browse all posts &rarr;</button>
-    </div>
-</div>
-
-<!-- Pagination -->
-{% if paginator.total_pages > 1 %}
-<nav class="pagination" aria-label="Page navigation">
-    <ul class="pagination-list">
-        {% if paginator.previous_page %}
-        <li class="pagination-item pagination-prev">
-            <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}" aria-label="Previous page">&laquo; Prev</a>
-        </li>
-        {% else %}
-        <li class="pagination-item pagination-prev pagination-disabled" aria-hidden="true">
-            <span>&laquo; Prev</span>
-        </li>
-        {% endif %}
-
-        {% for page in (1..paginator.total_pages) %}
-        {% if page == paginator.page %}
-        <li class="pagination-item pagination-active" aria-current="page">
-            <span>{{ page }}</span>
-        </li>
-        {% elsif page == 1 %}
-        <li class="pagination-item">
-            <a href="{{ site.baseurl }}/">{{ page }}</a>
-        </li>
-        {% else %}
-        <li class="pagination-item">
-            <a href="{{ site.paginate_path | prepend: site.baseurl | replace: '//', '/' | replace: ':num', page }}">{{ page }}</a>
-        </li>
-        {% endif %}
-        {% endfor %}
-
-        {% if paginator.next_page %}
-        <li class="pagination-item pagination-next">
-            <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}" aria-label="Next page">Next &raquo;</a>
-        </li>
-        {% else %}
-        <li class="pagination-item pagination-next pagination-disabled" aria-hidden="true">
-            <span>Next &raquo;</span>
-        </li>
-        {% endif %}
+  <nav class="tt-cats" aria-label="카테고리">
+    <h2 class="tt-cats__title">카테고리</h2>
+    <ul class="tt-cats__list">
+      {%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,spring,system-design" | split: "," -%}
+      {%- for cat_name in cat_names %}
+      {%- assign cat_posts = site.categories[cat_name] -%}
+      {%- if cat_posts.size > 0 -%}
+      {%- include cat-meta.html -%}
+      {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
+      <li><a class="tt-chip" href="{{ '/categories/' | relative_url }}#{{ cid | strip }}" style="--line: var(--line-{{ cat_name }})"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></a></li>
+      {%- endif -%}
+      {%- endfor %}
     </ul>
-</nav>
-{% endif %}
+  </nav>
+{%- endif %}
 
+  <section class="tt-latest" aria-labelledby="latest-title">
+    {%- if first_page %}
+    <div class="tt-sectionhead">
+      <h2 id="latest-title">최신 글</h2>
+      {%- if paginator.total_pages > 1 %}<p class="tt-sectionhead__aside"><span class="tt-num">{{ paginator.total_pages }}</span>쪽 중 <span class="tt-num">1</span></p>{% endif %}
+    </div>
+    {%- else %}
+    <header class="tt-pagehead">
+      <h1 id="latest-title">최신 글 <span class="tt-num">{{ paginator.page }}</span>쪽</h1>
+      <p class="tt-pagehead__lead">전체 <span class="tt-num">{{ paginator.total_posts }}</span>편 중 {{ paginator.per_page | times: paginator.page | minus: paginator.per_page | plus: 1 }}–{% if paginator.page == paginator.total_pages %}{{ paginator.total_posts }}{% else %}{{ paginator.per_page | times: paginator.page }}{% endif %}번째 글입니다.</p>
+    </header>
+    {%- endif %}
+    <ol class="tt-rows">
+      {%- assign post_list = paginator.posts | default: site.posts %}
+      {%- for post in post_list %}
+      {%- include post-line.html post=post %}
+      <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
+        <span class="tt-linemark" aria-hidden="true"></span>
+        <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        <span class="tt-row__sub">
+          <time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+          <span class="tt-row__meta">{% if post.series %}{{ post.series }} 선 · {% endif %}{% include read-time.html content=post.content %}</span>
+        </span>
+      </li>
+      {%- endfor %}
+    </ol>
 
+    {%- if paginator.total_pages > 1 %}
+    <nav class="tt-pager" aria-label="최신 글 쪽 이동">
+      {%- if paginator.previous_page %}
+      <a class="tt-pager__step" href="{{ paginator.previous_page_path | relative_url }}" rel="prev">이전 쪽</a>
+      {%- else %}
+      <span class="tt-pager__step" aria-hidden="true">이전 쪽</span>
+      {%- endif %}
+      <ol class="tt-pager__pages">
+        {%- for num in (1..paginator.total_pages) %}
+        <li>
+          {%- if num == paginator.page %}
+          <a class="tt-num" href="{% if num == 1 %}{{ '/' | relative_url }}{% else %}{{ site.paginate_path | relative_url | replace: ':num', num }}{% endif %}" aria-current="page"><span class="sr-only">현재 </span>{{ num }}<span class="sr-only">쪽</span></a>
+          {%- else %}
+          <a class="tt-num" href="{% if num == 1 %}{{ '/' | relative_url }}{% else %}{{ site.paginate_path | relative_url | replace: ':num', num }}{% endif %}">{{ num }}<span class="sr-only">쪽</span></a>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ol>
+      {%- if paginator.next_page %}
+      <a class="tt-pager__step" href="{{ paginator.next_page_path | relative_url }}" rel="next">다음 쪽</a>
+      {%- else %}
+      <span class="tt-pager__step" aria-hidden="true">다음 쪽</span>
+      {%- endif %}
+    </nav>
+    {%- endif %}
+  </section>
 </div>
-</div>
-</div>
-
-<!-- Category Filter + Relative Dates -->
-<script src="{{ "/js/index.js" | prepend: site.baseurl }}" defer></script>

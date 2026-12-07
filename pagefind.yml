@@ -1,7 +1,11 @@
 source: _site
 glob: "[0-9][0-9][0-9][0-9]/**/*.html"
 exclude_selectors:
-  - ".sidebar-container"
-  - ".side-catalog"
-  - ".mobile-toc-wrapper"
+  # code blocks and ASCII/box-drawing diagrams: unreadable as excerpts
+  - "pre"
+  - "div.highlighter-rouge"
+  # page frame (route rail, TOC, related rows) — also marked data-pagefind-ignore
+  - ".tt-route"
+  - ".tt-toc"
+  - ".mobile-toc-panel"
   - "[data-pagefind-ignore]"

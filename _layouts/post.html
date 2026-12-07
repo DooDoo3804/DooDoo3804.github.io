@@ -1,217 +1,150 @@
 ---
 layout: default
 ---
+{%- comment -%}
+  시각표 포스트: running head (노선 · 역 위치) → route rail (desktop left margin,
+  mobile horizontal strip) → title / lead / meta → reading column → TOC (right)
+  → 같은 주제의 글. A series is a line, a post is a stop; the category gives the
+  line colour. A post without a series (or a 1-stop series) gets the category
+  line mark only and no rail.
+{%- endcomment -%}
+{%- assign cat_name = page.categories | first | downcase -%}
+{%- include cat-meta.html -%}
+{%- assign line_var = "--line-none" -%}
+{%- comment -%} `nil | downcase` is "" (truthy in Liquid), so test for a real key {%- endcomment -%}
+{%- if cat_name and cat_name != "" -%}{%- assign line_var = "--line-" | append: cat_name -%}{%- endif -%}
 
-<!-- Reading Progress Bar -->
-<div id="reading-progress-bar" aria-hidden="true"></div>
+{%- assign series_posts = "" | split: "" -%}
+{%- if page.series -%}
+  {%- include series-line.html name=page.series -%}
+  {%- assign series_posts = series_stops -%}
+{%- endif -%}
+{%- assign stop_count = series_posts | size -%}
+{%- assign current_stop = 0 -%}
+{%- for p in series_posts -%}{%- if p.url == page.url -%}{%- assign current_stop = forloop.index -%}{%- endif -%}{%- endfor -%}
+{%- assign has_line = false -%}
+{%- if stop_count > 1 and current_stop > 0 -%}{%- assign has_line = true -%}{%- endif -%}
+{%- comment -%} On a line, the frame takes the line's colour (series-line.html: own colour, else first stop's category) {%- endcomment -%}
+{%- if has_line and series_line and series_line != "" -%}{%- assign line_var = "--line-" | append: series_line -%}{%- endif -%}
+{%- if has_line -%}{%- capture series_id -%}{% include anchor-id.html prefix="series" name=page.series %}{%- endcapture -%}{%- endif -%}
 
-<!-- Post Header -->
-<article>
-  <header class="post-header">
-    <div class="container">
-      <div class="row">
-        <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-          <p class="post-path"><span class="post-path-prefix">~/posts/</span>{{ page.categories | first | downcase }}/{{ page.slug }}</p>
-          <h1 class="post-heading">{{ page.title }}</h1>
-          {%- if page.subtitle %}
-          <p class="post-subheading">{{ page.subtitle }}</p>
-          {%- endif %}
-          <div class="post-meta-header">
-            <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
-            {%- assign mod_date = page.last_modified_at | date: "%Y-%m-%d" -%}
-            {%- assign pub_date = page.date | date: "%Y-%m-%d" -%}
-            {%- if page.last_modified_at and mod_date != pub_date %}
-            <span class="post-meta-sep">&middot;</span>
-            <span class="post-updated">Updated {{ page.last_modified_at | date: "%Y-%m-%d" }}</span>
-            {%- endif %}
-            <span class="post-meta-sep">&middot;</span>
-            <span>{% include read-time.html content=page.content %}</span>
-            {%- if page.tags.size > 0 %}
-            <span class="post-meta-sep">&middot;</span>
-            <span class="post-header-tags">{%- for tag in page.tags %}#{{ tag | downcase }}{%- unless forloop.last %} {%- endunless -%}{%- endfor %}</span>
-            {%- endif %}
-          </div>
-        </div>
+<article class="tt-post{% unless has_line %} tt-post--no-line{% endunless %}" style="--line: var({{ line_var }}, var(--line-none))">
+  <div id="reading-progress-bar" aria-hidden="true"></div>
+
+  <div class="tt-runhead">
+    <div class="tt-runhead__inner">
+      {%- if has_line %}
+      <p class="tt-runhead__line">
+        <a class="tt-runhead__series" href="{{ '/series/' | relative_url }}#{{ series_id | strip }}">{{ page.series }} 선</a>
+        <span class="tt-runhead__sep" aria-hidden="true">·</span>
+        <span class="tt-runhead__pos"><span class="tt-num">{{ stop_count }}</span>역 중 <span class="tt-num tt-runhead__current">{{ current_stop }}</span></span>
+      </p>
+      {%- endif %}
+      {%- if cat_name and cat_name != "" %}
+      <p class="tt-runhead__cat" style="--line: var(--line-{{ cat_name }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</p>
+      {%- endif %}
+    </div>
+  </div>
+
+  <div class="tt-layout">
+
+    {%- if has_line %}
+    <nav class="tt-route" aria-label="{{ page.series }} 선 정차역" data-pagefind-ignore>
+      <p class="tt-route__title" aria-hidden="true">{{ page.series }} 선</p>
+      <ol class="tt-route__stops">
+        {%- for p in series_posts %}
+        {%- assign rel = "" -%}
+        {%- assign before = current_stop | minus: 1 -%}
+        {%- assign after = current_stop | plus: 1 -%}
+        {%- if forloop.index == before %}{% assign rel = "prev" %}{% elsif forloop.index == after %}{% assign rel = "next" %}{% endif %}
+        <li class="tt-stop{% if forloop.index == current_stop %} is-current{% elsif forloop.index < current_stop %} is-passed{% endif %}">
+          <a href="{{ p.url | relative_url }}"{% if forloop.index == current_stop %} aria-current="page"{% endif %}{% if rel != "" %} rel="{{ rel }}"{% endif %} title="{{ p.title | escape }}">
+            <span class="tt-stop__dot" aria-hidden="true"></span>
+            <span class="tt-stop__no tt-num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+            <span class="tt-stop__name">{{ p.title }}</span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ol>
+    </nav>
+    {%- endif %}
+
+    <header class="tt-head">
+      <h1 class="tt-head__title">{{ page.title }}</h1>
+      {%- if page.subtitle %}
+      <p class="tt-head__lead">{{ page.subtitle }}</p>
+      {%- endif %}
+      <p class="tt-head__meta">
+        <time class="tt-num" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+        {%- assign mod_date = page.last_modified_at | date: "%Y-%m-%d" -%}
+        {%- assign pub_date = page.date | date: "%Y-%m-%d" -%}
+        {%- if page.last_modified_at and mod_date != pub_date %}
+        <span class="tt-head__sep" aria-hidden="true">·</span>
+        <span>수정 <time class="tt-num" datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ mod_date }}</time></span>
+        {%- endif %}
+        <span class="tt-head__sep" aria-hidden="true">·</span>
+        <span>{% include read-time.html content=page.content %}</span>
+        {%- if cat_name and cat_name != "" %}
+        <span class="tt-head__sep" aria-hidden="true">·</span>
+        <span class="tt-head__cat" style="--line: var(--line-{{ cat_name }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</span>
+        {%- endif %}
+      </p>
+      {%- if page.tags.size > 0 %}
+      <p class="tt-head__tags"><span class="sr-only">태그: </span>{%- for tag in page.tags %}{%- capture tag_id -%}{% include anchor-id.html prefix="tag" name=tag %}{%- endcapture -%}<a class="post-header-tag" href="{{ '/tags/' | relative_url }}#{{ tag_id | strip }}">#{{ tag | downcase }}</a>{%- endfor %}</p>
+      {%- endif %}
+    </header>
+
+    <div class="tt-body">
+      <div class="post-container" data-pagefind-body>
+        {%- if page.multilingual %}
+          {% include multilingual-sel.html %}
+        {%- endif %}
+
+        {%- comment -%}
+          Posts end with a hand-written "## 관련 포스트" link list. The route rail
+          (same series) and 같은 주제의 글 (topic) already carry that job, so the
+          in-body list is cut at render time: exactly that heading and the list
+          right after it. Anything that follows (References, notes) is kept.
+        {%- endcomment -%}
+        {%- comment -%}
+          Every table ships inside its own scroll box, focusable from the start so a
+          wide table can be scrolled by keyboard even without JS. With JS,
+          initScrollRegions keeps tabindex/role only while the table overflows and
+          replaces the generic label with the nearest heading.
+        {%- endcomment -%}
+        {%- assign body = content | replace: '<table>', '<div class="table-responsive" tabindex="0" role="region" aria-label="표"><table>' | replace: '</table>', '</table></div>' -%}
+        {%- assign rp_marker = '<h2 id="관련-포스트">관련 포스트</h2>' -%}
+        {%- if body contains rp_marker -%}
+          {%- assign rp_parts = body | split: rp_marker -%}
+          {%- assign rp_tail = rp_parts[1] | split: '</ul>' -%}
+          {{ rp_parts[0] }}{{ rp_tail | slice: 1, 9999 | join: '</ul>' }}
+        {%- else -%}
+          {{ body }}
+        {%- endif %}
       </div>
+
+      {% include related-posts.html %}
     </div>
-  </header>
 
-<!-- Post Content -->
-    <div class="container">
-        <div class="row post-row">
+    {%- unless page.no-catalog %}
+    <aside class="tt-toc" data-pagefind-ignore>
+      <nav class="side-catalog" aria-label="목차">
+        <p class="tt-toc__title" aria-hidden="true">목차</p>
+        <ul class="catalog-body"></ul>
+      </nav>
+    </aside>
+    {%- endunless %}
+  </div>
 
-    <!-- Post Container -->
-            <div class="
-                col-lg-8 col-lg-offset-2
-                col-md-10 col-md-offset-1
-                post-container" data-pagefind-body>
-
-
-                <!-- Multi-Lingual -->
-                {%- if page.multilingual %}
-                    {% include multilingual-sel.html %}
-                {%- endif %}
-
-				{{ content }}
-
-                <!-- Series Navigation (posts with same series frontmatter) -->
-                {%- if page.series -%}
-                {%- assign series_posts = "" | split: "" -%}
-                {%- for p in site.posts -%}
-                    {%- if p.series == page.series -%}
-                        {%- assign series_posts = series_posts | push: p -%}
-                    {%- endif -%}
-                {%- endfor -%}
-                {%- if series_posts.size > 1 -%}
-                {%- assign reversed_series = series_posts | reverse -%}
-                {%- assign current_index = 0 -%}
-                {%- for p in reversed_series -%}
-                    {%- if p.url == page.url -%}
-                        {%- assign current_index = forloop.index -%}
-                    {%- endif -%}
-                {%- endfor %}
-                <nav class="series-nav" aria-label="Series navigation">
-                    <h4 class="series-nav-title"><svg class="icon" aria-hidden="true"><use href="#icon-layer-group"/></svg> {{ page.series }} <span class="series-count">{{ reversed_series.size }}편 중 {{ current_index }}편</span></h4>
-                    <div class="series-progress" role="progressbar" aria-valuenow="{{ current_index }}" aria-valuemin="1" aria-valuemax="{{ reversed_series.size }}" aria-label="Series progress">
-                        <div class="series-progress-fill" style="width: {{ current_index | times: 100 | divided_by: reversed_series.size }}%"></div>
-                    </div>
-                    <ol class="series-list">
-                    {%- for p in reversed_series %}
-                        <li class="series-item{%- if p.url == page.url %} series-item--current{%- endif %}">
-                            {%- if p.url == page.url %}
-                                <span class="series-item-title">{{ p.title }}</span>
-                                <span class="series-item-current-badge">Current</span>
-                            {%- else %}
-                                <a href="{{ p.url | prepend: site.baseurl }}">{{ p.title }}</a>
-                            {%- endif %}
-                        </li>
-                    {%- endfor %}
-                    </ol>
-
-                    {%- assign prev_series = nil -%}
-                    {%- assign next_series = nil -%}
-                    {%- assign found_current = false -%}
-                    {%- for p in reversed_series -%}
-                        {%- if found_current -%}
-                            {%- assign next_series = p -%}
-                            {%- break -%}
-                        {%- endif -%}
-                        {%- if p.url == page.url -%}
-                            {%- assign found_current = true -%}
-                        {%- else -%}
-                            {%- assign prev_series = p -%}
-                        {%- endif -%}
-                    {%- endfor %}
-
-                    {%- if prev_series or next_series %}
-                    <div class="series-pager">
-                        {%- if prev_series %}<a href="{{ prev_series.url | prepend: site.baseurl }}" class="series-prev">&larr; {{ prev_series.title | truncate: 40 }}</a>{%- endif %}
-                        {%- if next_series %}<a href="{{ next_series.url | prepend: site.baseurl }}" class="series-next">{{ next_series.title | truncate: 40 }} &rarr;</a>{%- endif %}
-                    </div>
-                    {%- endif %}
-                </nav>
-                {%- endif -%}
-                {%- endif %}
-
-                {% include related-posts.html %}
-
-                <!-- Share Buttons -->
-                <div class="post-share" data-pagefind-ignore>
-                    <span class="post-share-label">Share</span>
-                    <button class="share-btn share-btn--copy" data-url="{{ page.url | prepend: site.baseurl | prepend: site.url }}" aria-label="Copy link">
-                        <svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg> Copy Link
-                    </button>
-                    <a class="share-btn share-btn--twitter" href="https://twitter.com/intent/tweet?text={{ page.title | url_encode }}&url={{ page.url | prepend: site.baseurl | prepend: site.url | url_encode }}" target="_blank" rel="noopener noreferrer" aria-label="Share on X/Twitter">
-                        <svg class="icon" aria-hidden="true"><use href="#icon-x-twitter"/></svg> Post
-                    </a>
-                    <a class="share-btn share-btn--linkedin" href="https://www.linkedin.com/sharing/share-offsite/?url={{ page.url | prepend: site.baseurl | prepend: site.url | url_encode }}" target="_blank" rel="noopener noreferrer" aria-label="Share on LinkedIn">
-                        <svg class="icon" aria-hidden="true"><use href="#icon-linkedin"/></svg> Share
-                    </a>
-                </div>
-
-                <hr class="spacer-hidden">
-                <ul class="pager" data-pagefind-ignore>
-                    {%- if page.previous.url %}
-                    <li class="previous">
-                        <a href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" title="{{page.previous.title}}">
-                        <span class="pager-label">← Prev</span>
-                        <span class="pager-title">{{page.previous.title | truncate:55}}</span>
-                        </a>
-                    </li>
-                    {%- endif -%}
-                    {%- if page.next.url %}
-                    <li class="next">
-                        <a href="{{ page.next.url | prepend: site.baseurl | replace: '//', '/' }}" title="{{page.next.title}}">
-                        <span class="pager-label">Next →</span>
-                        <span class="pager-title">{{page.next.title | truncate:55}}</span>
-                        </a>
-                    </li>
-                    {%- endif %}
-                </ul>
-
-                <hr class="spacer-hidden">
-
-            </div>  
-
-    <!-- Side Catalog Container -->
-        {%- unless page.no-catalog %}
-            <div class="
-                hidden-xs hidden-sm
-                catalog-container" data-pagefind-ignore>
-                <div class="side-catalog">
-                    <hr class="hidden-sm hidden-xs">
-                    <h5>
-                        <a class="catalog-toggle" href="#">CATALOG</a>
-                    </h5>
-                    <ul class="catalog-body"></ul>
-                </div>
-            </div>
-
-            <!-- Mobile TOC Toggle -->
-            <div class="mobile-toc-wrapper visible-xs visible-sm">
-                <button class="mobile-toc-toggle" aria-label="Toggle table of contents" aria-expanded="false">
-                    <svg class="icon" aria-hidden="true"><use href="#icon-list"/></svg>
-                </button>
-                <div class="mobile-toc-panel">
-                    <h5>CATALOG</h5>
-                    <ul class="mobile-catalog-body"></ul>
-                </div>
-            </div>
-        {%- endunless %}
-
-    <!-- Sidebar Container -->
-            <div class="
-                col-lg-8 col-lg-offset-2
-                col-md-10 col-md-offset-1
-                sidebar-container" data-pagefind-ignore>
-
-                <!-- Featured Tags -->
-                {% include featured-tags.html bottom=true %}
-
-                <!-- Friends Blog -->
-                {% include friends.html %}
-            </div>
-        </div>
-    </div>
 </article>
-
-<!-- Mobile Floating Share Bar -->
-<div class="mobile-share-bar" id="mobile-share-bar">
-    <button class="mobile-share-btn mobile-share-copy" data-url="{{ page.url | prepend: site.baseurl | prepend: site.url }}" aria-label="Copy link">
-        <svg class="icon" aria-hidden="true"><use href="#icon-link"/></svg>
-    </button>
-    <a class="mobile-share-btn mobile-share-twitter" href="https://twitter.com/intent/tweet?text={{ page.title | url_encode }}&url={{ page.url | prepend: site.baseurl | prepend: site.url | url_encode }}" target="_blank" rel="noopener noreferrer" aria-label="Share on X/Twitter">
-        <svg class="icon" aria-hidden="true"><use href="#icon-x-twitter"/></svg>
-    </a>
-</div>
 
 <!-- Image lazy-load + figure/figcaption wrapping: handled in js/custom.js (initLazyImages) -->
 
 <!-- Image Lightbox -->
-<div class="lightbox-overlay" id="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Image preview">
-    <button class="lightbox-close" aria-label="Close">&times;</button>
+<div class="lightbox-overlay" id="lightbox-overlay" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
+    <button type="button" class="lightbox-close" aria-label="이미지 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-xmark"/></svg></button>
     <div class="lightbox-spinner" id="lightbox-spinner"></div>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <img class="lightbox-img" id="lightbox-img" alt="" />
     <div class="lightbox-caption" id="lightbox-caption"></div>
 </div>
 <script>
@@ -229,7 +162,7 @@ layout: default
         overlay.classList.remove('active');
         document.body.classList.remove('lightbox-open');
         lbImg.style.visibility = 'visible';
-        lbImg.src = '';
+        lbImg.removeAttribute('src'); // src = '' would fire 'error' and write the failure caption
         if (lbSpinner) lbSpinner.style.display = 'none';
         if (triggerImg) {
             triggerImg.focus();
@@ -245,8 +178,9 @@ layout: default
 
     // Handle image load failure
     lbImg.addEventListener('error', function() {
+        if (!overlay.classList.contains('active')) return; // only a real load failure while open
         if (lbSpinner) lbSpinner.style.display = 'none';
-        lbCaption.textContent = 'Image failed to load';
+        lbCaption.textContent = '이미지를 불러오지 못했습니다';
     });
 
     // Attach click to article images
@@ -332,8 +266,6 @@ layout: default
 })();
 </script>
 
-<!-- Screen reader live region for copy/share announcements -->
-<div id="sr-status" aria-live="polite" class="sr-only"></div>
 
 {%- if page.mathjax %}
   {% include mathjax_support.html %}
@@ -351,7 +283,7 @@ layout: default
         link.className = 'heading-anchor';
         link.href = '#' + h.id;
         link.textContent = '#';
-        link.setAttribute('aria-label', 'Copy link to ' + h.textContent);
+        link.setAttribute('aria-label', '\'' + h.textContent + '\' 링크 복사');
         link.addEventListener('click', function(e) {
             e.preventDefault();
             var url = location.origin + location.pathname + '#' + h.id;
@@ -417,118 +349,4 @@ layout: default
 })();
 </script>
 
-<!-- Resume Reading: remember scroll position and offer to restore -->
-<script>
-(function() {
-    'use strict';
-    var STORAGE_PREFIX = 'reading-pos-';
-    var DEBOUNCE_MS = 500;
-    var MIN_PCT = 10;
-    var MAX_PCT = 90;
-    var EXPIRY_DAYS = 30;
-    var pathname = location.pathname;
 
-    // BFCache guard: suppress Resume Reading snackbar on back/forward navigation
-    var isBackForward = false;
-    window.addEventListener('pageshow', function(e) {
-        if (e.persisted) isBackForward = true;
-    });
-
-    function getStorage(key) {
-        try { return localStorage.getItem(key); } catch(e) { return null; }
-    }
-    function setStorage(key, val) {
-        try { localStorage.setItem(key, val); } catch(e) {}
-    }
-    function removeStorage(key) {
-        try { localStorage.removeItem(key); } catch(e) {}
-    }
-
-    // Clean up entries older than EXPIRY_DAYS
-    function cleanOldEntries() {
-        try {
-            var now = Date.now();
-            var keysToRemove = [];
-            for (var i = 0; i < localStorage.length; i++) {
-                var key = localStorage.key(i);
-                if (key && key.indexOf(STORAGE_PREFIX) === 0) {
-                    var raw = localStorage.getItem(key);
-                    try {
-                        var data = JSON.parse(raw);
-                        if (data.ts && (now - data.ts) > EXPIRY_DAYS * 86400000) {
-                            keysToRemove.push(key);
-                        }
-                    } catch(e) {
-                        keysToRemove.push(key);
-                    }
-                }
-            }
-            keysToRemove.forEach(function(k) { localStorage.removeItem(k); });
-        } catch(e) {}
-    }
-
-    function getScrollPct() {
-        var scrollTop = window.scrollY || document.documentElement.scrollTop;
-        var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        if (docHeight <= 0) return 0;
-        return Math.round((scrollTop / docHeight) * 100);
-    }
-
-    // Debounced save
-    var timer = null;
-    function onScroll() {
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(function() {
-            var pct = getScrollPct();
-            var key = STORAGE_PREFIX + pathname;
-            if (pct >= MAX_PCT) {
-                removeStorage(key);
-            } else if (pct >= MIN_PCT) {
-                setStorage(key, JSON.stringify({ pct: pct, ts: Date.now() }));
-            }
-        }, DEBOUNCE_MS);
-    }
-
-    // Register scroll listener
-    window.addEventListener('scroll', onScroll, { passive: true });
-
-    // Clean old entries on load
-    cleanOldEntries();
-
-    // Restore: show snackbar after defer scripts have loaded (createSnackbar)
-    function showResumePrompt() {
-        if (isBackForward) return; // BFCache 복원 시 브라우저 자동 스크롤과 충돌 방지
-
-        var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        if (docHeight < 500) return; // 스크롤 가능 높이가 500px 미만이면 표시하지 않음
-
-        var saved = getStorage(STORAGE_PREFIX + pathname);
-        if (!saved) return;
-
-        var data;
-        try { data = JSON.parse(saved); } catch(e) { return; }
-        if (!data || !data.pct || data.pct < MIN_PCT) return;
-
-        var savedPct = data.pct;
-        if (typeof createSnackbar === 'function') {
-            createSnackbar({
-                message: '이전에 ' + savedPct + '%까지 읽었습니다 —',
-                actionText: '이동',
-                action: function() {
-                    var docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-                    var targetY = Math.round((savedPct / 100) * docHeight);
-                    window.scrollTo({ top: targetY, behavior: 'smooth' });
-                },
-                duration: 7000
-            });
-        }
-    }
-
-    // Wait for all defer scripts (snackbar.js) to execute before calling
-    if (document.readyState === 'complete') {
-        showResumePrompt();
-    } else {
-        window.addEventListener('load', showResumePrompt);
-    }
-})();
-</script>

@@ -1,64 +1,64 @@
 ---
-title: "Categories"
+title: 카테고리
 layout: default
-description: "백엔드 개발 포스트 모음 — Algorithm, Spring Boot, Kotlin, System Design 등 카테고리별로 정리된 기술 블로그 글 목록입니다."
+description: "카테고리 9개와 각 카테고리를 지나는 노선, 글 목록입니다."
 no-catalog: true
-nav-order: 2.5
+nav-order: 3
 ---
+{%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,spring,system-design" | split: "," -%}
+<div class="tt-page tt-categories">
+  <header class="tt-pagehead">
+    <h1>카테고리</h1>
+    <p class="tt-pagehead__lead">카테고리는 노선의 색입니다. 카테고리 <span class="tt-num">9</span>개와 그 안을 지나는 노선, 글 목록을 모았습니다.</p>
+  </header>
 
-<div class="container">
-    <div class="row">
+  <nav class="tt-cats" aria-label="카테고리 바로가기">
+    <ul class="tt-cats__list">
+      {%- for cat_name in cat_names %}
+      {%- assign cat_posts = site.categories[cat_name] -%}
+      {%- if cat_posts.size > 0 -%}
+      {%- include cat-meta.html -%}
+      {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
+      <li><a class="tt-chip" href="#{{ cid | strip }}" style="--line: var(--line-{{ cat_name }})"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></a></li>
+      {%- endif -%}
+      {%- endfor %}
+    </ul>
+  </nav>
 
-        <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-            <h1 class="page-heading">Categories</h1>
-            <div class="cat-grid-section">
-
-                {% comment %} Build categories sorted by frequency (most posts first) {% endcomment %}
-                {% capture cats_with_count %}
-                  {% for cat in site.categories %}
-                    {{ cat[1].size | prepend: "0000" | slice: -4, 4 }}::{{ cat[0] }}{% unless forloop.last %}|||{% endunless %}
-                  {% endfor %}
-                {% endcapture %}
-                {% assign cats_with_count_clean = cats_with_count | strip_newlines | strip %}
-                {% assign sorted_cat_items = cats_with_count_clean | split: "|||" | sort | reverse %}
-
-                <div class="cat-card-grid">
-                    {% for item in sorted_cat_items %}
-                    {% assign parts = item | split: "::" %}
-                    {% assign cat_name = parts[1] | strip %}
-                    {% if cat_name == "" %}{% continue %}{% endif %}
-                    {% assign cat_posts = site.categories[cat_name] %}
-                    {% include cat-meta.html %}
-                    <div class="cat-card cat-card--{{ cat_name }}">
-                        <div class="cat-card-accent"></div>
-                        <div class="cat-card-icon">
-                            <svg class="icon" aria-hidden="true"><use href="#{{ cat_icon }}"/></svg>
-                        </div>
-                        <div class="cat-card-body">
-                            <div class="cat-card-header">
-                                <h2 class="cat-card-name">{{ display_name }}</h2>
-                                <span class="cat-card-count">{{ cat_posts.size }} posts</span>
-                            </div>
-                            {% if cat_desc != "" %}
-                            <p class="cat-card-desc">{{ cat_desc }}</p>
-                            {% endif %}
-                            <ul class="cat-card-posts">
-                                {% assign sorted_posts = cat_posts | sort: "date" | reverse %}
-                                {% for post in sorted_posts limit:3 %}
-                                <li><a href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a></li>
-                                {% endfor %}
-                                {% if sorted_posts.size > 3 %}
-                                <li class="cat-card-more">and {{ sorted_posts.size | minus: 3 }} more...</li>
-                                {% endif %}
-                            </ul>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </div>
-
-        </div>
-
+  {%- for cat_name in cat_names %}
+  {%- assign cat_posts = site.categories[cat_name] -%}
+  {%- if cat_posts.size == 0 %}{% continue %}{% endif -%}
+  {%- include cat-meta.html -%}
+  {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
+  {%- assign cat_series = cat_posts | where_exp: "p", "p.series" | map: "series" | uniq | sort -%}
+  <section class="tt-category" id="{{ cid | strip }}" aria-labelledby="{{ cid | strip }}-h" style="--line: var(--line-{{ cat_name }})">
+    <div class="tt-sectionhead tt-category__head">
+      <h2 id="{{ cid | strip }}-h"><span class="tt-category__rule" aria-hidden="true"></span>{{ display_name }}</h2>
+      <p class="tt-sectionhead__aside"><span class="tt-num">{{ cat_posts.size }}</span>편</p>
     </div>
+    {%- if cat_desc != "" %}<p class="tt-category__desc">{{ cat_desc }}</p>{% endif %}
+    {%- if cat_series.size > 0 %}
+    <p class="tt-category__lines"><span class="tt-category__label">지나는 노선</span>
+      {%- for s in cat_series %}
+      {%- capture sid -%}{% include anchor-id.html prefix="series" name=s %}{%- endcapture -%}
+      <a href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ s }} 선</a>{% unless forloop.last %}<span aria-hidden="true"> · </span>{% endunless %}
+      {%- endfor %}
+    </p>
+    {%- endif %}
+    <ol class="tt-rows">
+      {%- assign sorted_posts = cat_posts | sort: "date" | reverse %}
+      {%- for post in sorted_posts %}
+      {%- include post-line.html post=post %}
+      <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
+        <span class="tt-linemark" aria-hidden="true"></span>
+        <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+        <span class="tt-row__sub">
+          <time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+          <span class="tt-row__meta">{% if post.series %}{{ post.series }} 선{% endif %}</span>
+        </span>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
 </div>
-

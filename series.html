@@ -1,48 +1,46 @@
 ---
-title: Series
+title: 노선도
 layout: default
-description: "Posts grouped by series"
+description: "주제별 연작(시리즈)을 노선으로 그린 전체 노선도입니다. 노선마다 정차역(글)을 순서대로 보여 줍니다."
 no-catalog: true
-hide-in-nav: true
+nav-order: 1
 ---
+{%- assign series_names = site.posts | where_exp: "p", "p.series" | map: "series" | uniq | sort -%}
+<div class="tt-page tt-series">
+  <header class="tt-pagehead">
+    <h1>노선도</h1>
+    <p class="tt-pagehead__lead">연작 하나가 노선 하나입니다. 노선 <span class="tt-num">{{ series_names.size }}</span>개, 정차역 <span class="tt-num">{{ site.posts | where_exp: "p", "p.series" | size }}</span>개를 처음 역부터 순서대로 그렸습니다.</p>
+  </header>
 
-<div class="container">
-<div class="row">
-<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-  <h1 class="page-heading">Series</h1>
+  {%- if series_names.size == 0 %}
+  <p class="tt-empty">아직 노선이 없습니다. 글 머리말에 <code>series: "이름"</code>을 넣으면 노선이 생깁니다.</p>
+  {%- endif %}
 
-  <div class="series-index">
-  {% assign series_posts = site.posts | where_exp: "post", "post.series" %}
-  {% assign series_names = series_posts | map: "series" | uniq | sort %}
-
-  {% if series_names.size == 0 %}
-  <p class="series-empty-text">No series yet. Add <code>series: "Name"</code> to a post's front matter to start one.</p>
-  {% endif %}
-
-  {% for name in series_names %}
-    {% assign posts = series_posts | where: "series", name | sort: "date" %}
-    {% assign first_post = posts | first %}
-    {% assign last_post = posts | last %}
-    {% assign first_year = first_post.date | date: "%Y" %}
-    {% assign last_year = last_post.date | date: "%Y" %}
-    <div class="series-card">
-      <div class="series-branch">
-        <span class="branch-icon">*</span>
-        <a href="#series-{{ name | slugify }}" class="branch-name">{{ name }}</a>
-        <span class="series-count">({{ posts.size }}편)</span>
-        <span class="branch-meta">{{ posts.size }} commits &middot; {% if first_year == last_year %}{{ first_year }}{% else %}{{ first_year }} ~ {{ last_year }}{% endif %}</span>
+  <div class="tt-series__grid">
+  {%- for name in series_names %}
+    {%- include series-line.html name=name -%}
+    {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
+    {%- assign first_stop = series_stops | first -%}
+    {%- assign last_stop = series_stops | last -%}
+    {%- assign cat_name = series_line_cat -%}{%- include cat-meta.html -%}
+    <section class="tt-line-card" id="{{ sid | strip }}" aria-labelledby="{{ sid | strip }}-h" style="--line: var(--line-{{ series_line }}, var(--line-none))">
+      <div class="tt-line-card__head">
+        <h2 id="{{ sid | strip }}-h">{{ name }} 선</h2>
+        <p class="tt-line-card__meta"><span class="tt-num">{{ series_stops.size }}</span>역 · <span class="tt-num">{{ first_stop.date | date: "%Y.%m" }}</span>–<span class="tt-num">{{ last_stop.date | date: "%Y.%m" }}</span>{% if series_line_cat != "" %} · <span class="tt-line-card__cat" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</span>{% endif %}</p>
       </div>
-      <ol class="series-card-posts" id="series-{{ name | slugify }}">
-        {% for post in posts %}
-        <li>
-          <a href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-          <span class="series-card-post-date">{{ post.date | date: "%Y-%m-%d" }}</span>
+      <ol class="tt-route__stops tt-route--full">
+        {%- for p in series_stops %}
+        <li class="tt-stop">
+          <a href="{{ p.url | relative_url }}">
+            <span class="tt-stop__dot" aria-hidden="true"></span>
+            <span class="tt-stop__no tt-num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+            <span class="tt-stop__name">{{ p.title }}</span>
+            <time class="tt-stop__date tt-num" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%Y-%m-%d" }}</time>
+          </a>
         </li>
-        {% endfor %}
+        {%- endfor %}
       </ol>
-    </div>
-  {% endfor %}
+    </section>
+  {%- endfor %}
   </div>
-</div>
-</div>
 </div>

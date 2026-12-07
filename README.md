@@ -7,7 +7,7 @@ Backend development blog by DoYoon Kim — notes on algorithms, data structures,
 ## Tech Stack
 
 - **Static Site Generator:** Jekyll 4 (kramdown GFM, jekyll-paginate)
-- **Styling:** SCSS single pipeline (`css/main.scss` → `_sass/` partials, compiled & compressed by Jekyll) + minimal `css/grid.css`
+- **Styling:** SCSS single pipeline (`css/main.scss` → `_sass/` partials, compiled & compressed by Jekyll)
 - **JavaScript:** Vanilla JS modules (no jQuery), minified via Grunt (`js/custom.js` → `js/custom.min.js`)
 - **Search:** Pagefind (static index built at deploy time)
 - **OG Images:** Auto-generated per post with sharp (`scripts/generate-og-images.js`)

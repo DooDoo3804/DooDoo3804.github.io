@@ -1,113 +1,39 @@
-<div class="about-hero">
-  <pre class="about-config-block"><code><span class="code-comment"># about.yml</span>
-<span class="code-key">name</span>: <span class="code-string">"キム・ドユン (DoYoon Kim)"</span>
-<span class="code-key">role</span>: <span class="code-string">"Backend Developer"</span>
-<span class="code-key">stack</span>:
-  - <span class="code-string">Java / Kotlin</span>
-  - <span class="code-string">Spring Boot / JPA</span>
-  - <span class="code-string">PostgreSQL / Redis</span>
-  - <span class="code-string">Docker / Kubernetes</span>
-<span class="code-key">links</span>:
-  <span class="code-key">github</span>: <span class="code-string">"<a href="https://github.com/DooDoo3804" target="_blank" rel="noopener noreferrer">github.com/DooDoo3804</a>"</span>
-  <span class="code-key">email</span>: <span class="code-string">"<a href="mailto:doodoo3804@gmail.com">doodoo3804@gmail.com</a>"</span></code></pre>
-</div>
+<p class="tt-about__intro"><strong>キム・ドユン(DoYoon Kim)</strong>、バックエンド開発者です。Spring Boot、JVM、PostgreSQLの内部構造を学び、その内容をテーマ別の連載としてこのブログにまとめています。</p>
 
-<div class="about-section">
-    <h3 class="about-section-title">技術スタック</h3>
-    <div class="about-stack">
-        <div class="about-stack-row">
-            <span class="about-stack-label">言語</span>
-            <span class="about-stack-items">Kotlin, Java, JavaScript</span>
-        </div>
-        <div class="about-stack-row">
-            <span class="about-stack-label">バックエンド</span>
-            <span class="about-stack-items">Spring Boot, JPA/Hibernate, REST API</span>
-        </div>
-        <div class="about-stack-row">
-            <span class="about-stack-label">DB</span>
-            <span class="about-stack-items">PostgreSQL, MySQL, Redis</span>
-        </div>
-        <div class="about-stack-row">
-            <span class="about-stack-label">インフラ</span>
-            <span class="about-stack-items">Docker, Kubernetes, GitHub Actions</span>
-        </div>
-    </div>
-</div>
+{% include about-lines.html lang="ja" title="代表的な路線" unit="駅" latest="最新の駅" %}
 
-<div class="about-section">
-    <h3 class="about-section-title">プロジェクト</h3>
-    <p class="about-text"><a href="/projects/">→ プロジェクトページを見る</a></p>
-</div>
+<section class="tt-about__block" aria-labelledby="about-stack-ja">
+<h2 id="about-stack-ja">技術スタック</h2>
+<dl class="tt-about__stack">
+<dt>言語</dt><dd>Kotlin, Java, JavaScript</dd>
+<dt>バックエンド</dt><dd>Spring Boot, JPA/Hibernate, REST API</dd>
+<dt>DB</dt><dd>PostgreSQL, MySQL, Redis</dd>
+<dt>インフラ</dt><dd>Docker, Kubernetes, GitHub Actions</dd>
+</dl>
+</section>
 
-<div class="about-section">
-    <h3 class="about-section-title">学歴</h3>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">在学中</span>
-                <h4 class="timeline-title">コンピュータサイエンス専攻</h4>
-                <p class="timeline-desc">データ構造、アルゴリズム、OS、ネットワーク、データベースなどCS核心科目を履修。</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="tt-about__block" aria-labelledby="about-now-ja">
+<h2 id="about-now-ja">現在学習中</h2>
+<p>System Design, Cloud Architecture, CI/CD, Performance Tuning</p>
+</section>
 
-<div class="about-section">
-    <h3 class="about-section-title">経験</h3>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023 ~</span>
-                <h4 class="timeline-title">個人プロジェクト & オープンソース</h4>
-                <p class="timeline-desc">技術ブログ運営、アルゴリズム問題解決、Spring Bootベースのサイドプロジェクトを通じて実務能力を強化。</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="tt-about__block" aria-labelledby="about-path-ja">
+<h2 id="about-path-ja">学歴と経験</h2>
+<ol class="tt-about__events">
+<li><span class="tt-about__when tt-num">2026</span><div><h3>バックエンド深化学習</h3><p>Spring Bootプロジェクト拡張、システム設計の学習、Docker/Redisなどインフラ技術の適用。</p></div></li>
+<li><span class="tt-about__when tt-num">2023–</span><div><h3>バックエンド開発</h3><p>Spring Boot、JPA/Hibernate、REST API設計などバックエンドの核心技術を学習。Kotlinを主言語に採用し、JVMエコシステムを探求。</p></div></li>
+<li><span class="tt-about__when tt-num">2023–</span><div><h3>個人プロジェクトとオープンソース</h3><p>技術ブログ運営、アルゴリズム問題解決、Spring Bootベースのサイドプロジェクトを通じて実務能力を強化。</p></div></li>
+<li><span class="tt-about__when tt-num">2023</span><div><h3>技術ブログ開設</h3><p>Jekyll + GitHub Pagesで開発ブログを構築。学習内容の整理と共有。</p></div></li>
+<li><span class="tt-about__when tt-num">2023</span><div><h3>アルゴリズムとデータ構造</h3><p>セグメントツリー、ワーシャルフロイド法、最小全域木など高度なアルゴリズムの学習と問題解決。</p></div></li>
+<li><span class="tt-about__when">在学中</span><div><h3>コンピュータサイエンス専攻</h3><p>データ構造、アルゴリズム、OS、ネットワーク、データベースなどCS核心科目を履修。</p></div></li>
+</ol>
+</section>
 
-<div class="about-section">
-    <h3 class="about-section-title">現在学習中</h3>
-    <p class="about-text" style="font-family: var(--font-mono); font-size: 14px; color: var(--text-secondary);">
-        System Design, Cloud Architecture, CI/CD, Performance Tuning
-    </p>
-</div>
-
-<div class="about-section">
-    <h3 class="about-section-title">学習の歩み</h3>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2026</span>
-                <h4 class="timeline-title">バックエンド深化学習</h4>
-                <p class="timeline-desc">Spring Bootプロジェクト拡張、システム設計の学習、Docker/Redisなどインフラ技術の適用。</p>
-            </div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023 ~</span>
-                <h4 class="timeline-title">バックエンド開発</h4>
-                <p class="timeline-desc">Spring Boot、JPA/Hibernate、REST API設計などバックエンドの核心技術を学習中。Kotlinを主言語に採用し、JVMエコシステムを探求。</p>
-            </div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023</span>
-                <h4 class="timeline-title">技術ブログ開設</h4>
-                <p class="timeline-desc">Jekyll + GitHub Pagesで開発ブログを構築。ダークモード、レスポンシブ、PWAなど自ら実装。学習内容の整理と共有。</p>
-            </div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023</span>
-                <h4 class="timeline-title">アルゴリズム & データ構造</h4>
-                <p class="timeline-desc">セグメントツリー、ワーシャルフロイド法、最小全域木など高度なアルゴリズムの学習と問題解決。CS基礎の強化。</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="tt-about__block" aria-labelledby="about-links-ja">
+<h2 id="about-links-ja">連絡先とリンク</h2>
+<ul class="tt-about__links">
+<li><a href="https://github.com/DooDoo3804">GitHub — github.com/DooDoo3804</a></li>
+<li><a href="mailto:doodoo3804@gmail.com">メール — doodoo3804@gmail.com</a></li>
+<li><a href="/projects/">プロジェクト</a></li>
+</ul>
+</section>

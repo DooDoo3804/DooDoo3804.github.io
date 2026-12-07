@@ -1,255 +1,76 @@
-/* ========================================
-   Print Stylesheet
-   ======================================== */
+/* Print: the reading column on white paper, in either theme.
+   Tokens are reset to the light (paper) values, so nothing that reads
+   var(--ink) etc. keeps the night-ink palette on white paper. */
 @media print {
-    /* Hide non-content elements */
-    nav,
-    .navbar,
-    .navbar-custom,
-    .sidebar-container,
-    .side-catalog,
-    .catalog-container,
+    :root,
+    :root[data-theme="dark"],
+    :root:not([data-theme]) {
+        color-scheme: light;
+        --ground: #ffffff;
+        --surface: #f3f3f1;
+        --surface-2: #e9e9e5;
+        --ink: #000000;
+        --ink-2: #222222;
+        --ink-muted: #4a4a46;
+        --rule: #bdbdb7;
+        --rule-heavy: #000000;
+        --accent: #1d4f9c;
+        --line-postgresql-master: #ae1b87; /* line colours with a dark-only value */
+        --line-backend-deep: #666c0c;
+        --accent-hover: #153a75;
+        --accent-rgb: 29, 79, 156;
+        --notice-warn: #8f3a12;
+        --code-bg: #f3f3f1;
+        --code-fg: #000000;
+        --syn-comment: #4a4a46;
+        --syn-keyword: #8f3a12;
+        --syn-string: #2b6633;
+        --syn-number: #7a5000;
+        --syn-entity: #1d4f9c;
+        --syn-tag: #a2283f;
+        --syn-attr: #6b3f8f;
+    }
+
+    .tt-nav,
+    .tt-foot,
+    .tt-dialog,
     #back-to-top,
+    #reading-progress-bar,
+    .skip-link,
     .mobile-toc-panel,
-    .mobile-toc-toggle,
-    .share-section,
-    .mobile-share-bar,
-    .share-btn,
-    .sns-links,
-    .site-footer,
-    .search-page,
-    .search-icon,
+    .tt-nav__toc,
     .code-copy-btn,
-    .code-lang-label,
     .lightbox-overlay,
-    .category-filter,
-    .series-nav,
-    .related-posts,
-    .pager,
-    .pagination,
-    #disqus_thread,
-    .shortcuts-panel,
-    #reading-progress-bar {
+    .tt-filter,
+    .tt-pager {
         display: none !important;
     }
 
-    /* Hide decorative pseudo-elements */
-    .post-container h2::before,
-    .post-container h3::before {
-        display: none !important;
-        content: none !important;
-    }
-
-    /* Reset colors for print */
-    body,
-    .post-container,
-    .post-container p,
-    .post-container li,
-    .post-container td,
-    .post-container th,
-    .post-container h1,
-    .post-container h2,
-    .post-container h3,
-    .post-container h4,
-    .post-container blockquote,
-    .post-header,
-    .post-header .post-title,
-    .post-header .post-meta {
-        color: #000 !important;
+    html, body {
         background: #fff !important;
-        -webkit-print-color-adjust: exact;
-    }
-
-    /* Font sizing for print */
-    body {
-        font-size: 12pt;
-        line-height: 1.6;
-    }
-
-    .post-header {
-        margin-bottom: 24pt;
-    }
-
-    .post-header .post-title {
-        font-size: 22pt;
-        margin-bottom: 8pt;
-    }
-
-    .post-header .post-meta {
-        font-size: 10pt;
-    }
-
-    .post-container {
-        font-size: 11pt;
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-    }
-
-    .post-container h1 { font-size: 20pt; }
-    .post-container h2 { font-size: 16pt; }
-    .post-container h3 { font-size: 13pt; }
-
-    /* Code blocks: border instead of background */
-    .post-container pre,
-    .post-container code {
-        background: transparent !important;
-        border: 1px solid #ccc !important;
         color: #000 !important;
-        font-size: 9pt;
-        white-space: pre-wrap;
-        word-wrap: break-word;
     }
 
-    .post-container code {
-        border: none !important;
-        padding: 0 2px;
-    }
+    [data-theme="dark"] .post-container img:not(.lightbox-img),
+    :root:not([data-theme]) .post-container img:not(.lightbox-img) { filter: none; }
 
-    .post-container pre,
-    .post-container .highlighter-rouge {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-    }
-
-    /* Show URLs after links */
-    .post-container a[href]::after {
+    .post-container a[href^="http"]::after {
         content: " (" attr(href) ")";
-        font-size: 9pt;
-        color: #555;
-        word-break: break-all;
+        font-size: 0.8em;
     }
 
-    /* External links: show URL instead of ↗ icon */
-    .post-container a[href^="http"]:not([href*="doodoo3804.github.io"])::after {
-        content: " (" attr(href) ")" !important;
+    /* code: wrap long lines instead of running off the paper; scroll boxes unclip */
+    pre,
+    .tt-body .post-container div.highlighter-rouge pre.highlight {
+        white-space: pre-wrap !important;
+        overflow-wrap: anywhere;
+        overflow: visible !important;
     }
 
-    /* Don't show URL for anchor links or javascript */
-    .post-container a[href^="#"]::after,
-    .post-container a[href^="javascript"]::after {
-        content: "";
-    }
+    .table-responsive { overflow: visible !important; }
 
-    /* Page break control */
-    h2, h3 {
-        break-after: avoid;
-        page-break-after: avoid;
-    }
+    /* keep only small things whole; long code/tables may split across pages */
+    figure, img, .callout { break-inside: avoid; }
 
-    .post-container img {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        max-width: 100% !important;
-    }
-
-    .post-container table {
-        break-inside: avoid;
-        page-break-inside: avoid;
-    }
-
-    .post-container blockquote {
-        border-left: 3px solid #000 !important;
-        padding-left: 12px;
-    }
-
-    /* Mark highlight for print */
-    .post-container mark {
-        background: rgba(234, 179, 8, 0.3) !important;
-        color: #000 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
-
-    /* Callout print styles */
-    .post-container blockquote.callout {
-        border-left: 3px solid #555 !important;
-        background: #f5f5f5 !important;
-        padding: 8px 12px;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-    }
-
-    .post-container .callout-title {
-        font-weight: 700 !important;
-        color: #333 !important;
-    }
-
-    /* Footnote print styles */
-    .post-container .footnotes {
-        border-top: 1px solid #999 !important;
-    }
-
-    .post-container .footnote::after,
-    .post-container .reversefootnote::after {
-        content: "" !important;
-    }
-
-    /* Details: force open for print */
-    .post-container details {
-        border: 1px solid #ccc !important;
-    }
-
-    .post-container details > * {
-        display: block !important;
-    }
-
-    .post-container details summary::after {
-        content: " (expanded)" !important;
-    }
-
-    .post-container details summary::before {
-        content: "▼" !important;
-        transform: none !important;
-    }
-
-    /* Kbd: keep border for print */
-    .post-container kbd {
-        background: transparent !important;
-        color: #000 !important;
-        border: 1px solid #999 !important;
-        box-shadow: none !important;
-    }
-
-    /* Abbr: solid underline for print */
-    .post-container abbr[title] {
-        border-bottom: 1px solid #000 !important;
-    }
-
-    /* Var / Samp: strip background for print */
-    .post-container var {
-        color: #000 !important;
-    }
-
-    .post-container samp {
-        background: transparent !important;
-        color: #000 !important;
-        border: 1px solid #ccc !important;
-    }
-
-    /* Definition list: ensure black text */
-    .post-container dt {
-        color: #000 !important;
-    }
-
-    .post-container dd {
-        color: #333 !important;
-    }
-
-    /* Full width for main content */
-    .container,
-    .row,
-    .col-lg-8,
-    .col-lg-offset-2 {
-        width: 100% !important;
-        max-width: 100% !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-
-    /* Sprint 103: additional print-hidden elements */
-    .series-pager { display: none !important; }
-    .cat-dot { display: none !important; }
-    .hero-intro { display: none !important; }
-    figcaption { font-style: italic; font-size: 11pt; color: #555; text-align: center; }
+    h2, h3 { break-after: avoid; }
 }

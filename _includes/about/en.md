@@ -1,113 +1,39 @@
-<div class="about-hero">
-  <pre class="about-config-block"><code><span class="code-comment"># about.yml</span>
-<span class="code-key">name</span>: <span class="code-string">"DoYoon Kim"</span>
-<span class="code-key">role</span>: <span class="code-string">"Backend Developer"</span>
-<span class="code-key">stack</span>:
-  - <span class="code-string">Java / Kotlin</span>
-  - <span class="code-string">Spring Boot / JPA</span>
-  - <span class="code-string">PostgreSQL / Redis</span>
-  - <span class="code-string">Docker / Kubernetes</span>
-<span class="code-key">links</span>:
-  <span class="code-key">github</span>: <span class="code-string">"<a href="https://github.com/DooDoo3804" target="_blank" rel="noopener noreferrer">github.com/DooDoo3804</a>"</span>
-  <span class="code-key">email</span>: <span class="code-string">"<a href="mailto:doodoo3804@gmail.com">doodoo3804@gmail.com</a>"</span></code></pre>
-</div>
+<p class="tt-about__intro"><strong>DoYoon Kim</strong>, backend developer. I study Spring Boot, the JVM and PostgreSQL internals, and write what I learn here as series of posts by topic.</p>
 
-<div class="about-section">
-    <h3 class="about-section-title">Tech Stack</h3>
-    <div class="about-stack">
-        <div class="about-stack-row">
-            <span class="about-stack-label">Languages</span>
-            <span class="about-stack-items">Kotlin, Java, JavaScript</span>
-        </div>
-        <div class="about-stack-row">
-            <span class="about-stack-label">Backend</span>
-            <span class="about-stack-items">Spring Boot, JPA/Hibernate, REST API</span>
-        </div>
-        <div class="about-stack-row">
-            <span class="about-stack-label">DB</span>
-            <span class="about-stack-items">PostgreSQL, MySQL, Redis</span>
-        </div>
-        <div class="about-stack-row">
-            <span class="about-stack-label">Infra</span>
-            <span class="about-stack-items">Docker, Kubernetes, GitHub Actions</span>
-        </div>
-    </div>
-</div>
+{% include about-lines.html lang="en" title="Representative lines" unit=" stops" latest="Latest stop" %}
 
-<div class="about-section">
-    <h3 class="about-section-title">Projects</h3>
-    <p class="about-text"><a href="/projects/">→ View projects page</a></p>
-</div>
+<section class="tt-about__block" aria-labelledby="about-stack-en">
+<h2 id="about-stack-en">Tech stack</h2>
+<dl class="tt-about__stack">
+<dt>Languages</dt><dd>Kotlin, Java, JavaScript</dd>
+<dt>Backend</dt><dd>Spring Boot, JPA/Hibernate, REST API</dd>
+<dt>DB</dt><dd>PostgreSQL, MySQL, Redis</dd>
+<dt>Infra</dt><dd>Docker, Kubernetes, GitHub Actions</dd>
+</dl>
+</section>
 
-<div class="about-section">
-    <h3 class="about-section-title">Education</h3>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">Current</span>
-                <h4 class="timeline-title">Computer Science Major</h4>
-                <p class="timeline-desc">Coursework in Data Structures, Algorithms, Operating Systems, Networks, and Databases.</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="tt-about__block" aria-labelledby="about-now-en">
+<h2 id="about-now-en">Currently learning</h2>
+<p>System Design, Cloud Architecture, CI/CD, Performance Tuning</p>
+</section>
 
-<div class="about-section">
-    <h3 class="about-section-title">Experience</h3>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023 ~</span>
-                <h4 class="timeline-title">Personal Projects & Open Source</h4>
-                <p class="timeline-desc">Running a tech blog, solving algorithm problems, and building side projects with Spring Boot to strengthen practical skills.</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="tt-about__block" aria-labelledby="about-path-en">
+<h2 id="about-path-en">Education and experience</h2>
+<ol class="tt-about__events">
+<li><span class="tt-about__when tt-num">2026</span><div><h3>Advanced backend studies</h3><p>Expanding Spring Boot projects, studying system design, and applying infrastructure technologies like Docker and Redis.</p></div></li>
+<li><span class="tt-about__when tt-num">2023–</span><div><h3>Backend development</h3><p>Studying Spring Boot, JPA/Hibernate, and REST API design. Adopted Kotlin as primary language and exploring the JVM ecosystem.</p></div></li>
+<li><span class="tt-about__when tt-num">2023–</span><div><h3>Personal projects and open source</h3><p>Running a tech blog, solving algorithm problems, and building side projects with Spring Boot.</p></div></li>
+<li><span class="tt-about__when tt-num">2023</span><div><h3>Tech blog launch</h3><p>Built a developer blog with Jekyll and GitHub Pages to organise and share what I learn.</p></div></li>
+<li><span class="tt-about__when tt-num">2023</span><div><h3>Algorithms and data structures</h3><p>Advanced algorithms such as segment trees, Floyd–Warshall and minimum spanning trees.</p></div></li>
+<li><span class="tt-about__when">Current</span><div><h3>Computer Science major</h3><p>Coursework in data structures, algorithms, operating systems, networks and databases.</p></div></li>
+</ol>
+</section>
 
-<div class="about-section">
-    <h3 class="about-section-title">Currently Learning</h3>
-    <p class="about-text" style="font-family: var(--font-mono); font-size: 14px; color: var(--text-secondary);">
-        System Design, Cloud Architecture, CI/CD, Performance Tuning
-    </p>
-</div>
-
-<div class="about-section">
-    <h3 class="about-section-title">Learning Journey</h3>
-    <div class="timeline">
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2026</span>
-                <h4 class="timeline-title">Advanced Backend Studies</h4>
-                <p class="timeline-desc">Expanding Spring Boot projects, studying system design, and applying infrastructure technologies like Docker and Redis.</p>
-            </div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023 ~</span>
-                <h4 class="timeline-title">Backend Development</h4>
-                <p class="timeline-desc">Studying Spring Boot, JPA/Hibernate, and REST API design. Adopted Kotlin as primary language and exploring the JVM ecosystem.</p>
-            </div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023</span>
-                <h4 class="timeline-title">Tech Blog Launch</h4>
-                <p class="timeline-desc">Built a developer blog with Jekyll + GitHub Pages. Implemented dark mode, responsive design, and PWA from scratch.</p>
-            </div>
-        </div>
-        <div class="timeline-item">
-            <div class="timeline-marker"></div>
-            <div class="timeline-content">
-                <span class="timeline-date">2023</span>
-                <h4 class="timeline-title">Algorithms & Data Structures</h4>
-                <p class="timeline-desc">Deep dive into advanced algorithms: Segment Trees, Floyd-Warshall, MST. Building strong CS fundamentals.</p>
-            </div>
-        </div>
-    </div>
-</div>
+<section class="tt-about__block" aria-labelledby="about-links-en">
+<h2 id="about-links-en">Contact and links</h2>
+<ul class="tt-about__links">
+<li><a href="https://github.com/DooDoo3804">GitHub — github.com/DooDoo3804</a></li>
+<li><a href="mailto:doodoo3804@gmail.com">Email — doodoo3804@gmail.com</a></li>
+<li><a href="/projects/">Projects</a></li>
+</ul>
+</section>

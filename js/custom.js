@@ -4,9 +4,7 @@
    Note: No removeEventListener needed — MPA (full page reload on navigation).
    Event delegation is used where practical for code quality, not leak prevention.
 
-   Shared localStorage keys:
-   'doodoo-reading-stats' — read/write by custom.js, read by index.html
-   'doodoo-blog-theme'    — read/write by custom.js only
+   localStorage: 'doodoo-blog-theme' (theme choice) only.
    ======================================== */
 
 (function() {
@@ -15,9 +13,6 @@
     /* --- Constants --- */
     var SCROLL_THRESHOLD = 300;           // back-to-top 버튼 표시 스크롤 위치(px)
     var COPY_FEEDBACK_MS = 1500;          // 복사 성공/실패 메시지 표시 시간(ms)
-    var SHARE_FEEDBACK_MS = 2000;         // 공유 복사 메시지 표시 시간(ms)
-    var MOBILE_SHARE_SCROLL_PCT = 0.15;   // 모바일 공유바 표시 스크롤 비율
-    var FOOTER_PROXIMITY_PX = 60;         // 모바일 공유바 숨김 footer 근접 거리(px)
 
     /* --- Central Scroll Dispatcher ---
        Single rAF throttle for all scroll handlers.
@@ -72,9 +67,8 @@
     function updateToggleIcon(theme) {
         var btn = document.querySelector('.dark-mode-toggle');
         if (!btn) return;
-        var svg = btn.querySelector('svg.icon');
-        if (!svg) return;
-        var use = svg.querySelector('use');
+        btn.setAttribute('aria-label', theme === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
+        var use = btn.querySelector('svg.icon use');
         if (use) use.setAttribute('href', theme === 'dark' ? '#icon-sun' : '#icon-moon');
     }
 
@@ -86,13 +80,6 @@
             var toggle = e.target.closest('.dark-mode-toggle');
             if (toggle) {
                 e.preventDefault();
-                // Spin animation on toggle
-                toggle.classList.add('toggling');
-                var fallback = setTimeout(function() { toggle.classList.remove('toggling'); }, 600);
-                toggle.addEventListener('animationend', function() {
-                    clearTimeout(fallback);
-                    toggle.classList.remove('toggling');
-                }, { once: true });
                 var current = document.documentElement.getAttribute('data-theme');
                 setTheme(current === 'dark' ? 'light' : 'dark');
             }
@@ -127,24 +114,19 @@
         });
     }
 
-    /* --- Code Block Language Labels --- */
+    /* --- Code Block Language Labels ---
+       Rouge puts the language on the wrapper (div.highlighter-rouge.language-x),
+       not on <code>. The label goes in the frame's header strip, outside the
+       horizontally scrolling <pre>, so it never scrolls away. */
     function initCodeLabels() {
-        var pres = document.querySelectorAll('.post-container pre');
-        pres.forEach(function(pre) {
-            var code = pre.querySelector('code');
-            if (!code) return;
-
-            // detect language from class
-            var classes = code.className || '';
-            var match = classes.match(/language-(\w+)/);
-            if (match) {
-                var lang = match[1].toUpperCase();
-                var label = document.createElement('span');
-                label.className = 'code-lang-label';
-                label.textContent = lang;
-                pre.insertBefore(label, pre.firstChild);
-                pre.classList.add('has-lang-label');
-            }
+        document.querySelectorAll('.post-container div.highlighter-rouge').forEach(function(block) {
+            if (block.querySelector('.code-lang-label')) return;
+            var match = (block.className || '').match(/language-(\w+)/);
+            if (!match || match[1] === 'plaintext' || match[1] === 'text') return;
+            var label = document.createElement('span');
+            label.className = 'code-lang-label';
+            label.textContent = match[1].toUpperCase();
+            block.insertBefore(label, block.firstChild);
         });
     }
 
@@ -152,21 +134,26 @@
     function initLineNumbers() {
         var codeBlocks = document.querySelectorAll('.post-container pre > code');
         codeBlocks.forEach(function(code) {
-            if (code.classList.contains('has-line-numbers')) return;
+            if (code.querySelector('.code-line')) return;
             var text = code.textContent;
-            if (!text || text.split('\n').length <= 2) return;
+            if (!text) return;
 
             // Preserve syntax highlighting: split innerHTML on newlines,
             // wrap each line in a span (keeps Rouge <span> tags intact)
             var html = code.innerHTML;
-            // Remove trailing newline to avoid empty last line
-            html = html.replace(/\n$/, '');
             var lineHtmls = html.split('\n');
+            // drop blank lines at the start and end so numbering starts on real code
+            // (only tag-free lines: a multi-line Rouge span may open on an empty-looking line)
+            function blank(h) { return h.indexOf('<') === -1 && !h.trim(); }
+            while (lineHtmls.length && blank(lineHtmls[0])) lineHtmls.shift();
+            while (lineHtmls.length && blank(lineHtmls[lineHtmls.length - 1])) lineHtmls.pop();
+            if (!lineHtmls.length) return;
 
             code.innerHTML = lineHtmls.map(function(lineHtml) {
                 return '<span class="code-line">' + lineHtml + '\n</span>';
             }).join('');
-            code.classList.add('has-line-numbers');
+            // 줄 번호는 5줄 이상일 때만 — 짧은 조각에선 소음
+            if (lineHtmls.length >= 5) code.classList.add('has-line-numbers');
         });
     }
 
@@ -223,15 +210,15 @@
 
     function copyToClipboard(text, btn) {
         function onSuccess() {
-            btn.textContent = 'Copied!';
+            btn.textContent = '복사됨';
             btn.classList.add('code-copy-btn--success');
-            btn.setAttribute('aria-label', 'Copied!');
+            btn.setAttribute('aria-label', '복사됨');
             announceToSR("클립보드에 복사됐습니다");
-            setTimeout(function() { btn.textContent = 'Copy'; btn.classList.remove('code-copy-btn--success'); btn.setAttribute('aria-label', 'Copy code to clipboard'); }, COPY_FEEDBACK_MS);
+            setTimeout(function() { btn.textContent = '복사'; btn.classList.remove('code-copy-btn--success'); btn.setAttribute('aria-label', '코드 복사'); }, COPY_FEEDBACK_MS);
         }
         function onFail() {
-            btn.textContent = 'Error';
-            setTimeout(function() { btn.textContent = 'Copy'; }, COPY_FEEDBACK_MS);
+            btn.textContent = '복사 실패';
+            setTimeout(function() { btn.textContent = '복사'; }, COPY_FEEDBACK_MS);
         }
         if (navigator.clipboard && window.isSecureContext) {
             navigator.clipboard.writeText(text).then(onSuccess).catch(function() {
@@ -247,14 +234,14 @@
         if (!container) return;
 
         // Create copy buttons on each .highlighter-rouge block
-        var codeBlocks = container.querySelectorAll('.highlighter-rouge');
+        var codeBlocks = container.querySelectorAll('div.highlighter-rouge');
         codeBlocks.forEach(function(block) {
             if (block.querySelector('.code-copy-btn')) return;
 
             var btn = document.createElement('button');
             btn.className = 'code-copy-btn';
-            btn.textContent = 'Copy';
-            btn.setAttribute('aria-label', 'Copy code to clipboard');
+            btn.textContent = '복사';
+            btn.setAttribute('aria-label', '코드 복사');
             block.appendChild(btn);
         });
 
@@ -263,7 +250,7 @@
             var btn = e.target.closest('.code-copy-btn');
             if (!btn) return;
 
-            var block = btn.closest('.highlighter-rouge');
+            var block = btn.closest('div.highlighter-rouge');
             if (!block) return;
 
             var codeCell = block.querySelector('code');
@@ -322,317 +309,18 @@
         });
     }
 
-    /* --- Post Share Buttons --- */
-    function initShareButtons() {
-        var shareBtns = document.querySelectorAll('.share-btn--copy');
-        shareBtns.forEach(function(btn) {
-            btn._origHTML = btn.innerHTML;
-        });
-        document.addEventListener('click', function(e) {
-            var btn = e.target.closest('.share-btn--copy');
-            if (!btn) return;
-            e.preventDefault();
-            var url = btn.getAttribute('data-url');
-            var origHTML = btn._origHTML || btn.innerHTML;
-            function onSuccess() {
-                btn.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#icon-check"/></svg> Copied!';
-                btn.classList.add('share-btn--copied');
-                announceToSR("클립보드에 복사됐습니다");
-                setTimeout(function() {
-                    btn.innerHTML = origHTML;
-                    btn.classList.remove('share-btn--copied');
-                }, SHARE_FEEDBACK_MS);
-            }
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(url).then(onSuccess).catch(function() {
-                    fallbackCopy(url, onSuccess);
-                });
-            } else {
-                fallbackCopy(url, onSuccess);
-            }
-        });
-    }
-
-    /* --- Mobile Floating Share Bar --- */
-    function initMobileShareBar() {
-        var bar = document.getElementById('mobile-share-bar');
-        if (!bar) return;
-
-        var copyBtn = bar.querySelector('.mobile-share-copy');
-        if (copyBtn) {
-            copyBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                var url = this.getAttribute('data-url');
-                var btn = this;
-                var icon = btn.querySelector('svg.icon');
-                function onSuccess() {
-                    var use = icon.querySelector('use');
-                    if (use) use.setAttribute('href', '#icon-check');
-                    btn.classList.add('mobile-share-btn--copied');
-                    announceToSR("클립보드에 복사됐습니다");
-                    setTimeout(function() {
-                        if (use) use.setAttribute('href', '#icon-link');
-                        btn.classList.remove('mobile-share-btn--copied');
-                    }, 1500);
-                }
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(url).then(onSuccess).catch(function() {
-                        fallbackCopy(url, onSuccess);
-                    });
-                } else {
-                    fallbackCopy(url, onSuccess);
-                }
-            });
-        }
-
-        var footer = document.querySelector('.site-footer') || document.querySelector('footer');
-
-        registerScrollHandler(function(scrollTop, scrollPct, docHeight) {
-            var viewportHeight = window.innerHeight;
-            // Mobile share bar uses 0-1 ratio, convert from 0-100 pct
-            var ratio = scrollPct / 100;
-
-            var nearFooter = false;
-            if (footer) {
-                var footerRect = footer.getBoundingClientRect();
-                nearFooter = footerRect.top < viewportHeight + FOOTER_PROXIMITY_PX;
-            }
-
-            if (ratio >= MOBILE_SHARE_SCROLL_PCT && !nearFooter) {
-                bar.classList.add('visible');
-            } else {
-                bar.classList.remove('visible');
-            }
-        });
-    }
-
-    /* --- Code Diff Viewer --- */
-    function escapeHtml(str) {
-        return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-    }
-
-    function generateDiff(before, after) {
-        var beforeLines = before.split('\n');
-        var afterLines = after.split('\n');
-        var result = [];
-
-        var bi = 0, ai = 0;
-
-        while (bi < beforeLines.length || ai < afterLines.length) {
-            if (bi < beforeLines.length && ai < afterLines.length && beforeLines[bi] === afterLines[ai]) {
-                result.push('<span class="diff-line diff-same">  ' + escapeHtml(beforeLines[bi]) + '</span>');
-                bi++; ai++;
-            } else {
-                if (bi < beforeLines.length) {
-                    result.push('<span class="diff-line diff-del">- ' + escapeHtml(beforeLines[bi]) + '</span>');
-                    bi++;
-                }
-                if (ai < afterLines.length) {
-                    result.push('<span class="diff-line diff-add">+ ' + escapeHtml(afterLines[ai]) + '</span>');
-                    ai++;
-                }
-            }
-        }
-
-        return result.join('\n');
-    }
-
-    function initDiffBlocks() {
-        var diffs = document.querySelectorAll('.code-diff');
-        diffs.forEach(function(container) {
-            var pres = container.querySelectorAll('pre');
-            if (pres.length < 2) return;
-
-            var lang = container.getAttribute('data-lang') || '';
-            var beforeCode = pres[0].textContent;
-            var afterCode = pres[1].textContent;
-
-            // 탭 버튼 생성
-            var tabs = document.createElement('div');
-            tabs.className = 'diff-tabs';
-            tabs.innerHTML = '<button class="diff-tab active" data-view="before">Before</button>' +
-                             '<button class="diff-tab" data-view="after">After</button>' +
-                             '<button class="diff-tab" data-view="diff">Diff</button>';
-
-            // 뷰 컨테이너
-            var views = document.createElement('div');
-            views.className = 'diff-views';
-
-            // Before 뷰
-            var beforeView = document.createElement('div');
-            beforeView.className = 'diff-view active';
-            beforeView.setAttribute('data-view', 'before');
-            beforeView.appendChild(pres[0].cloneNode(true));
-
-            // After 뷰
-            var afterView = document.createElement('div');
-            afterView.className = 'diff-view';
-            afterView.setAttribute('data-view', 'after');
-            afterView.appendChild(pres[1].cloneNode(true));
-
-            // Diff 뷰
-            var diffView = document.createElement('div');
-            diffView.className = 'diff-view';
-            diffView.setAttribute('data-view', 'diff');
-            var diffPre = document.createElement('pre');
-            var diffCode = document.createElement('code');
-            diffCode.innerHTML = generateDiff(beforeCode, afterCode);
-            diffPre.appendChild(diffCode);
-            diffView.appendChild(diffPre);
-
-            views.appendChild(beforeView);
-            views.appendChild(afterView);
-            views.appendChild(diffView);
-
-            // 원본 pre들 제거하고 탭+뷰로 교체
-            container.innerHTML = '';
-            if (lang) {
-                var label = document.createElement('span');
-                label.className = 'diff-lang-label';
-                label.textContent = lang.toUpperCase();
-                container.appendChild(label);
-            }
-            container.appendChild(tabs);
-            container.appendChild(views);
-
-            // 탭 클릭 이벤트
-            tabs.addEventListener('click', function(e) {
-                var tab = e.target.closest('.diff-tab');
-                if (!tab) return;
-                var view = tab.getAttribute('data-view');
-                tabs.querySelectorAll('.diff-tab').forEach(function(t) { t.classList.remove('active'); });
-                tab.classList.add('active');
-                views.querySelectorAll('.diff-view').forEach(function(v) { v.classList.remove('active'); });
-                views.querySelector('.diff-view[data-view="' + view + '"]').classList.add('active');
-            });
-        });
-    }
-
-    /* --- Reading Stats Tracker --- */
-    function initReadingTracker() {
-        var postContainer = document.querySelector('.post-container[data-pagefind-body]');
-        if (!postContainer) return; // 포스트 페이지가 아니면 무시
-
-        var slug = window.location.pathname;
-        var titleEl = document.querySelector('.post-header .post-heading');
-        var title = titleEl ? titleEl.textContent.trim() : document.title;
-
-        // 읽기 기록 가져오기
-        var STORAGE_KEY = 'doodoo-reading-stats';
-        var stats;
-        try {
-            stats = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-        } catch(e) {
-            stats = {};
-        }
-
-        // 이미 방문한 포스트면 방문 횟수만 증가
-        if (!stats[slug]) {
-            stats[slug] = { title: title, visits: 0, maxScroll: 0, readAt: null };
-        }
-        stats[slug].visits++;
-        stats[slug].lastVisit = new Date().toISOString();
-
-        // 스크롤 추적 (중앙 디스패처 사용)
-        registerScrollHandler(function(scrollTop, scrollPct, docHeight) {
-            if (docHeight > 50) {
-                var pct = Math.round(Math.min(100, scrollPct));
-                if (pct > (stats[slug].maxScroll || 0)) {
-                    stats[slug].maxScroll = pct;
-                    if (pct >= 70 && !stats[slug].readAt) {
-                        stats[slug].readAt = new Date().toISOString();
-                    }
-                    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch(e) {}
-                }
-            }
-        });
-
-        // 초기 저장
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(stats)); } catch(e) {}
-    }
-
-    /* --- Text Share Popup --- */
-    function initTextSharePopup() {
-        var postContainer = document.querySelector('.post-container[data-pagefind-body]');
-        if (!postContainer) return;
-
-        var popup = document.createElement('div');
-        popup.className = 'text-share-popup';
-        popup.innerHTML = '<button class="text-share-btn" data-action="copy">📋 Copy</button>' +
-                          '<button class="text-share-btn" data-action="tweet">𝕏 Tweet</button>';
-        popup.style.display = 'none';
-        document.body.appendChild(popup);
-
-        var selectedText = '';
-
-        postContainer.addEventListener('mouseup', function(e) {
-            var selection = window.getSelection();
-            var text = selection.toString().trim();
-
-            if (text.length > 10 && text.length < 500) {
-                selectedText = text;
-                popup.style.display = 'flex';
-                var left = e.pageX;
-                var top = e.pageY - 45;
-                // 화면 밖 방지
-                if (left + 200 > window.innerWidth + window.scrollX) left = window.innerWidth + window.scrollX - 210;
-                if (top < window.scrollY) top = e.pageY + 15;
-                popup.style.left = left + 'px';
-                popup.style.top = top + 'px';
-            } else {
-                popup.style.display = 'none';
-            }
-        });
-
-        document.addEventListener('mousedown', function(e) {
-            if (!popup.contains(e.target)) {
-                popup.style.display = 'none';
-            }
-        });
-
-        popup.addEventListener('click', function(e) {
-            var btn = e.target.closest('.text-share-btn');
-            if (!btn) return;
-            var action = btn.getAttribute('data-action');
-
-            if (action === 'copy') {
-                if (navigator.clipboard && window.isSecureContext) {
-                    navigator.clipboard.writeText(selectedText).then(function() {
-                        btn.textContent = '✓ Copied';
-                        setTimeout(function() { btn.textContent = '📋 Copy'; }, 1500);
-                    }).catch(function() {
-                        fallbackCopy(selectedText, function() {
-                            btn.textContent = '✓ Copied';
-                            setTimeout(function() { btn.textContent = '📋 Copy'; }, 1500);
-                        });
-                    });
-                } else {
-                    fallbackCopy(selectedText, function() {
-                        btn.textContent = '✓ Copied';
-                        setTimeout(function() { btn.textContent = '📋 Copy'; }, 1500);
-                    });
-                }
-            } else if (action === 'tweet') {
-                var url = encodeURIComponent(window.location.href);
-                var tweetText = encodeURIComponent('"' + selectedText.substring(0, 200) + '…"');
-                window.open('https://twitter.com/intent/tweet?text=' + tweetText + '&url=' + url, '_blank');
-            }
-
-            popup.style.display = 'none';
-        });
-    }
-
     /* --- GitHub-style Callouts --- */
     function initCallouts() {
         var container = document.querySelector('.post-container');
         if (!container) return;
 
+        // 시각표의 주기(注記)처럼: 라벨 텍스트만, 글리프 아이콘 없음
         var CALLOUT_TYPES = {
-            NOTE:      { icon: '\u2139',  label: 'Note' },
-            TIP:       { icon: '\u2731',  label: 'Tip' },
-            IMPORTANT: { icon: '\u2757',  label: 'Important' },
-            WARNING:   { icon: '\u26A0',  label: 'Warning' },
-            CAUTION:   { icon: '\u2718',  label: 'Caution' }
+            NOTE:      { label: '참고' },
+            TIP:       { label: '팁' },
+            IMPORTANT: { label: '중요' },
+            WARNING:   { label: '주의' },
+            CAUTION:   { label: '경고' }
         };
         var PATTERN = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/;
 
@@ -658,7 +346,7 @@
             // Build title element
             var titleEl = document.createElement('div');
             titleEl.className = 'callout-title';
-            titleEl.innerHTML = '<span class="callout-icon">' + config.icon + '</span> ' + config.label;
+            titleEl.textContent = config.label;
 
             // Remove [!TYPE] text from the paragraph
             // Walk through child nodes to find and remove the pattern
@@ -678,40 +366,6 @@
             // If firstP is now empty, remove it
             if (!firstP.textContent.trim() && !firstP.querySelector('img, code, a')) {
                 firstP.remove();
-            }
-        });
-    }
-
-    /* --- Smart Recommendation: Read badge on Related Posts --- */
-    function initSmartRecommendation() {
-        var relatedSection = document.querySelector('.related-posts');
-        if (!relatedSection) return;
-
-        var READING_KEY = 'doodoo-reading-stats';
-        var stats;
-        try { stats = JSON.parse(localStorage.getItem(READING_KEY)) || {}; } catch(e) { stats = {}; }
-
-        // 읽은 포스트 URL 목록
-        var readUrls = new Set();
-        Object.keys(stats).forEach(function(k) {
-            if (stats[k].readAt) readUrls.add(k);
-        });
-
-        if (readUrls.size === 0) return; // 아직 읽은 게 없으면 패스
-
-        // 관련 포스트 카드에서 읽은 것 표시
-        var cards = relatedSection.querySelectorAll('.related-post-card');
-        cards.forEach(function(card) {
-            var link = card.querySelector('a');
-            if (!link) return;
-            var href = link.getAttribute('href');
-            if (readUrls.has(href)) {
-                card.classList.add('rp-read');
-                // "✓ Read" 뱃지 추가
-                var badge = document.createElement('span');
-                badge.className = 'rp-read-badge';
-                badge.textContent = '\u2713 Read';
-                card.appendChild(badge);
             }
         });
     }
@@ -738,37 +392,490 @@
         });
     }
 
+    /* --- Scroll Regions (overflowing tables + code blocks) --- */
+    // initDiffBlocks가 pre를 다시 만들므로 그 뒤에 실행
+    function initScrollRegions() {
+        if (!document.querySelector('.post-container')) return;
+        // 가로로 넘치는 스크롤 컨테이너(표 래퍼, 코드블록 pre)만 키보드 포커스 가능한 region으로 (WCAG 2.1.1).
+        // 포커스가 잡혀야 ←/→가 페이지 이동 단축키 대신 스크롤에 쓰인다 (footer.html isPageTarget).
+        function tableLabel(wrapper) {
+            var cap = wrapper.querySelector('caption');
+            if (cap && cap.textContent.trim()) return cap.textContent.trim();
+            for (var el = wrapper.previousElementSibling; el; el = el.previousElementSibling) {
+                if (/^H[1-6]$/.test(el.tagName)) {
+                    var h = el.cloneNode(true), anchor = h.querySelector('.heading-anchor');
+                    if (anchor) anchor.remove();
+                    var text = h.textContent.trim();
+                    return /표$/.test(text) ? text : text + ' 표';
+                }
+            }
+            return '표';
+        }
+        function codeLabel(pre) {
+            var host = pre.querySelector('code[class*="language-"]') || pre.closest('[class*="language-"]');
+            var m = host && host.className.match(/language-(\w+)/);
+            return m && m[1] !== 'plaintext' && m[1] !== 'text' ? m[1].toUpperCase() + ' 코드' : '코드';
+        }
+        function updateScrollRegions() {
+            document.querySelectorAll('.post-container .table-responsive, .post-container pre').forEach(function(el) {
+                if (el.tagName === 'PRE' && el.closest('.table-responsive')) return; // 바깥 래퍼가 담당
+                if (el.scrollWidth > el.clientWidth + 1) {
+                    el.setAttribute('tabindex', '0');
+                    el.setAttribute('role', 'region');
+                    el.setAttribute('aria-label', el.tagName === 'PRE' ? codeLabel(el) : tableLabel(el));
+                } else {
+                    el.removeAttribute('tabindex');
+                    el.removeAttribute('role');
+                    el.removeAttribute('aria-label');
+                }
+            });
+        }
+        updateScrollRegions();
+        var regionTimer;
+        window.addEventListener('resize', function() {
+            clearTimeout(regionTimer);
+            regionTimer = setTimeout(updateScrollRegions, 150);
+        });
+    }
+
+    /* --- Timetable numerals ---
+       Cells that are pure figures (12, 1.5 ms, 30%, O(1) excluded) are set
+       right-aligned with tabular figures; a column whose body cells are all
+       figures gets a right-aligned header too. */
+    var NUMERIC_CELL = /^[-+~≈]?\s*\d[\d,.]*\s*(%|ms|μs|us|ns|s|초|분|시간|ms\/op|ops|tps|qps|rps|kb|mb|gb|tb|kib|mib|gib|b|x|배|개|건|회|편|역|바이트|byte|bytes)?$/i;
+    function initTableNumerals() {
+        document.querySelectorAll('.post-container table').forEach(function(table) {
+            var bodyRows = table.querySelectorAll('tbody tr');
+            if (!bodyRows.length) return;
+            var cols = {};
+            bodyRows.forEach(function(row) {
+                Array.prototype.forEach.call(row.cells, function(cell, i) {
+                    var text = cell.textContent.trim();
+                    if (!cols[i]) cols[i] = { num: 0, total: 0 };
+                    if (!text || text === '-' || text === '—') return;
+                    cols[i].total++;
+                    if (NUMERIC_CELL.test(text)) { cell.classList.add('tt-cell-num'); cols[i].num++; }
+                });
+            });
+            var head = table.querySelector('thead tr');
+            if (!head) return;
+            Array.prototype.forEach.call(head.cells, function(cell, i) {
+                if (cols[i] && cols[i].total && cols[i].num === cols[i].total) cell.classList.add('tt-cell-num');
+            });
+        });
+    }
+
+    /* --- Route strip (mobile): keep the current stop in view --- */
+    function initRouteStrip() {
+        var stops = document.querySelector('.tt-route .tt-route__stops');
+        if (!stops) return;
+        var current = stops.querySelector('.is-current');
+        // edge cue: mark which side still hides stops (CSS fades only that edge)
+        function updateEdges() {
+            var max = stops.scrollWidth - stops.clientWidth;
+            stops.classList.toggle('can-scroll-start', max > 1 && stops.scrollLeft > 1);
+            stops.classList.toggle('can-scroll-end', max > 1 && stops.scrollLeft < max - 1);
+        }
+        if (current && stops.scrollWidth > stops.clientWidth) {
+            stops.scrollLeft = current.offsetLeft - (stops.clientWidth - current.offsetWidth) / 2;
+        }
+        updateEdges();
+        stops.addEventListener('scroll', updateEdges, { passive: true });
+        window.addEventListener('resize', updateEdges);
+    }
+
+    /* ========================================
+       Site chrome (moved from nav.html / footer.html inline scripts)
+       ======================================== */
+
+    /* --- Mobile menu: closed = display:none (out of Tab order), Esc / outside click closes --- */
+    function initNavMenu() {
+        var btn = document.querySelector('.tt-nav__menu');
+        var menu = document.getElementById('tt-menu');
+        if (!btn || !menu) return;
+        function setOpen(open, returnFocus) {
+            menu.classList.toggle('is-open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            if (!open && returnFocus) btn.focus();
+        }
+        btn.addEventListener('click', function() {
+            // one dropdown at a time: opening the menu folds the 목차 panel
+            var toc = document.getElementById('toc-panel');
+            if (toc && toc.classList.contains('mobile-toc-panel--open')) {
+                toc.classList.remove('mobile-toc-panel--open');
+                var tb = document.querySelector('.mobile-toc-toggle');
+                if (tb) tb.setAttribute('aria-expanded', 'false');
+            }
+            setOpen(btn.getAttribute('aria-expanded') !== 'true', false);
+            if (menu.classList.contains('is-open')) {
+                var first = menu.querySelector('a');
+                if (first) first.focus();
+            }
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && menu.classList.contains('is-open')) setOpen(false, true);
+        });
+        document.addEventListener('click', function(e) {
+            if (!menu.classList.contains('is-open')) return;
+            if (menu.contains(e.target) || btn.contains(e.target)) return;
+            setOpen(false, false);
+        });
+        // Leaving the phone layout closes it, so the desktop row never inherits an "open" state
+        window.matchMedia('(min-width: 900px)').addEventListener('change', function() { setOpen(false, false); });
+    }
+
+    /* --- Native <dialog> helpers: showModal = focus trap + inert page; focus returns to the opener --- */
+    function openDialog(dialog, opener) {
+        if (!dialog || dialog.open) return;
+        dialog._opener = opener || document.activeElement;
+        if (typeof dialog.showModal === 'function') dialog.showModal();
+        else dialog.setAttribute('open', '');
+    }
+
+    function initDialogs() {
+        document.querySelectorAll('dialog.tt-dialog').forEach(function(dialog) {
+            dialog.addEventListener('close', function() {
+                var opener = dialog._opener;
+                dialog._opener = null;
+                if (opener && document.contains(opener) && typeof opener.focus === 'function') opener.focus();
+            });
+            // Native showModal already makes the page inert; this keeps Tab cycling
+            // inside the dialog instead of passing through the browser chrome.
+            dialog.addEventListener('keydown', function(e) {
+                if (e.key !== 'Tab') return;
+                var f = Array.prototype.filter.call(
+                    dialog.querySelectorAll('a[href], button, input, [tabindex]:not([tabindex="-1"])'),
+                    function(el) { return !el.disabled && el.offsetParent !== null; });
+                if (!f.length) return;
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+            });
+            dialog.addEventListener('click', function(e) {
+                if (e.target.closest('[data-dialog-close]')) { dialog.close(); return; }
+                // a click on the backdrop lands on the <dialog> element itself
+                if (e.target === dialog) {
+                    var r = dialog.getBoundingClientRect();
+                    var inside = e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+                    if (!inside) dialog.close();
+                }
+            });
+        });
+        var shortcuts = document.getElementById('shortcuts-dialog');
+        document.querySelectorAll('[data-shortcuts-open]').forEach(function(b) {
+            b.addEventListener('click', function() { openDialog(shortcuts, b); });
+        });
+    }
+
+    /* --- Search (Pagefind, lazy-loaded on first open) --- */
+    function initSearch() {
+        var dialog = document.getElementById('search-dialog');
+        if (!dialog) return;
+        var input = document.getElementById('search-input');
+        var results = document.getElementById('search-results');
+        var count = document.getElementById('search-result-count');
+        var empty = document.getElementById('search-empty-state');
+        var emptyText = empty.querySelector('.tt-search__empty-text');
+        var pagefind = null, timer = null, activeIdx = -1, seq = 0;
+
+        function ensurePagefind() {
+            if (pagefind) return Promise.resolve(pagefind);
+            return import(dialog.getAttribute('data-pagefind')).then(function(pf) {
+                return Promise.resolve(pf.init && pf.init()).then(function() { pagefind = pf; return pf; });
+            }).catch(function() { return null; });
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // Excerpt hygiene: drop runs of drawing glyphs (box drawing, blocks, shapes,
+        // dingbats) and start at a sentence boundary when the match is mid-text.
+        var GLYPH_RUN = /[\u2500-\u25FF\u2700-\u27BF]{2,}/g;
+        function cleanExcerpt(html) {
+            var out = (html || '').replace(GLYPH_RUN, ' ').replace(/\s{2,}/g, ' ').trim();
+            var firstMark = out.indexOf('<mark>');
+            if (firstMark > 0) {
+                var head = out.slice(0, firstMark);
+                var re = /(?:[.!?。]|다\.|요\.)\s+/g, m, cut = -1;
+                while ((m = re.exec(head))) cut = m.index + m[0].length;
+                // no sentence start before the match: say honestly that this is mid-text
+                out = cut > 0 ? out.slice(cut) : '… ' + out;
+            }
+            return out;
+        }
+
+        function reset() {
+            results.innerHTML = '';
+            count.textContent = '';
+            empty.hidden = true;
+            activeIdx = -1;
+            input.removeAttribute('aria-activedescendant');
+            input.setAttribute('aria-expanded', 'false');
+        }
+
+        function setActive(idx) {
+            var items = results.querySelectorAll('[role="option"]');
+            items.forEach(function(o) { o.setAttribute('aria-selected', 'false'); o.parentNode.classList.remove('is-active'); });
+            if (idx < 0 || idx >= items.length) { activeIdx = -1; input.removeAttribute('aria-activedescendant'); return; }
+            activeIdx = idx;
+            items[idx].setAttribute('aria-selected', 'true');
+            items[idx].parentNode.classList.add('is-active');
+            input.setAttribute('aria-activedescendant', items[idx].id);
+            items[idx].scrollIntoView({ block: 'nearest' });
+        }
+
+        function run() {
+            var q = input.value.trim();
+            var mine = ++seq;
+            if (!q) { reset(); return; }
+            ensurePagefind().then(function(pf) {
+                if (mine !== seq) return;
+                if (!pf) {
+                    reset();
+                    count.textContent = '검색을 쓸 수 없음';
+                    empty.hidden = false;
+                    emptyText.textContent = '검색 색인을 불러오지 못했습니다. (로컬 빌드에는 Pagefind 색인이 없을 수 있습니다.)';
+                    return;
+                }
+                return pf.search(q).then(function(search) {
+                    return Promise.all(search.results.slice(0, 20).map(function(r) { return r.data(); })).then(function(data) {
+                        if (mine !== seq) return;
+                        reset();
+                        if (!data.length) {
+                            count.textContent = '검색 결과 없음';   // role=status announces it
+                            empty.hidden = false;
+                            emptyText.textContent = '"' + q + '"에 맞는 글이 없습니다. ' + (q.length <= 2 ? '조금 더 긴 검색어로 찾아보세요.' : '다른 낱말로 찾아보세요.');
+                            return;
+                        }
+                        count.textContent = search.results.length + '편 찾음' + (search.results.length > 20 ? ' (앞 20편 표시)' : '');
+                        results.innerHTML = data.map(function(r, i) {
+                            var title = r.meta && r.meta.title ? escapeHtml(r.meta.title) : '제목 없음';
+                            // Pagefind excerpts are pre-escaped with <mark> highlights
+                            // combobox pattern: the link itself is the option (role=option is allowed on <a href>,
+                            // so middle-click / open-in-new-tab still work); arrows move aria-selected, Tab skips them
+                            return '<li role="none"><a role="option" id="search-opt-' + i + '" aria-selected="false" tabindex="-1" href="' + escapeHtml(r.url) + '">' +
+                                '<span class="tt-search__title">' + title + '</span>' +
+                                '<span class="tt-search__excerpt">' + cleanExcerpt(r.excerpt) + '</span></a></li>';
+                        }).join('');
+                        input.setAttribute('aria-expanded', 'true');
+                    });
+                });
+            });
+        }
+
+        input.addEventListener('input', function() { clearTimeout(timer); timer = setTimeout(run, 180); });
+        input.addEventListener('keydown', function(e) {
+            // type=search would spend the first Esc on clearing the text; Esc always closes here
+            if (e.key === 'Escape') { e.preventDefault(); dialog.close(); return; }
+            var items = results.querySelectorAll('[role="option"]');
+            if (!items.length) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); setActive(activeIdx + 1 >= items.length ? 0 : activeIdx + 1); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(activeIdx - 1 < 0 ? items.length - 1 : activeIdx - 1); }
+            else if (e.key === 'Enter' && activeIdx >= 0) {
+                e.preventDefault();
+                window.location.href = items[activeIdx].href;
+            }
+        });
+        dialog.addEventListener('close', function() { input.value = ''; reset(); });
+
+        document.querySelectorAll('[data-search-open]').forEach(function(b) {
+            b.addEventListener('click', function() {
+                openDialog(dialog, b);
+                input.focus();
+                ensurePagefind();
+            });
+        });
+
+        window.ttOpenSearch = function() {
+            openDialog(dialog, document.activeElement);
+            input.focus();
+            ensurePagefind();
+        };
+    }
+
+    /* --- Keyboard shortcuts ---
+       Single-key shortcuts fire only when focus is on the page itself — never in inputs,
+       scrollable regions (tables, code), links, buttons, or while text is selected,
+       and never with a modifier held (Cmd+← etc. stay the browser's). */
+    function isPageTarget(e) {
+        var t = e.target;
+        if (e.ctrlKey || e.metaKey || e.altKey) return false;
+        if (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName || '')) return false;
+        if (t.closest && t.closest('pre, .table-responsive, [role=region], [tabindex], a, button, summary, dialog')) return false;
+        var sel = window.getSelection && window.getSelection();
+        return !(sel && !sel.isCollapsed);
+    }
+
+    function initShortcuts() {
+        var pending = null, pendingTimer = null;
+        var shortcuts = document.getElementById('shortcuts-dialog');
+        document.addEventListener('keydown', function(e) {
+            if (document.querySelector('dialog[open], .lightbox-overlay.active')) return;
+            if (!isPageTarget(e)) { pending = null; return; }
+
+            if (e.key === '/' && !e.shiftKey) {
+                e.preventDefault();
+                if (window.ttOpenSearch) window.ttOpenSearch();
+                return;
+            }
+            if (e.key === '?' || (e.key === '/' && e.shiftKey)) {
+                e.preventDefault();
+                openDialog(shortcuts, document.activeElement);
+                return;
+            }
+            if (e.key === 'g') {
+                pending = 'g';
+                clearTimeout(pendingTimer);
+                pendingTimer = setTimeout(function() { pending = null; }, 1000);
+                return;
+            }
+            if (pending === 'g') {
+                pending = null;
+                if (e.key === 'h') window.location.href = '/';
+                else if (e.key === 'a') window.location.href = '/archive/';
+                return;
+            }
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+                var link = document.querySelector('.tt-route a[rel="' + (e.key === 'ArrowLeft' ? 'prev' : 'next') + '"]');
+                if (link) window.location.href = link.href;
+            }
+        });
+
+        // Easter egg: ↑↑↓↓←→←→BA flips the hue for 3 seconds (skipped under reduced motion)
+        var code = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'], n = 0;
+        document.addEventListener('keydown', function(e) {
+            n = (e.key === code[n]) ? n + 1 : (e.key === code[0] ? 1 : 0);
+            if (n === code.length) {
+                n = 0;
+                if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                document.body.style.filter = 'hue-rotate(180deg)';
+                setTimeout(function() { document.body.style.filter = ''; }, 3000);
+            }
+        });
+    }
+
+    /* --- Hover prefetch for same-site links --- */
+    function initPrefetch() {
+        var done = {}, timer = null;
+        document.addEventListener('mouseover', function(e) {
+            var link = e.target.closest('a[href]');
+            if (!link || link.hostname !== location.hostname || link.href === location.href) return;
+            if (link.getAttribute('href').charAt(0) === '#' || done[link.href]) return;
+            if (link.protocol !== 'https:' && link.protocol !== 'http:') return;
+            timer = setTimeout(function() {
+                var l = document.createElement('link');
+                l.rel = 'prefetch';
+                l.href = link.href;
+                document.head.appendChild(l);
+                done[link.href] = true;
+            }, 200);
+        }, { passive: true });
+        document.addEventListener('mouseout', function() { clearTimeout(timer); }, { passive: true });
+    }
+
+    /* --- Language switch (About): ?lang=kr|en|ja, buttons with aria-pressed --- */
+    function initLangSwitch() {
+        var group = document.querySelector('[data-lang-switch]');
+        if (!group) return;
+        var langs = ['kr', 'en', 'ja'];
+        // <title> keeps the site-name suffix; only the page name in front follows the h1
+        var titleSuffix = document.title.indexOf(' | ') > -1 ? document.title.slice(document.title.indexOf(' | ')) : '';
+        function render(lang) {
+            if (langs.indexOf(lang) === -1) lang = 'kr';
+            langs.forEach(function(l) {
+                var el = document.querySelector('.' + l);
+                if (el) { el.style.display = l === lang ? 'block' : 'none'; el.classList.toggle('active', l === lang); }
+            });
+            group.querySelectorAll('[data-lang]').forEach(function(b) {
+                b.setAttribute('aria-pressed', b.getAttribute('data-lang') === lang ? 'true' : 'false');
+            });
+            // page head follows the body language (texts live in data-i18n-* on the element)
+            var htmlLang = { kr: 'ko', en: 'en', ja: 'ja' }[lang];
+            document.querySelectorAll('[data-i18n-' + lang + ']').forEach(function(el) {
+                el.textContent = el.getAttribute('data-i18n-' + lang);
+                el.setAttribute('lang', htmlLang);
+            });
+            document.documentElement.lang = htmlLang;
+            var h1 = document.querySelector('h1[data-i18n-' + lang + ']');
+            if (h1) document.title = h1.getAttribute('data-i18n-' + lang) + titleSuffix;
+        }
+        group.addEventListener('click', function(e) {
+            var b = e.target.closest('[data-lang]');
+            if (!b) return;
+            var lang = b.getAttribute('data-lang');
+            var params = new URLSearchParams(location.search);
+            params.set('lang', lang);
+            history.replaceState(null, '', location.pathname + '?' + params.toString() + location.hash);
+            render(lang);
+        });
+        render(new URLSearchParams(location.search).get('lang'));
+    }
+
+    /* --- Archive: category filter over the full list (one page, no hash) --- */
+    function initArchiveFilter() {
+        var bar = document.querySelector('[data-archive-filter]');
+        if (!bar) return;
+        var status = document.querySelector('[data-archive-status]');
+        var rows = document.querySelectorAll('.tt-month .tt-row[data-cat]');
+        var months = document.querySelectorAll('[data-month]');
+        bar.hidden = false;
+        bar.addEventListener('click', function(e) {
+            var b = e.target.closest('[data-cat]');
+            if (!b) return;
+            var cat = b.getAttribute('data-cat');
+            bar.querySelectorAll('[data-cat]').forEach(function(x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+            var shown = 0;
+            rows.forEach(function(r) {
+                var on = cat === 'all' || r.getAttribute('data-cat') === cat;
+                r.hidden = !on;
+                if (on) shown++;
+            });
+            months.forEach(function(m) {
+                var n = m.querySelectorAll('.tt-row:not([hidden])').length;
+                m.hidden = n === 0;
+                var c = m.querySelector('[data-month-count]');
+                if (c) c.textContent = n;
+            });
+            if (status) status.textContent = (cat === 'all' ? '전체' : b.textContent.replace(/\d+$/, '').trim()) + ' — ' + shown + '편';
+        });
+    }
+
+    /* --- PWA removed: release any old service worker still registered (sw.js is a kill-switch too) --- */
+    function releaseServiceWorkers() {
+        if (!('serviceWorker' in navigator)) return;
+        navigator.serviceWorker.getRegistrations().then(function(regs) {
+            regs.forEach(function(r) { r.unregister(); });
+        }).catch(function() {});
+    }
+
     /* --- Init --- */
     // Dark mode must init immediately (before DOMContentLoaded to prevent flash)
     initDarkMode();
 
     document.addEventListener('DOMContentLoaded', function() {
         updateToggleIcon(getPreferredTheme());
+        initNavMenu();
+        initDialogs();
+        initSearch();
+        initShortcuts();
+        initPrefetch();
+        initLangSwitch();
+        initArchiveFilter();
+        releaseServiceWorkers();
         initResponsiveWrappers();
         initBackToTop();
         initReadingProgress();
-        initReadingTracker();
         initCodeLabels();
         initLineNumbers();
         initLineHighlight();
         initCopyButtons();
         initLazyImages();
-        initShareButtons();
-        initMobileShareBar();
-        initDiffBlocks();
+        initTableNumerals();
+        initRouteStrip();
+        initScrollRegions();
         initCallouts();
-        initTextSharePopup();
-        initSmartRecommendation();
 
-        // Mark body if mobile TOC exists (for back-to-top offset)
-        if (document.querySelector('.mobile-toc-toggle')) {
-            document.body.classList.add('has-mobile-toc');
-        }
 
-        // Enable dark mode transitions after page load (FOUC prevention)
-        // Small delay ensures initial paint is complete before enabling transitions
-        setTimeout(function() {
-            document.documentElement.classList.add('transitions-enabled');
-        }, 50);
     });
 })();
