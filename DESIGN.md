@@ -35,6 +35,7 @@ colors:
   line-kotlin: "#9c58c4"
   line-system-design: "#ce5c8b"
   line-cs: "#916138"
+  line-rust: "#80636b"
   line-postgresql-master: "#ae1b87"
   line-postgresql-master-night: "#f36fd2"
   line-backend-deep: "#666c0c"
@@ -224,20 +225,20 @@ components:
 
 **Key Characteristics:**
 - 괘선으로 구획하는 평면 — 표면 색 대신 1px 가는 괘선과 2px 굵은 머리 괘선
-- 노선색 11개(카테고리 9 + 노선 전용 2)는 비텍스트 마크 전용, 항상 노선 이름이나 카테고리 이름과 함께
+- 노선색 12개(카테고리 10 + 노선 전용 2)는 비텍스트 마크 전용, 항상 노선 이름이나 카테고리 이름과 함께
 - 날짜·역 번호·개수·코드는 모노 tabular figures, 그 외는 DooDoo Text(Pretendard 서브셋)
 - 유일한 시그니처: 노선 다이어그램(4px 선 + 16px 원형 역, 현재 역은 20px 과녁)
 - 목록은 카드가 아니라 운행표 행(날짜 · 노선 마크 · 제목 · 메타)
 
 ## Colors
 
-중립 잉크와 종이가 화면의 거의 전부이고, 한 가지 깊은 시각표 파랑이 링크와 포커스를, 11개 노선색이 구조 표시를 맡는다.
+중립 잉크와 종이가 화면의 거의 전부이고, 한 가지 깊은 시각표 파랑이 링크와 포커스를, 12개 노선색이 구조 표시를 맡는다.
 
 ### Primary
 - **시각표 파랑 (Timetable Blue)** (`accent` / `accent-night`): 링크, 링크 hover, 포커스 링(2px outline, offset 2px), 선택 영역·하이라이트의 반투명 바탕(`rgba(accent, 0.12–0.22)`), 404의 주 버튼. 장식에 쓰지 않는다. 그 위 텍스트는 `text-on-accent`만 쓰며(8.0:1 / 9.0:1), hover·focus에서도 링크 hover 색으로 바뀌지 않는다(본문 건너뛰기 링크).
 
 ### Tertiary — 노선색 (Line Colours)
-카테고리 9색과 노선 전용 2색, 모두 11색이 서로 다르다. 한 값이 두 테마를 함께 쓰며(`line-postgresql-master`와 `line-backend-deep`만 다크 값을 따로 둔다), 모두 두 바탕 위에서 비텍스트 대비 3:1 이상이고, 정상 시각과 세 가지 색각 시뮬레이션에서 최소 색차가 최대가 되도록 골랐다(노선 전용 2색은 팔레트 자체의 채도 상한 안에서 골라 기존 최소 색차를 낮추지 않는다). `--line` 커스텀 속성으로 요소에 주입되고(`style="--line: var(--line-database)"`), 시리즈·카테고리가 없으면 `rule-heavy`로 떨어진다.
+카테고리 10색과 노선 전용 2색, 모두 12색이 서로 다르다. 한 값이 두 테마를 함께 쓰며(`line-postgresql-master`와 `line-backend-deep`만 다크 값을 따로 둔다), 모두 두 테마의 `ground` 위에서 비텍스트 대비 3:1 이상이다(가장 낮은 값: 라이트 algorithm 3.16, 다크 infra 3.32). `surface`·`surface-2` 위에서는 일부가 3:1에 못 미치므로(라이트 algorithm 2.92, 다크 database 3.00·infra 3.03) 노선 마크는 `ground` 위에만 놓는다. 유일한 예외는 눌린 칩의 `ink` 채움이며, 그 위의 마크는 1px `ground` 고리로 떼어 놓는다. 색은 정상 시각과 세 가지 색각 시뮬레이션에서 최소 색차가 최대가 되도록 골랐다(노선 전용 2색은 팔레트 자체의 채도 상한 안에서 골라 기존 최소 색차를 낮추지 않는다). `--line` 커스텀 속성으로 요소에 주입되고(`style="--line: var(--line-database)"`), 시리즈·카테고리가 없으면 `rule-heavy`로 떨어진다.
 
 노선의 색은 한 규칙으로 정한다: 노선 전용 색 목록(`_data/line_colors.yml`)에 있는 노선은 그 색을, 없는 노선은 첫 정차역의 카테고리 색을 쓴다. 같은 카테고리에서 출발한 두 노선이 한 색을 나눠 쓰게 될 때만, 카테고리 이름을 그대로 쓰지 않는 쪽 노선에 전용 색을 준다. 글 행의 노선 마크는 그 글이 속한 노선의 색을 따르고(옆의 "… 선" 이름과 일치), 시리즈가 없는 글만 자기 카테고리 색을 쓴다. 카테고리를 가리키는 마크(러닝헤드의 카테고리 마크, 포스트 메타 마크, 노선 카드의 카테고리 라벨, 카테고리 칩)는 언제나 카테고리 색이다.
 - **버밀리언** (`line-jvm`): JVM. 가장 따뜻한 선.
@@ -249,6 +250,7 @@ components:
 - **바이올렛** (`line-kotlin`): Kotlin. 노선 마크 전용이며 브랜드 accent가 아니다.
 - **로즈** (`line-system-design`): System Design.
 - **엄버** (`line-cs`): CS. 어두운 난색.
+- **토프** (`line-rust`): Rust. 채도를 거의 뺀 회갈색 한 값으로 두 테마를 함께 쓴다(라이트 ground 5.13 / surface 4.74, 다크 ground 3.41 / surface 3.12). 팔레트의 명도대 안에서 라이트 테마를 통과하는 유채 색상이 남지 않아 색상 대신 낮은 채도로 갈라 냈고, 기존 노선색과의 최소 색차는 ΔE76 31.1이다.
 - **베리** (`line-postgresql-master` / `line-postgresql-master-night`): PostgreSQL 마스터 노선 전용. Database 노선이 틸을 지키도록 갈라 낸 색으로, 시각표 파랑과 멀리 떨어진 자홍 쪽에 둔다. 다크에서는 같은 베리를 밝게 올린 값을 쓴다. 노선 마크일 뿐 accent가 아니다.
 - **올리브** (`line-backend-deep` / `line-backend-deep-night`): 백엔드 심화 노선 전용. Container & Infra 노선이 울트라마린을 지키도록 갈라 낸 색. 다크에서는 같은 색상을 밝게 올린 값을 쓴다.
 
@@ -281,7 +283,7 @@ components:
 
 **The One Blue Rule.** 상호작용 색은 시각표 파랑 하나다. 보라를 accent로 쓰지 않는다. hover는 파랑을 더 어둡게(라이트)·더 밝게(다크) 옮길 뿐 새 색을 들이지 않는다.
 
-**The Own Night Rule.** 다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 다크 토큰 묶음에 따로 고른 값을 함께 정의한다. 이 묶음은 `[data-theme="dark"]`와, JS가 돌지 않아 `data-theme`이 없을 때의 `prefers-color-scheme: dark`에 똑같이 적용되며 명시한 `data-theme`이 언제나 이긴다. 묶음은 `color-scheme`도 `dark`로 바꿔(기본은 `light`) 네이티브 스크롤바·폼 컨트롤이 테마를 따른다. 노선색은 예외로 두 바탕 모두에서 3:1을 넘는 한 값을 공유하고, 한 값으로 두 바탕을 함께 감당하지 못하는 노선만 같은 색상을 밝힌 다크 값을 따로 둔다(`line-postgresql-master`, `line-backend-deep`).
+**The Own Night Rule.** 다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 다크 토큰 묶음에 따로 고른 값을 함께 정의한다. 이 묶음은 `[data-theme="dark"]`와, JS가 돌지 않아 `data-theme`이 없을 때의 `prefers-color-scheme: dark`에 똑같이 적용되며 명시한 `data-theme`이 언제나 이긴다. 묶음은 `color-scheme`도 `dark`로 바꿔(기본은 `light`) 네이티브 스크롤바·폼 컨트롤이 테마를 따른다. 노선색은 예외로 두 테마의 `ground` 모두에서 3:1을 넘는 한 값을 공유하고, 한 값으로 두 바탕을 함께 감당하지 못하는 노선만 같은 색상을 밝힌 다크 값을 따로 둔다(`line-postgresql-master`, `line-backend-deep`).
 
 ## Typography
 
@@ -403,7 +405,7 @@ Breakpoints: 575px(폰), 767px, 899px(내비가 메뉴 버튼으로 접힘), 991
 - **Do** 구획을 괘선으로 만든다: 행은 1px `rule`, 머리는 2px `rule-heavy`, 떠 있는 상자만 3px 상단 괘선.
 - **Do** 노선색을 `--line` 하나로 주입하고, 시리즈·카테고리가 없으면 `var(--line-none)`(`rule-heavy`)으로 떨어뜨린다. 노선 띠가 없어도 레이아웃은 그대로 선다.
 - **Do** 날짜·역 번호·개수에는 모노 tabular figures(`tt-num`)를 쓴다.
-- **Do** 텍스트 대비 4.5:1, 노선색 등 비텍스트 3:1을 두 테마 모두에서 지킨다. accent 위 글자는 `text-on-accent`만.
+- **Do** 텍스트 대비 4.5:1, 노선색 등 비텍스트 3:1을 두 테마 모두에서 지킨다. 노선색의 3:1은 `ground` 기준이므로 노선 마크를 `surface`·`surface-2` 위에 놓지 않는다. accent 위 글자는 `text-on-accent`만.
 - **Do** 움직임은 `prefers-reduced-motion: no-preference` 안에서만 켜고, 0.15–0.2s ease-out 수준으로 짧게 둔다.
 
 ### Don't:

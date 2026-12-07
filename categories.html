@@ -1,15 +1,16 @@
 ---
 title: 카테고리
 layout: default
-description: "카테고리 9개와 각 카테고리를 지나는 노선, 글 목록입니다."
+description: "카테고리마다 그 안을 지나는 노선과 글 목록을 모았습니다."
 no-catalog: true
 nav-order: 3
 ---
-{%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,spring,system-design" | split: "," -%}
+{%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,rust,spring,system-design" | split: "," -%}
+{%- assign cat_count = 0 -%}{%- for c in cat_names -%}{%- if site.categories[c].size > 0 -%}{%- assign cat_count = cat_count | plus: 1 -%}{%- endif -%}{%- endfor -%}
 <div class="tt-page tt-categories">
   <header class="tt-pagehead">
     <h1>카테고리</h1>
-    <p class="tt-pagehead__lead">카테고리는 노선의 색입니다. 카테고리 <span class="tt-num">9</span>개와 그 안을 지나는 노선, 글 목록을 모았습니다.</p>
+    <p class="tt-pagehead__lead">카테고리는 노선의 색입니다. 카테고리 <span class="tt-num">{{ cat_count }}</span>개와 그 안을 지나는 노선, 글 목록을 모았습니다.</p>
   </header>
 
   <nav class="tt-cats" aria-label="카테고리 바로가기">

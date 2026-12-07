@@ -26,7 +26,7 @@ DooDoo IT Blog는 백엔드 개발 학습 기록을 주제별 연작으로 정�
 후보로 관찰된 근거는 다음과 같다. 이 중 어느 것도 확정된 사실이 아니다.
 
 - DB 내부 구조를 깊이 다루는 연작 (PostgreSQL 마스터 9편, Database 4편)
-- 시리즈 11개로 이루어진 커리큘럼형 구조
+- 시리즈 12개로 이루어진 커리큘럼형 구조
 - 비교표 중심의 의사결정형 글
 
 ## Operating Context
@@ -40,8 +40,8 @@ DooDoo IT Blog는 백엔드 개발 학습 기록을 주제별 연작으로 정�
 - **고정 (변경 불가):** Jekyll 4 + GitHub Pages(GitHub Actions 배포)를 유지한다.
 - **고정 (변경 불가):** About 페이지의 다국어 버전(ko / en / ja, `_includes/about/`)을 유지한다.
 - **현재 기능:**
-  - 포스트 48편, 카테고리 9개(algo, cs, db, infra, jvm, kotlin, react, spring, system-design)
-  - 시리즈 11개(front matter의 `series`)
+  - 포스트 54편(2026-12 기준), 카테고리 10개(algo, cs, db, infra, jvm, kotlin, react, rust, spring, system-design)
+  - 시리즈 12개(front matter의 `series`)
   - Pagefind 전문 검색, 태그·카테고리·시리즈·아카이브 페이지
   - 다크/라이트 테마, RSS, 자동 OG 이미지 생성
   - StatiCrypt 비밀번호 보호 페이지(`make build`)
@@ -55,7 +55,7 @@ DooDoo IT Blog는 백엔드 개발 학습 기록을 주제별 연작으로 정�
 
 ## Evidence on Hand
 
-- **실제 콘텐츠:** `_posts/` 아래 48편, 시리즈 front matter, 비교표와 코드 예제
+- **실제 콘텐츠:** `_posts/` 아래 54편(2026-12 기준), 시리즈 front matter, 비교표와 코드 예제
 - **프로필 자산:** `_includes/about/{kr,en,ja}.md`, 아바타 이미지(`img/` 아래 webp/png)
 - **없는 것:** 트래픽 수치, 독자 후기, 추천사, 외부 언급. 이후 작업에서 이런 내용을 지어내지 않는다.
 

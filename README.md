@@ -1,6 +1,6 @@
 # DooDoo IT Blog
 
-Backend development blog by DoYoon Kim — notes on algorithms, data structures, Kotlin, Java, Spring Boot, and system design.
+Backend development blog by DoYoon Kim — notes on algorithms, data structures, Kotlin, Rust, Java, Spring Boot, and system design.
 
 **Live:** [doodoo3804.github.io](https://doodoo3804.github.io)
 
