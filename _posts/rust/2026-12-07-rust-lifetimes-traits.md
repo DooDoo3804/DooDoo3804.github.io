@@ -622,7 +622,7 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 - 단일 스레드에서 공유하면서 수정: **`Rc<RefCell<T>>`**
 - 여러 스레드에서 공유하면서 수정: **`Arc<Mutex<T>>`** (읽기가 압도적으로 많으면 `Arc<RwLock<T>>`)
 
-Java의 `synchronized`는 지정한 **객체의 모니터**를 획득하고(JLS §14.19), 그 모니터로 어떤 데이터를 보호하는지는 개발자가 기억해야 한다. Rust의 `Mutex<T>`는 **데이터를 감싸고** 있어서, 잠금을 얻지 않으면 안의 값에 접근할 방법 자체가 없다. 잠금은 `lock()`이 돌려준 `MutexGuard`가 drop될 때 풀린다. [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/#4-drop과-raii-해제-시점이-코드에-보인다)에서 본 RAII가 여기서도 쓰인다.
+Java의 `synchronized`는 지정한 **객체의 모니터**를 획득하고(JLS §14.19), 그 모니터로 어떤 데이터를 보호하는지는 개발자가 기억해야 한다. Rust의 `Mutex<T>`는 **데이터를 감싸고** 있어서, 잠금을 얻지 않으면 안의 값에 접근할 방법 자체가 없다. 잠금은 `lock()`이 돌려준 `MutexGuard`가 drop될 때 풀린다. [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/#4-drop과-raii-해제-시점이-코드에-보인다)에서 다룬 RAII가 여기서도 쓰인다.
 
 `Arc<Mutex<T>>`로 여러 스레드가 카운터를 올리는 실행 예제와, `Rc`가 왜 다른 스레드로 넘어가지 못하는지는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#7-arcmutex-공유-상태)에서 컴파일 에러와 함께 다룬다.
 
