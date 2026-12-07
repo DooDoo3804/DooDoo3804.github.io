@@ -1,105 +1,95 @@
 /* ========================================
-   시각표 토큰 — one system, two grounds.
-   Light = 시각표 책자의 종이 흰 바탕, dark = 야간 운행표의 잉크 바탕
-   (dark is its own palette, not an inversion of light).
-   Contrast (WCAG, measured): ink 16.5 / 14.6, ink-2 9.2 / 9.9,
-   muted 5.5 / 6.4, accent 7.6 / 8.7 on --ground (light / dark);
-   all text tokens ≥5.1:1 on --surface, ≥4.6:1 on --surface-2.
+   릴리스 노트 토큰 — dark-first neutrals, one cool accent.
+   Dark = near-black ground (#08090a) with raised steps and hairlines;
+   light = near-white (#fafafa). Dark is its own ramp, not an inversion.
+   The accent (blue-indigo, hue ≈ 227°, not purple) is for links, focus and
+   "current" only. Category colours survive only as 6px dots.
+   Contrast (WCAG, measured) — dark / light:
+     ink        17.0 / 18.8 on ground · 15.2 / 16.6 on surface-2
+     ink-2       9.8 /  9.9 on ground ·  8.8 /  8.8 on surface-2
+     ink-muted   6.2 /  5.5 on ground ·  5.5 /  4.9 on surface-2
+     accent      8.6 /  6.2 on ground ·  7.7 /  5.5 on surface-2
+     text-on-accent 8.6 / 6.5 on accent
    ======================================== */
 :root {
     color-scheme: light;        /* native scrollbars / form controls follow the theme */
-    /* --- Neutral ramp --- */
-    --ground: #fafaf8;          /* 종이 흰 바탕 — near-neutral print white, not cream */
-    --surface: #f1f1ee;         /* 코드·표 머리 등 한 단계 들어간 면 */
-    --surface-2: #e7e7e3;       /* hover / pressed */
-    --ink: #1b1b1a;             /* 본문 잉크 */
-    --ink-2: #45453f;           /* 리드·보조 텍스트 */
-    --ink-muted: #666660;       /* 메타·라벨 (≥4.5:1 on ground and surface) */
-    --rule: #d5d5cf;            /* 가는 괘선 (decorative, non-text) */
-    --rule-heavy: #1b1b1a;      /* 굵은 머리 괘선 = ink */
+    /* --- Neutral ramp (light) --- */
+    --ground: #fafafa;          /* page */
+    --surface: #f4f4f5;         /* raised: code, callouts, inline code, chips */
+    --surface-2: #ececee;       /* hover / pressed */
+    --ink: #0b0c0e;             /* body + headings */
+    --ink-2: #3d4049;           /* lead, secondary text */
+    --ink-muted: #62666f;       /* dates, counts, labels (≥4.5:1 on every surface) */
+    --rule: #e4e4e7;            /* 1px hairline (decorative, non-text) */
+    --rule-strong: #c7c8ce;     /* hover border, the date rail */
+    --raise-top: var(--rule);   /* top edge of a raised box; dark lifts it (see below) */
 
-    /* --- Accent: links + focus only (deep timetable blue, not purple) --- */
-    --accent: #1d4f9c;
-    --accent-hover: #153a75;
-    --accent-rgb: 29, 79, 156;
-    --text-on-accent: #ffffff;  /* 8.0:1 on --accent */
+    /* --- Accent: links, focus, current — nothing else --- */
+    --accent: #3150d4;
+    --accent-hover: #2340b4;
+    --accent-rgb: 49, 80, 212;
+    --text-on-accent: #ffffff;  /* 6.5:1 on --accent */
 
-    /* --- 노선색 (category line colours) ---
-       Non-text marks only: route rail, station dots, line marks, running-head rule.
-       Every value ≥3:1 on --ground in both themes (non-text 3:1; lowest: algorithm 3.16 light,
-       infra 3.32 dark). NOT all clear --surface (algorithm 2.92 light, database 3.00, infra 3.03 dark)
-       or --surface-2, so marks are placed only on --ground — and on the pressed chip's ink fill,
-       where a 1px --ground ring separates them (checked in the rendered pages). Chosen by search for
-       maximum minimum ΔE across normal, protan, deutan and tritan simulations
-       (worst pair ΔE 10.1 under CVD, 26.8 normal); the category name always
-       travels with the colour, so colour is never the only cue.
+    /* --- Category dots (6px, non-text, always beside the category/series name) ---
+       Every value ≥3:1 on --ground and --surface in both themes
+       (lowest: algorithm 3.00 on light surface, infra 3.45 on dark surface).
        contrast: light ground / dark ground */
-    --line-jvm: #d56255;            /* 3.5 / 5.0  vermilion — Java's red, warmest line */
-    --line-algorithm: #b88422;      /* 3.2 / 5.6  ochre — light-value warm, parts from vermilion by lightness */
-    --line-spring: #378c4f;         /* 4.0 / 4.4  leaf green — Spring's own green, mid value */
-    --line-database: #249a9d;       /* 3.3 / 5.4  teal — light-value cool, separates from green on the tritan axis */
-    --line-react: #2f77a2;          /* 4.7 / 3.7  steel blue — darker than teal so they part in every simulation */
-    --line-infra: #405fd4;          /* 5.3 / 3.3  ultramarine — the deepest blue, distinct from steel by chroma */
-    --line-kotlin: #9c58c4;         /* 4.4 / 4.0  violet — Kotlin's purple; a line mark, never the brand accent */
-    --line-system-design: #ce5c8b;  /* 3.6 / 4.8  rose — sits between vermilion and violet, light value */
-    --line-cs: #916138;             /* 5.1 / 3.5  umber — the dark warm, parts from ochre/vermilion by lightness */
-    --line-rust: #80636b;           /* 5.1, 4.7 / 3.4, 3.1 (ground, surface)  taupe — one value both themes; ΔE ≥31.1 normal / ≥12.1 CVD vs all 11 lines, ≥46.7 vs both accents. No chromatic hue clears the light theme in the palette value band. */
-    /* 노선 전용 색 (_data/line_colors.yml): two lines that start in the same category
-       would otherwise share its colour. Same search as above (CIE76 ΔE, Machado CVD),
-       chroma capped at the palette's own. With them the 11-colour minimum stays at the
-       palette's existing worst pairs (normal 26.8, CVD 10.1). PostgreSQL 마스터 also keeps
-       ≥26.8 from both link-accent blues (One Blue Rule), which rules out every blue band.
-       contrast: light ground, light surface / dark ground, dark surface */
-    --line-postgresql-master: #ae1b87; /* 6.1, 5.6  berry — PostgreSQL 마스터 (Database 선 keeps teal); ΔE ≥28.4 normal / ≥12.5 CVD vs every line, ≥57 vs accent; dark value below */
-    --line-backend-deep: #666c0c;      /* 5.4, 5.0  olive — 백엔드 심화 (Container & Infra 선 keeps ultramarine); dark value below */
-    --line-none: var(--rule-heavy);
+    --cat-jvm: #d56255;            /* 3.5 / 5.4 */
+    --cat-algorithm: #b88422;      /* 3.2 / 6.0 */
+    --cat-spring: #378c4f;         /* 4.0 / 4.8 */
+    --cat-database: #249a9d;       /* 3.3 / 5.9 */
+    --cat-react: #2f77a2;          /* 4.7 / 4.1 */
+    --cat-infra: #405fd4;          /* 5.3 / 3.6 */
+    --cat-kotlin: #9c58c4;         /* 4.4 / 4.4 */
+    --cat-system-design: #ce5c8b;  /* 3.6 / 5.3 */
+    --cat-cs: #916138;             /* 5.1 / 3.8 */
+    --cat-rust: #787b24;           /* 4.4 / 4.4 olive — hue 62°, parts from CS umber and Algorithm ochre */
+    --cat-none: var(--ink-muted);
 
     /* --- Type --- */
-    /* DooDoo Text = self-hosted Pretendard subset (KS X 1001 + Latin), renamed per OFL RFN.
-       Glyphs outside the subset fall through to the system Korean face. */
+    /* DooDoo Text = self-hosted Pretendard subset (KS X 1001 + Latin), renamed per OFL RFN. */
     --font-sans: 'DooDoo Text', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
     /* --- Structure --- */
     --nav-height: 56px;
-    --radius-sm: 2px;
-    --radius-md: 3px;
-    --shadow-md: 0 2px 6px rgba(27, 27, 26, 0.10);
-    --shadow-lg: 0 6px 18px rgba(27, 27, 26, 0.12);
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+    --shadow-md: 0 4px 12px rgba(11, 12, 14, 0.08);
+    --shadow-lg: 0 12px 32px rgba(11, 12, 14, 0.14);
 
     /* --- Code --- */
     --code-bg: var(--surface);
     --code-fg: var(--ink);
 
     /* --- Notices --- */
-    --notice-warn: #8f3a12;     /* 주의·경고 라벨 잉크: 7.2:1 on ground, 6.7:1 on surface */
+    --notice-warn: #9a3d10;     /* 6.4:1 on ground, 6.1:1 on surface */
 }
 
 /* Dark tokens, applied by the toggle ([data-theme="dark"]) and — when JS never ran,
    so no data-theme was set — by the OS preference. */
 @mixin dark-tokens {
     color-scheme: dark;
-    --ground: #121519;          /* 야간 운행표 잉크 바탕 */
-    --surface: #1a1e24;
-    --surface-2: #232830;
-    --ink: #e8e5de;
-    --ink-2: #c2beb5;
-    --ink-muted: #9d998f;
-    --rule: #2e343d;
-    --rule-heavy: #e8e5de;
+    --ground: #08090a;
+    --surface: #0f1012;
+    --surface-2: #17181b;
+    --ink: #ededef;
+    --ink-2: #b4b6bd;
+    --ink-muted: #8b8f99;
+    --rule: #202125;
+    --rule-strong: #34363c;
+    --raise-top: rgba(255, 255, 255, 0.16); /* the one faint 1px top highlight on raised boxes */
 
-    --accent: #8fb3f5;
-    --accent-hover: #b5cdfa;
-    --accent-rgb: 143, 179, 245;
-    --text-on-accent: #0d1014;  /* 9.0:1 on --accent */
+    --accent: #8ea6ff;
+    --accent-hover: #b3c3ff;
+    --accent-rgb: 142, 166, 255;
+    --text-on-accent: #08090a;  /* 8.6:1 on --accent */
 
-    --shadow-md: 0 2px 6px rgba(0, 0, 0, 0.45);
-    --shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.5);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.6);
 
-    --notice-warn: #f0a47c;     /* 9.0:1 on ground, 8.2:1 on surface */
-
-    --line-postgresql-master: #f36fd2; /* 7.0 / 6.4 on dark ground / surface — same berry lifted to L*66; ΔE ≥28.7 normal / ≥13.5 CVD vs every line, ≥59 vs accent */
-    --line-backend-deep: #7e812d; /* 4.4 / 4.0 on dark ground / surface — same hue, lifted to L*52 (L*55 would fall under the palette's ΔE minimum against ochre) */
+    --notice-warn: #f0a47c;     /* 9.6:1 on ground */
 }
 
 [data-theme="dark"] { @include dark-tokens; }
@@ -108,3 +98,11 @@
     :root:not([data-theme]) { @include dark-tokens; }
 }
 
+/* A raised box: hairline frame whose top edge is lifted in dark (a gradient border,
+   no glow). Needs a background colour passed in. */
+@mixin raised($bg: var(--surface)) {
+    border: 1px solid transparent;
+    background:
+        linear-gradient($bg, $bg) padding-box,
+        linear-gradient(to bottom, var(--raise-top), var(--rule) 24px) border-box;
+}

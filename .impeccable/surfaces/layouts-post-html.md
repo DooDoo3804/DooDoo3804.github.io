@@ -5,37 +5,25 @@ primary_target: "_layouts/post.html"
 related_targets: ["index.html","archive.html","tags.html","about.html"]
 ---
 
-# Surface brief: 블로그 전체 리디자인 — 시각표
+# Surface brief: 블로그 전체 리디자인 2 — 릴리스 노트(Changelog)
 
 ## Scope and mode
-- Surfaces: post (`_layouts/post.html`), home (`index.html`), archive, tags, about, plus shared chrome (nav, search, footer, 404). Mode: **Read** for all.
-- Audience/job: 검색으로 글 하나에 도착한 실무 백엔드 개발자 + 다시 찾아보는 운영자. 답을 빨리 이해하고, 시리즈 안 위치를 알고, 주제 관련 글로 이어간다.
+- Surfaces: all (post, home, archive, tags, categories, series, about ko/en/ja, projects, 404, private lock template, nav, search dialog, footer). Mode: **Read**.
+- Replaces the "시각표" world (old look = anti-reference). Keep all content, function, structure and the harden/a11y behaviour: series/stop data (series_order, rails' data), related-posts logic, archive filter, tags hash behaviour, search <dialog>, shortcuts incl. hidden `g p`, PWA kill-switch, StatiCrypt template (restyle it too), self-hosted DooDoo Text font, dark/light themes, Korean UI copy.
+- User refs (craft bar, not world): Vercel / Linear, and developer personal blogs (Josh Comeau, Lee Robinson, Dan Abramov). User wants "모던 + 개발자 느낌".
 - Build path: code-led (no image generation).
 
-## Confirmed decisions
-- 글 끝 다음 행동은 **관련 글(주제 기반) 2~3편 하나만**. 본문 내 관련 포스트 목록, 시리즈 박스 중복, 시간순 PREV/NEXT, FEATURED TAGS, **공유 버튼 제거**.
-- **PWA 제거**: service worker, offline page, manifest, SW snackbar 제거 (기존 설치 사용자를 위해 SW unregister/kill-switch 처리).
-- 본문 폰트 **Pretendard**(서브셋, 자체 호스팅 또는 jsDelivr 고정 버전). 모노는 코드·작은 라벨 전용.
-- 다크/라이트 테마 유지. UI 문구 한국어 통일. ko/en/ja About 유지. Jekyll + GitHub Pages 유지.
-- 노선색 9개(카테고리): 빌드에서 양 테마 대비(텍스트로 쓰지 않음, 비텍스트 3:1 이상) 기준으로 정하고 시안으로 확인받는다.
-- Anti-goals: 터미널 코스튬(트래픽라이트, $ whoami, git log, 블링크 커서), 틀에 박힌 템플릿(Medium/velog 카드 목록), side-tab 스트라이프, 보라 accent, 바운스 이징.
-
-## Must carry from harden/audit (structural, re-implement in new markup)
-- 검색: `<dialog>` + showModal(포커스 트랩, 닫힘 시 Tab 불가, 닫으면 포커스 복귀), 닫기 버튼 ≥24px.
-- 모바일 메뉴 닫힘 상태 inert.
-- 단축키 가드(isPageTarget) 유지, 넘치는 표·pre region 처리(initScrollRegions) 유지.
-- 헤딩 계층 순차(404 h1 포함), 텍스트 ≥12px, 대비 AA(텍스트 4.5:1), accent 위 텍스트는 --text-on-accent.
-- reduced-motion: 전역 0.01ms kill 대신 의도된 대안.
-- 태그 id는 한글 태그도 비지 않게(slugify가 한글을 지우는 문제 대비).
-- 시리즈 없는 글: 노선 띠 없이 카테고리 표시만, 레이아웃 무너지지 않음. 노선 길이 2~15+역.
+## Constraints / anti-goals
+- Anti: print-timetable look (rails as railway lines, running-head bands, ruled print cards), terminal costume (traffic lights, $ prompts, blinking cursor), cookie-cutter card feed, purple-gradient AI look, heavy glow/glassmorphism, neon.
+- Must keep: light AND dark (dark-first feel, OS default + toggle), AA contrast, ≥12px, reduced-motion respected, no page-level overflow at 320px, reading column ~68ch/17px.
 
 ## Direction contract
-THESIS: 블로그 전체를 한 권의 인쇄 시각표처럼 읽는다 — 시리즈는 노선, 글은 정차역, 카테고리는 노선색. 개발 블로그의 기본값(터미널 코스튬, 썸네일 카드 피드)을 거부하고, 지식의 구조 자체를 탐색 장치로 쓴다.
-OWN-WORLD: 시각표 책자의 종이 흰 바탕(라이트)과 야간 운행표의 깊은 잉크 바탕(다크), 검은 잉크 텍스트, 가는 괘선과 굵은 머리 괘선, tabular figures. 노선색 9개는 띠·정차역 점·노선 마크에만 쓰고 본문·배경은 중립. 노선 다이어그램(세로 선 + 원형 역, 현재 역 채움)이 유일한 시그니처. Pretendard 본문, 모노는 날짜·역 번호·코드.
-STORY: 독자는 도착하자마자 이 글이 어느 노선의 몇 번째 역인지 안다 → 막힘 없이 본문을 읽는다 → 표와 코드는 운행표처럼 정확하게 읽힌다 → 끝에서 같은 주제의 관련 글 2~3편으로 갈아탄다. 홈과 아카이브에서는 노선 색인과 운행표로 다시 찾는다.
-FIRST VIEWPORT: 포스트 — 상단 얇은 내비, 그 아래 전폭 러닝헤드 띠 `PostgreSQL 마스터 선 · 9역 중 3`(노선색 굵은 선). 왼쪽 여백(데스크톱)에 세로 노선과 정차역 9개, 현재 역 채움·역명 툴팁/라벨. 가운데 제목·리드·메타(날짜·읽는 시간·카테고리 노선 마크)와 본문 칼럼(약 68자, 17px, 1.8). 오른쪽 목차. 모바일은 노선이 러닝헤드 아래 가로 띠로 접힘. 홈 — 이름과 한 줄 소개(작게), 그 아래 노선 색인(시리즈별 노선색·역 수·최신 역)이 첫 화면의 주인, 이어서 최신 글 운행표 행.
-FORM: 인쇄 철도 시각표(운행표 + 역 색인), grounded list position 6. seed:e83d33dfd6f3ba79
+THESIS: 블로그는 내 지식의 변경 기록(changelog)이다 — 글은 날짜가 찍힌 릴리스 항목, 시리즈는 릴리스 라인, 세로 날짜 레일이 탐색 축. 인쇄 시각표·카드 피드·터미널 코스튬을 거부하고, Linear/Vercel 변경 기록 페이지의 정밀함으로 기술 글을 담는다.
+OWN-WORLD: 다크 우선 — 거의 검정에 가까운 중성 바탕(#08090a 계열)과 밝은 중성(#fafafa 계열) 라이트, 본문 거의 흰색/거의 검정, 보조 텍스트 차분한 회색, 강조색은 하나(차가운 파랑-인디고 계열)를 링크·포커스·현재 위치에만 아껴 씀. 1px 헤어라인 경계, 다크에서만 아주 미세한 상단 하이라이트 그라디언트 테두리(유리·네온 금지). 제목은 DooDoo Text를 굵고 자간 좁게, 날짜·버전 태그·코드는 JetBrains Mono. 카테고리 색은 태그 앞 6px 점으로만 남는다. 시그니처: 세로 날짜 레일 + 버전 태그 칩("PostgreSQL 마스터 · #4/9").
+STORY: 독자는 글 머리에서 날짜와 "어느 릴리스 라인의 몇 번째 항목인지"를 한눈에 안다 → 차분한 본문 칼럼을 막힘 없이 읽는다 → 코드·표는 선명하고 정밀하다 → 끝에서 관련 항목으로 이어간다. 홈과 아카이브는 날짜 레일 위의 변경 기록 피드로 다시 찾는다.
+FIRST VIEWPORT: 포스트 — 얇은 상단 바(워드마크, 내비, `/` 검색 버튼, 테마), 그 아래 모노 날짜 + 버전 태그 칩 + 읽기 시간, 크고 자간 좁은 제목, 리드, 본문 칼럼(~68ch); 데스크톱 오른쪽에 목차, 같은 라인의 다른 항목은 제목 위 칩/작은 항목 목록으로(레일식 철도선 금지). 홈 — 이름과 한 줄 소개는 작게, 첫 화면의 주인은 세로 날짜 레일 위 최신 항목 피드(날짜 · 태그 칩 · 제목 · 요약), 그 위/옆에 릴리스 라인(시리즈) 색인.
+FORM: 릴리스 노트(Changelog), 자체 후보 1순위(사용자가 배정 카드 대신 선택한 IMPECCABLE'S PICK). seed:b2667fbfef79ab64
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
 
-## Open decisions (builder must not invent)
-- 노선색 9개 실제 값 → 시안으로 사용자 확인.
+## Open decisions
+- 정확한 강조색 값과 다크/라이트 중성 램프 → 1단계 시안으로 사용자 확인.

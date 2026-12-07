@@ -314,7 +314,7 @@
         var container = document.querySelector('.post-container');
         if (!container) return;
 
-        // 시각표의 주기(注記)처럼: 라벨 텍스트만, 글리프 아이콘 없음
+        // 라벨 텍스트만, 글리프 아이콘 없음
         var CALLOUT_TYPES = {
             NOTE:      { label: '참고' },
             TIP:       { label: '팁' },
@@ -431,6 +431,8 @@
             });
         }
         updateScrollRegions();
+        // web fonts (JetBrains Mono for code) change widths after first layout: measure again
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateScrollRegions);
         var regionTimer;
         window.addEventListener('resize', function() {
             clearTimeout(regionTimer);
@@ -438,7 +440,7 @@
         });
     }
 
-    /* --- Timetable numerals ---
+    /* --- Table numerals ---
        Cells that are pure figures (12, 1.5 ms, 30%, O(1) excluded) are set
        right-aligned with tabular figures; a column whose body cells are all
        figures gets a right-aligned header too. */
@@ -465,24 +467,41 @@
         });
     }
 
-    /* --- Route strip (mobile): keep the current stop in view --- */
-    function initRouteStrip() {
-        var stops = document.querySelector('.tt-route .tt-route__stops');
-        if (!stops) return;
-        var current = stops.querySelector('.is-current');
-        // edge cue: mark which side still hides stops (CSS fades only that edge)
+    /* --- Same-line chip strip (under 1200px): keep the current entry in view --- */
+    function initSameLineStrip() {
+        // the list scrolls sideways under 1200px and vertically above it (its title stays outside)
+        var strip = document.querySelector('.tt-sameline__list');
+        if (!strip) return;
+        var current = strip.querySelector('.is-current');
+        // edge cue: mark which side still hides entries (CSS fades only that edge)
         function updateEdges() {
-            var max = stops.scrollWidth - stops.clientWidth;
-            stops.classList.toggle('can-scroll-start', max > 1 && stops.scrollLeft > 1);
-            stops.classList.toggle('can-scroll-end', max > 1 && stops.scrollLeft < max - 1);
+            var max = strip.scrollWidth - strip.clientWidth;
+            strip.classList.toggle('can-scroll-start', max > 1 && strip.scrollLeft > 1);
+            strip.classList.toggle('can-scroll-end', max > 1 && strip.scrollLeft < max - 1);
+            var maxV = strip.scrollHeight - strip.clientHeight;
+            strip.classList.toggle('can-scroll-up', maxV > 2 && strip.scrollTop > 2);
+            strip.classList.toggle('can-scroll-down', maxV > 2 && strip.scrollTop < maxV - 2);
         }
-        if (current && stops.scrollWidth > stops.clientWidth) {
-            stops.scrollLeft = current.offsetLeft - (stops.clientWidth - current.offsetWidth) / 2;
+        function revealCurrent() {
+            if (!current) return;
+            if (strip.scrollWidth > strip.clientWidth) {
+                strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+            }
+            if (strip.scrollHeight > strip.clientHeight) {
+                // only when the current entry is clipped (or under the 48px fade)
+                var c = current.getBoundingClientRect(), r = strip.getBoundingClientRect();
+                if (c.bottom > r.bottom - 48 || c.top < r.top) strip.scrollTop += c.top - r.top - (strip.clientHeight - c.height) / 2;
+            }
         }
+        revealCurrent();
         updateEdges();
-        stops.addEventListener('scroll', updateEdges, { passive: true });
+        // web fonts change line wraps (and so the list height) after first layout
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { revealCurrent(); updateEdges(); });
+        strip.addEventListener('scroll', updateEdges, { passive: true });
         window.addEventListener('resize', updateEdges);
     }
+
+
 
     /* ========================================
        Site chrome (moved from nav.html / footer.html inline scripts)
@@ -738,7 +757,7 @@
                 return;
             }
             if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-                var link = document.querySelector('.tt-route a[rel="' + (e.key === 'ArrowLeft' ? 'prev' : 'next') + '"]');
+                var link = document.querySelector('.tt-sameline a[rel="' + (e.key === 'ArrowLeft' ? 'prev' : 'next') + '"]');
                 if (link) window.location.href = link.href;
             }
         });
@@ -818,7 +837,7 @@
         var bar = document.querySelector('[data-archive-filter]');
         if (!bar) return;
         var status = document.querySelector('[data-archive-status]');
-        var rows = document.querySelectorAll('.tt-month .tt-row[data-cat]');
+        var rows = document.querySelectorAll('.tt-month li[data-cat]');
         var months = document.querySelectorAll('[data-month]');
         bar.hidden = false;
         bar.addEventListener('click', function(e) {
@@ -833,7 +852,7 @@
                 if (on) shown++;
             });
             months.forEach(function(m) {
-                var n = m.querySelectorAll('.tt-row:not([hidden])').length;
+                var n = m.querySelectorAll('li[data-cat]:not([hidden])').length;
                 m.hidden = n === 0;
                 var c = m.querySelector('[data-month-count]');
                 if (c) c.textContent = n;
@@ -873,7 +892,7 @@
         initCopyButtons();
         initLazyImages();
         initTableNumerals();
-        initRouteStrip();
+        initSameLineStrip();
         initScrollRegions();
         initCallouts();
 

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  StatiCrypt 3.5.4 password template, restyled for the 시각표 world (DESIGN.md).
+  StatiCrypt 3.5.4 password template, restyled for the 릴리스 노트 (changelog) world (DESIGN.md).
   Used by scripts/encrypt-pages.sh via `-t`. Lives in scripts/ so Jekyll never touches it.
   Decryption logic below is the stock 3.5.4 script; only markup, copy and styles differ.
   Placeholders (StatiCrypt's template_* / js_* names) are filled from the CLI flags in encrypt-pages.sh.
@@ -11,8 +11,8 @@
         <title>/*[|template_title|]*/0 | DooDoo IT Blog</title>
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <meta name="robots" content="noindex" />
-        <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)" />
-        <meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)" />
+        <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)" />
         <link rel="shortcut icon" href="/img/favicon.ico" />
         <link rel="preload" href="/assets/fonts/doodoo-text-ksx.woff2" as="font" type="font/woff2" crossorigin />
 
@@ -44,43 +44,49 @@
             /* tokens = DESIGN.md / _variables.scss */
             :root {
                 color-scheme: light;
-                --ground: #fafaf8;
-                --ink: #1b1b1a;
-                --ink-2: #45453f;
-                --ink-muted: #666660;
-                --rule: #d5d5cf;
-                --rule-heavy: #1b1b1a;
-                --accent: #1d4f9c;
-                --accent-hover: #153a75;
+                --ground: #fafafa;
+                --surface: #f4f4f5;
+                --ink: #0b0c0e;
+                --ink-2: #3d4049;
+                --ink-muted: #62666f;
+                --rule: #e4e4e7;
+                --rule-strong: #c7c8ce;
+                --raise-top: #e4e4e7;
+                --accent: #3150d4;
+                --accent-hover: #2340b4;
                 --text-on-accent: #ffffff;
-                --notice-warn: #8f3a12;
+                --notice-warn: #9a3d10;
                 --gutter: 24px;
             }
             :root[data-theme="dark"] {
                 color-scheme: dark;
-                --ground: #121519;
-                --ink: #e8e5de;
-                --ink-2: #c2beb5;
-                --ink-muted: #9d998f;
-                --rule: #2e343d;
-                --rule-heavy: #e8e5de;
-                --accent: #8fb3f5;
-                --accent-hover: #b5cdfa;
-                --text-on-accent: #0d1014;
+                --ground: #08090a;
+                --surface: #0f1012;
+                --ink: #ededef;
+                --ink-2: #b4b6bd;
+                --ink-muted: #8b8f99;
+                --rule: #202125;
+                --rule-strong: #34363c;
+                --raise-top: rgba(255, 255, 255, 0.16);
+                --accent: #8ea6ff;
+                --accent-hover: #b3c3ff;
+                --text-on-accent: #08090a;
                 --notice-warn: #f0a47c;
             }
             @media (prefers-color-scheme: dark) {
                 :root:not([data-theme]) {
                     color-scheme: dark;
-                    --ground: #121519;
-                    --ink: #e8e5de;
-                    --ink-2: #c2beb5;
-                    --ink-muted: #9d998f;
-                    --rule: #2e343d;
-                    --rule-heavy: #e8e5de;
-                    --accent: #8fb3f5;
-                    --accent-hover: #b5cdfa;
-                    --text-on-accent: #0d1014;
+                    --ground: #08090a;
+                    --surface: #0f1012;
+                    --ink: #ededef;
+                    --ink-2: #b4b6bd;
+                    --ink-muted: #8b8f99;
+                    --rule: #202125;
+                    --rule-strong: #34363c;
+                    --raise-top: rgba(255, 255, 255, 0.16);
+                    --accent: #8ea6ff;
+                    --accent-hover: #b3c3ff;
+                    --text-on-accent: #08090a;
                     --notice-warn: #f0a47c;
                 }
             }
@@ -124,31 +130,17 @@
                 align-items: center;
                 min-height: 44px;
                 color: var(--ink);
-                font-size: 16px;
-                font-weight: 800;
+                font-size: 15px;
+                font-weight: 760;
+                letter-spacing: -0.025em;
                 text-decoration: none;
             }
             .lock-nav__mark:hover { color: var(--ink); text-decoration: underline; }
 
-            /* running head — no line, so the heavy rule stands in (var(--line-none)) */
-            .lock-runhead {
-                border-top: 6px solid var(--rule-heavy);
-                border-bottom: 1px solid var(--rule);
-            }
-            .lock-runhead p {
-                max-width: 1320px;
-                margin: 0 auto;
-                padding: 9px var(--gutter);
-                font-size: 14px;
-                line-height: 1.5;
-                color: var(--ink-2);
-            }
-            .lock-runhead strong { color: var(--ink); font-weight: 700; }
-
             .lock-page {
                 max-width: calc(480px + 2 * var(--gutter));
                 margin: 0 auto;
-                padding: 48px var(--gutter) 96px;
+                padding: 64px var(--gutter) 112px;
             }
 
             .lock-head {
@@ -158,10 +150,10 @@
             }
             .lock-head h1 {
                 margin: 0;
-                font-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
-                font-weight: 750;
-                line-height: 1.35;
-                letter-spacing: -0.02em;
+                font-size: clamp(2rem, 1.5rem + 1.6vw, 2.75rem);
+                font-weight: 760;
+                line-height: 1.2;
+                letter-spacing: -0.035em;
             }
             .lock-head p {
                 margin: 12px 0 0;
@@ -170,27 +162,32 @@
                 color: var(--ink-2);
             }
 
-            /* the form: ruled box, heavy head rule (like callouts / code) */
+            /* the form: a raised box (like code / callouts) — hairline frame, top edge lifted in dark */
             .lock-form {
                 margin: 0;
                 padding: 24px;
-                border: 1px solid var(--rule);
-                border-top: 2px solid var(--rule-heavy);
+                border: 1px solid transparent;
+                border-radius: 10px;
+                background:
+                    linear-gradient(var(--surface), var(--surface)) padding-box,
+                    linear-gradient(to bottom, var(--raise-top), var(--rule) 24px) border-box;
             }
 
             .lock-label {
                 display: block;
                 margin-bottom: 8px;
-                font-size: 15px;
-                font-weight: 700;
+                font-size: 14px;
+                font-weight: 650;
             }
 
             .lock-field {
                 display: flex;
                 align-items: stretch;
                 height: 46px;
-                border: 1px solid var(--rule-heavy);
+                border: 1px solid var(--rule-strong);
+                border-radius: 6px;
                 background: var(--ground);
+                overflow: hidden;
             }
             .lock-field:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
             .lock-field.is-invalid { border-color: var(--notice-warn); }
@@ -260,15 +257,15 @@
                 margin-top: 16px;
                 padding: 0 16px;
                 border: 0;
-                border-radius: 3px;
-                background: var(--accent);
-                color: var(--text-on-accent);
+                border-radius: 6px;
+                background: var(--ink);
+                color: var(--ground);
                 font: inherit;
-                font-size: 16px;
-                font-weight: 700;
+                font-size: 15px;
+                font-weight: 650;
                 cursor: pointer;
             }
-            .lock-submit:hover { background: var(--accent-hover); }
+            .lock-submit:hover { background: var(--ink-2); }
             .lock-submit[aria-busy="true"] { cursor: progress; }
 
             .lock-back {
@@ -300,9 +297,6 @@
                 <a class="lock-nav__mark" href="/">DooDoo IT Blog</a>
             </div>
         </header>
-        <div class="lock-runhead">
-            <p><strong>비공개 역</strong> · 비밀번호가 있어야 서는 역</p>
-        </div>
 
         <div id="staticrypt_loading" class="lock-status" role="status">확인하는 중…</div>
         <noscript><style>#staticrypt_loading { display: none; }</style><p class="lock-status">이 페이지를 열려면 자바스크립트가 필요합니다.</p></noscript>

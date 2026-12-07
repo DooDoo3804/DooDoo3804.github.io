@@ -1,46 +1,53 @@
 ---
-title: 노선도
+title: 시리즈
 layout: default
-description: "주제별 연작(시리즈)을 노선으로 그린 전체 노선도입니다. 노선마다 정차역(글)을 순서대로 보여 줍니다."
+description: "주제별 시리즈와 그 항목을 순서대로 모았습니다. 시리즈마다 편수, 기간, 항목 목록을 보여 줍니다."
 no-catalog: true
 nav-order: 1
 ---
+{%- comment -%}
+  시리즈 = 릴리스 라인. Each series: a head (dot · name · 편수 · 기간 · 카테고리)
+  and its entries in series order (#k · 날짜 · 제목). The section id is the
+  anchor the version-tag chips link to (anchor-id.html prefix="series").
+{%- endcomment -%}
 {%- assign series_names = site.posts | where_exp: "p", "p.series" | map: "series" | uniq | sort -%}
 <div class="tt-page tt-series">
   <header class="tt-pagehead">
-    <h1>노선도</h1>
-    <p class="tt-pagehead__lead">연작 하나가 노선 하나입니다. 노선 <span class="tt-num">{{ series_names.size }}</span>개, 정차역 <span class="tt-num">{{ site.posts | where_exp: "p", "p.series" | size }}</span>개를 처음 역부터 순서대로 그렸습니다.</p>
+    <h1>시리즈</h1>
+    <p class="tt-pagehead__lead">주제 하나를 여러 편으로 이어 쓴 기록입니다. 시리즈 <span class="tt-num">{{ series_names.size }}</span>개, 항목 <span class="tt-num">{{ site.posts | where_exp: "p", "p.series" | size }}</span>편을 첫 편부터 순서대로 모았습니다.</p>
   </header>
 
   {%- if series_names.size == 0 %}
-  <p class="tt-empty">아직 노선이 없습니다. 글 머리말에 <code>series: "이름"</code>을 넣으면 노선이 생깁니다.</p>
+  <p class="tt-empty">아직 시리즈가 없습니다. 글 머리말에 <code>series: "이름"</code>을 넣으면 시리즈가 생깁니다.</p>
   {%- endif %}
 
-  <div class="tt-series__grid">
   {%- for name in series_names %}
-    {%- include series-line.html name=name -%}
-    {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
-    {%- assign first_stop = series_stops | first -%}
-    {%- assign last_stop = series_stops | last -%}
-    {%- assign cat_name = series_line_cat -%}{%- include cat-meta.html -%}
-    <section class="tt-line-card" id="{{ sid | strip }}" aria-labelledby="{{ sid | strip }}-h" style="--line: var(--line-{{ series_line }}, var(--line-none))">
-      <div class="tt-line-card__head">
-        <h2 id="{{ sid | strip }}-h">{{ name }} 선</h2>
-        <p class="tt-line-card__meta"><span class="tt-num">{{ series_stops.size }}</span>역 · <span class="tt-num">{{ first_stop.date | date: "%Y.%m" }}</span>–<span class="tt-num">{{ last_stop.date | date: "%Y.%m" }}</span>{% if series_line_cat != "" %} · <span class="tt-line-card__cat" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</span>{% endif %}</p>
-      </div>
-      <ol class="tt-route__stops tt-route--full">
-        {%- for p in series_stops %}
-        <li class="tt-stop">
-          <a href="{{ p.url | relative_url }}">
-            <span class="tt-stop__dot" aria-hidden="true"></span>
-            <span class="tt-stop__no tt-num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
-            <span class="tt-stop__name">{{ p.title }}</span>
-            <time class="tt-stop__date tt-num" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%Y-%m-%d" }}</time>
-          </a>
-        </li>
-        {%- endfor %}
-      </ol>
-    </section>
+  {%- include series-meta.html name=name -%}
+  {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
+  {%- assign first_entry = series_entries | first -%}
+  {%- assign last_entry = series_entries | last -%}
+  {%- assign cat_name = series_cat -%}{%- include cat-meta.html -%}
+  <section class="tt-release" id="{{ sid | strip }}" aria-labelledby="{{ sid | strip }}-h" style="--dot: var(--cat-{{ series_dot }}, var(--cat-none))">
+    <div class="tt-release__head">
+      <h2 id="{{ sid | strip }}-h"><span class="tt-dot" aria-hidden="true"></span>{{ name }}</h2>
+      <p class="tt-release__meta">
+        <span><span class="tt-num">{{ series_entries.size }}</span>편</span>
+        {%- assign first_ym = first_entry.date | date: "%Y.%m" -%}{%- assign last_ym = last_entry.date | date: "%Y.%m" %}
+        <span class="tt-num"><time datetime="{{ first_entry.date | date: '%Y-%m-%d' }}">{{ first_ym }}</time>{% if last_ym != first_ym %}–<time datetime="{{ last_entry.date | date: '%Y-%m-%d' }}">{{ last_ym }}</time>{% endif %}</span>
+        {%- if series_cat != "" %}
+        <span>{{ display_name }}</span>
+        {%- endif %}
+      </p>
+    </div>
+    <ol class="tt-release__list">
+      {%- for p in series_entries %}
+      <li class="tt-release__item">
+        <span class="tt-release__no tt-num">#{{ forloop.index }}</span>
+        <time class="tt-release__date tt-num" datetime="{{ p.date | date_to_xmlschema }}">{{ p.date | date: "%Y-%m-%d" }}</time>
+        <a class="tt-release__title" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+      </li>
+      {%- endfor %}
+    </ol>
+  </section>
   {%- endfor %}
-  </div>
 </div>

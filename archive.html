@@ -1,7 +1,7 @@
 ---
 title: 아카이브
 layout: default
-description: "DooDoo IT Blog의 모든 글을 월별 운행표로 정리했습니다. 카테고리로 걸러 볼 수 있습니다."
+description: "DooDoo IT Blog의 모든 글을 월별 기록으로 정리했습니다. 카테고리로 걸러 볼 수 있습니다."
 no-catalog: true
 nav-order: 2
 ---
@@ -9,7 +9,7 @@ nav-order: 2
 <div class="tt-page tt-archive">
   <header class="tt-pagehead">
     <h1>아카이브</h1>
-    <p class="tt-pagehead__lead">글 <span class="tt-num">{{ site.posts.size }}</span>편을 월별 운행표로 정리했습니다.</p>
+    <p class="tt-pagehead__lead">글 <span class="tt-num">{{ site.posts.size }}</span>편을 월별 기록으로 정리했습니다.</p>
   </header>
 
   <div class="tt-filter" role="group" aria-label="카테고리로 거르기" data-archive-filter hidden>
@@ -18,13 +18,14 @@ nav-order: 2
     {%- assign cat_posts = site.categories[cat_name] -%}
     {%- if cat_posts.size > 0 -%}
     {%- include cat-meta.html -%}
-    <button type="button" class="tt-chip" data-cat="{{ cat_name }}" aria-pressed="false" style="--line: var(--line-{{ cat_name }})"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></button>
+    <button type="button" class="tt-chip" data-cat="{{ cat_name }}" aria-pressed="false" style="--dot: var(--cat-{{ cat_name }})"><span class="tt-dot" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></button>
     {%- endif -%}
     {%- endfor %}
   </div>
   <p class="tt-filter__status sr-only" aria-live="polite" data-archive-status></p>
 
-  {%- assign by_month = site.posts | group_by_exp: "post", "post.date | date: '%Y-%m'" %}
+  {%- include sorted-posts.html -%}
+  {%- assign by_month = sorted_posts | group_by_exp: "post", "post.date | date: '%Y-%m'" %}
   {%- for month in by_month %}
   {%- assign ym = month.name | split: "-" %}
   <section class="tt-month" aria-labelledby="m-{{ month.name }}" data-month>
@@ -32,17 +33,16 @@ nav-order: 2
       <h2 id="m-{{ month.name }}"><span class="tt-num">{{ ym[0] }}</span>년 <span class="tt-num">{{ ym[1] | plus: 0 }}</span>월</h2>
       <p class="tt-sectionhead__aside"><span class="tt-num" data-month-count>{{ month.items | size }}</span>편</p>
     </div>
-    <ol class="tt-rows">
+    <ol class="tt-feed tt-feed--compact">
       {%- for post in month.items %}
       {%- assign p_cat = post.categories | first | downcase %}
-      {%- include post-line.html post=post %}
-      <li class="tt-row" data-cat="{{ p_cat }}" style="--line: var(--line-{{ post_line }}, var(--line-none))">
-        <span class="tt-linemark" aria-hidden="true"></span>
-        <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        <span class="tt-row__sub">
-          <time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-          <span class="tt-row__meta">{% if post.series %}{{ post.series }} 선{% else %}{% assign cat_name = p_cat %}{% include cat-meta.html %}{{ display_name }}{% endif %}</span>
-        </span>
+      {%- include post-dot.html post=post %}
+      <li class="tt-entry" data-cat="{{ p_cat }}" style="--dot: var(--cat-{{ post_dot }}, var(--cat-none))">
+        <p class="tt-entry__when"><time class="tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></p>
+        <div class="tt-entry__body">
+          <a class="tt-entry__link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+          <p class="tt-entry__meta">{% if post.series %}{{ post.series }}{% else %}{% assign cat_name = p_cat %}{% include cat-meta.html %}{{ display_name }}{% endif %}</p>
+        </div>
       </li>
       {%- endfor %}
     </ol>

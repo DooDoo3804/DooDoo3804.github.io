@@ -1,12 +1,12 @@
 ---
 title: 태그
 layout: default
-description: "모든 태그를 역 색인처럼 가나다·알파벳 순으로 모았습니다. 태그를 고르면 해당 글 목록이 열립니다."
+description: "모든 태그를 가나다·알파벳 순으로 모았습니다. 태그를 고르면 해당 글 목록이 열립니다."
 no-catalog: true
 nav-order: 4
 ---
 {%- comment -%}
-  역 색인. Case variants ("Spring"/"spring") merge into one station, keyed by
+  태그 색인. Case variants ("Spring"/"spring") merge into one entry, keyed by
   the lower-cased name — the same key anchor-id.html uses, so every
   /tags/#tag-… link on the site lands on exactly one section.
   Sort key "group!name!low!Name": "!" (0x21) separates fields and spaces in the
@@ -19,7 +19,7 @@ nav-order: 4
 {%- assign cho_first = "가,까,나,다,따,라,마,바,빠,사,싸,아,자,짜,차,카,타,파,하" | split: "," -%}
 {%- assign cho_label = "ㄱ,ㄱ,ㄴ,ㄷ,ㄷ,ㄹ,ㅁ,ㅂ,ㅂ,ㅅ,ㅅ,ㅇ,ㅈ,ㅈ,ㅊ,ㅋ,ㅌ,ㅍ,ㅎ" | split: "," -%}
 {%- assign seen = "" | split: "" -%}
-{%- capture station_keys -%}
+{%- capture tag_sort_keys -%}
   {%- for t in site.tags -%}
     {%- assign low = t[0] | downcase -%}
     {%- if seen contains low -%}{%- continue -%}{%- endif -%}
@@ -35,19 +35,19 @@ nav-order: 4
     {{ grp }}!{{ low | replace: " ", '"' }}!{{ low }}!{{ t[0] }}|||
   {%- endfor -%}
 {%- endcapture -%}
-{%- assign stations = station_keys | split: "|||" | sort -%}
+{%- assign tag_keys = tag_sort_keys | split: "|||" | sort -%}
 
 <div class="tt-page tt-tags">
   <header class="tt-pagehead">
     <h1>태그</h1>
-    <p class="tt-pagehead__lead">태그 <span class="tt-num">{{ seen.size }}</span>개를 역 색인처럼 모았습니다. 태그를 고르면 해당 글 목록이 열립니다.</p>
+    <p class="tt-pagehead__lead">태그 <span class="tt-num">{{ seen.size }}</span>개를 가나다·알파벳 순으로 모았습니다. 태그를 고르면 해당 글 목록이 열립니다.</p>
   </header>
 
   {%- comment -%} group jump bar {%- endcomment -%}
   {%- assign prev_grp = "" -%}
   <nav class="tt-index" aria-label="색인 바로가기">
     <ul>
-    {%- for st in stations -%}
+    {%- for st in tag_keys -%}
       {%- assign g = st | split: "!" | first -%}
       {%- if g != prev_grp -%}
         {%- assign g_label = g | split: "~" | last -%}
@@ -59,9 +59,9 @@ nav-order: 4
     </ul>
   </nav>
 
-  <div class="tt-stations">
+  <div class="tt-tagindex">
   {%- assign prev_grp = "" -%}
-  {%- for st in stations -%}
+  {%- for st in tag_keys -%}
     {%- assign parts = st | split: "!" -%}
     {%- assign g = parts[0] -%}
     {%- assign low = parts[2] -%}
@@ -69,9 +69,9 @@ nav-order: 4
       {%- unless forloop.first %}</ul></section>{% endunless -%}
       {%- assign g_label = g | split: "~" | last -%}
       {%- capture gid -%}{% include anchor-id.html prefix="idx" name=g_label %}{%- endcapture %}
-    <section class="tt-stations__group" aria-labelledby="{{ gid | strip }}">
-      <h2 class="tt-stations__letter" id="{{ gid | strip }}">{{ g_label }}</h2>
-      <ul class="tt-stations__list">
+    <section class="tt-tagindex__group" aria-labelledby="{{ gid | strip }}">
+      <h2 class="tt-tagindex__letter" id="{{ gid | strip }}">{{ g_label }}</h2>
+      <ul class="tt-tagindex__list">
       {%- assign prev_grp = g -%}
     {%- endif -%}
     {%- assign t_count = 0 -%}{%- assign t_name = parts[3] -%}
@@ -86,7 +86,7 @@ nav-order: 4
   </div>
 
   <div class="tags-detail" id="tags-detail">
-  {%- for st in stations -%}
+  {%- for st in tag_keys -%}
     {%- assign parts = st | split: "!" -%}
     {%- assign low = parts[2] -%}
     {%- assign t_posts = "" | split: "" -%}
@@ -100,9 +100,9 @@ nav-order: 4
       </div>
       <ol class="tt-rows">
         {%- for post in t_posts %}
-        {%- include post-line.html post=post %}
-        <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
-          <span class="tt-linemark" aria-hidden="true"></span>
+        {%- include post-dot.html post=post %}
+        <li class="tt-row" style="--dot: var(--cat-{{ post_dot }}, var(--cat-none))">
+          <span class="tt-dot" aria-hidden="true"></span>
           <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
           <span class="tt-row__sub"><time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></span>
         </li>
@@ -162,7 +162,7 @@ nav-order: 4
     document.querySelectorAll('.tags-detail__close').forEach(function(btn) {
         btn.addEventListener('click', function() {
             var id = this.closest('.tags-detail__section').id;
-            var back = document.querySelector('.tag-pill[href="#' + id + '"]') || document.querySelector('.tt-stations');
+            var back = document.querySelector('.tag-pill[href="#' + id + '"]') || document.querySelector('.tt-tagindex');
             closeAll();
             if (!back.matches('a')) back.setAttribute('tabindex', '-1');
             back.focus({ preventScroll: true });

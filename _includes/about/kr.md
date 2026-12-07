@@ -1,6 +1,6 @@
 <p class="tt-about__intro"><strong>김도윤(DoYoon Kim)</strong>, 백엔드 개발자입니다. Spring Boot와 JVM, PostgreSQL 내부 구조를 공부하고, 공부한 내용을 주제별 연작으로 이 블로그에 정리합니다.</p>
 
-{% include about-lines.html lang="kr" title="대표 노선" unit="역" latest="최신 역" %}
+{% include about-lines.html lang="kr" title="대표 시리즈" unit="편" latest="최근 항목" %}
 
 <section class="tt-about__block" aria-labelledby="about-stack-kr">
 <h2 id="about-stack-kr">기술 스택</h2>

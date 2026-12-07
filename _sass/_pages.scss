@@ -1,189 +1,298 @@
 /* ========================================
    Pages — home, archive, tags, categories, series, about, projects, 404.
-   All read as parts of one printed timetable: section heads with heavy rules,
-   hairline rows, mono figures, line colours only as marks.
+   One changelog language: hairline section heads, dated rows, mono figures,
+   category colour only as 6px dots.
    ======================================== */
 
 .tt-empty { color: var(--ink-2); }
 
-/* Buttons (404 actions) */
+/* Buttons (404 actions) — neutral ink fill; the accent stays on the focus ring */
 .tt-button {
     display: inline-flex;
     align-items: center;
     min-height: 40px;
     padding: 0 16px;
-    border: 1px solid var(--accent);
+    border: 1px solid var(--ink);
     border-radius: var(--radius-md);
-    background: var(--accent);
-    color: var(--text-on-accent);
-    font-weight: 700;
+    background: var(--ink);
+    color: var(--ground);
+    font-weight: 650;
     text-decoration: none;
 }
 
-.tt-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); color: var(--text-on-accent); }
+.tt-button:hover { background: var(--ink-2); border-color: var(--ink-2); color: var(--ground); }
 
 .tt-button--quiet {
     background: var(--ground);
-    border-color: var(--rule-heavy);
+    border-color: var(--rule-strong);
     color: var(--ink);
 }
 
-.tt-button--quiet:hover { background: var(--surface); border-color: var(--rule-heavy); color: var(--ink); }
+.tt-button--quiet:hover { background: var(--surface); border-color: var(--rule-strong); color: var(--ink); }
 
 /* ========================================
-   Home
+   Home — 변경 기록 feed on a vertical date rail,
+   series index + categories beside it (after it on phones)
    ======================================== */
 .tt-home__intro {
-    padding: 40px 0 28px;
+    padding: 48px 0 36px;
 }
 
 .tt-home__name {
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
+    font-size: 24px;
+    font-weight: 760;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
 }
 
 .tt-home__lede {
     max-width: 60ch;
     margin: 6px 0 0;
-    color: var(--ink-2);
-    font-size: 16px;
+    color: var(--ink-muted);
+    font-size: 15px;
 }
 
-.tt-home__lede strong { color: var(--ink); }
+.tt-home__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 64px;
+}
 
-/* 노선 색인 — each series drawn as a short line with its real stops */
-.tt-lines__list {
+@media (min-width: 1024px) {
+    .tt-home__grid {
+        grid-template-columns: minmax(0, 1fr) 272px;
+        column-gap: 72px;
+        align-items: start;
+    }
+
+    .tt-home__grid--solo { grid-template-columns: minmax(0, 1fr); }
+
+    .tt-home__side {
+        position: sticky;
+        top: calc(var(--nav-height) + 32px);
+    }
+}
+
+/* --- Feed: date column · rail (hairline + node) · entry --- */
+.tt-feed {
+    --rail-x: 132px;      /* where the rail runs */
+    --node-y: 34px;       /* node centre from the entry top: on the date line */
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.tt-line {
-    display: grid;
-    grid-template-columns: minmax(150px, 220px) 44px 168px minmax(0, 1fr) 92px;
-    grid-template-areas: "name count track latest date";
-    align-items: center;
-    column-gap: 16px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--rule);
-}
-
-.tt-line__name {
-    grid-area: name;
-    color: var(--ink);
-    font-weight: 700;
-    text-decoration: none;
-    word-break: keep-all;
-}
-
-.tt-line__name:hover { color: var(--accent); text-decoration: underline; }
-
-.tt-line__count {
-    grid-area: count;
-    color: var(--ink-muted);
-    font-size: 13px;
-    text-align: right;
-}
-
-/* the line itself: a bar in the line colour with one dot per stop, latest filled */
-.tt-line__track {
-    grid-area: track;
+.tt-entry {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 16px;
+    display: grid;
+    grid-template-columns: calc(var(--rail-x) - 28px) minmax(0, 1fr);
+    column-gap: 56px;
+    padding: 24px 0 28px;
 }
 
-.tt-line__track::before {
+/* rail segment: a continuous hairline through every entry, ending at the first and last node */
+.tt-entry::before {
     content: "";
     position: absolute;
-    left: 4px;
-    right: 4px;
-    top: 6px;
-    height: 4px;
-    border-radius: var(--radius-sm);
-    background: var(--line);
+    left: var(--rail-x);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--rule-strong);
 }
 
-.tt-line__track i {
-    position: relative;
-    width: 10px;
-    height: 10px;
-    border: 2px solid var(--line);
+/* first/last *visible* entry, so the archive filter (hidden rows) never leaves a stub */
+.tt-entry:nth-child(1 of :not([hidden]))::before { top: var(--node-y); }
+.tt-entry:nth-last-child(1 of :not([hidden]))::before { bottom: calc(100% - var(--node-y)); }
+
+/* node: a small ring on the rail, in the entry's category dot colour */
+.tt-entry::after {
+    content: "";
+    position: absolute;
+    left: calc(var(--rail-x) - 4px);
+    top: calc(var(--node-y) - 4.5px);
+    box-sizing: border-box;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--dot, var(--cat-none));
     border-radius: 50%;
     background: var(--ground);
 }
 
-.tt-line__track i.is-latest {
-    width: 14px;
-    height: 14px;
-    border-width: 3px;
-    background: var(--line);
-    box-shadow: 0 0 0 2px var(--ground);
+.tt-entry__when {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 2px;
+    margin: 0;
+    padding-top: 1px;
+    text-align: right;
 }
 
-.tt-line__latest {
+.tt-entry__when time {
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.tt-entry__time {
+    color: var(--ink-muted);
+    font-size: 12px;
+}
+
+.tt-entry__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 10px;
+}
+
+.tt-entry__title {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    word-break: keep-all;
+}
+
+.tt-entry__title a {
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.tt-entry__title a:hover,
+.tt-entry__title a:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+}
+
+.tt-entry__summary {
+    max-width: 62ch;
+    margin: 6px 0 0;
+    color: var(--ink-2);
+    font-size: 15px;
+    line-height: 1.65;
+    word-break: keep-all;
+}
+
+/* Compact rail (archive months): same rail, one-line entries — title + series/category */
+.tt-feed--compact { --node-y: 23px; }
+
+.tt-feed--compact .tt-entry { padding: 12px 0 14px; }
+
+.tt-entry__link {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-entry__link:hover,
+.tt-entry__link:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tt-entry__meta {
+    margin: 2px 0 0;
+    color: var(--ink-muted);
+    font-size: 13px;
+}
+
+/* phones: the rail moves to the left edge; date sits above the entry */
+@media (max-width: 639px) {
+    .tt-feed {
+        --rail-x: 4px;
+        --node-y: 33px;
+    }
+
+    .tt-entry {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 22px 0 22px 26px;
+        row-gap: 8px;
+    }
+
+    .tt-entry__when {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 10px;
+        text-align: left;
+    }
+
+    .tt-entry__title { font-size: 18px; }
+
+    .tt-feed--compact { --node-y: 21px; }
+
+    .tt-feed--compact .tt-entry { padding: 10px 0 12px 26px; row-gap: 2px; }
+}
+
+/* --- Series list (home side column, About) ---
+   dot · name · count, optional second row: latest date + title */
+.tt-serieslist {
+    list-style: none;
+    margin: 0;
+    padding: 6px 0 0;
+}
+
+.tt-serieslist__item {
+    display: grid;
+    grid-template-columns: 6px minmax(0, 1fr) auto;
+    grid-template-areas:
+        "dot name   count"
+        ".   latest latest";
+    column-gap: 10px;
+    align-items: baseline;
+    padding: 7px 0;
+}
+
+.tt-serieslist__item .tt-dot {
+    grid-area: dot;
+    position: relative;
+    top: -0.2em;
+}
+
+.tt-serieslist__name {
+    grid-area: name;
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-serieslist__name:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+
+.tt-serieslist__count {
+    grid-area: count;
+    color: var(--ink-muted);
+    font-size: 12px;
+}
+
+.tt-serieslist__latest {
     grid-area: latest;
     min-width: 0;
+    margin-top: 2px;
+    color: var(--ink-muted);
+    font-size: 13px;
 }
 
-.tt-line__latest a {
+.tt-serieslist__latest time { margin-right: 6px; }
+
+.tt-serieslist__latest a {
     color: var(--ink-2);
     text-decoration: none;
 }
 
-.tt-line__latest a:hover { color: var(--accent); text-decoration: underline; }
-
-.tt-line__date {
-    grid-area: date;
-    color: var(--ink-muted);
-    font-size: 13px;
-    text-align: right;
-}
-
-@media (max-width: 767px) {
-    .tt-line {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas:
-            "name  count"
-            "track track"
-            "latest date";
-        row-gap: 8px;
-    }
-
-    .tt-line__track { max-width: 100%; }
-}
-
-@media (max-width: 575px) {
-    .tt-line {
-        grid-template-areas:
-            "name  count"
-            "track track"
-            "latest latest"
-            "date  date";
-        row-gap: 6px;
-    }
-
-    .tt-line__date { text-align: left; }
-}
+.tt-serieslist__latest a:hover { color: var(--accent); text-decoration: underline; }
 
 /* Category chips */
-.tt-cats {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 10px 16px;
-    margin: 28px 0 48px;
-}
-
-.tt-cats__title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--ink-2);
-}
-
 .tt-cats__list {
     display: flex;
     flex-wrap: wrap;
@@ -193,10 +302,22 @@
     list-style: none;
 }
 
-.tt-categories .tt-cats { margin: 0 0 40px; }
+.tt-home .tt-cats { margin: 40px 0 0; }
+
+.tt-home .tt-cats__list {
+    padding-top: 14px;
+    gap: 6px;
+}
+
+.tt-home .tt-chip {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: 13px;
+}
+
+.tt-categories .tt-cats { margin: 0 0 48px; }
 
 /* Latest + pagination */
-.tt-latest { margin-top: 8px; }
 
 .tt-pager {
     display: flex;
@@ -204,7 +325,9 @@
     align-items: center;
     justify-content: center;
     gap: 8px 16px;
-    margin-top: 32px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
     font-size: 14px;
 }
 
@@ -227,20 +350,21 @@ span.tt-pager__step { color: var(--ink-muted); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
-    height: 36px;
+    min-width: 34px;
+    height: 34px;
     border: 1px solid var(--rule);
     border-radius: var(--radius-md);
     color: var(--ink-2);
+    font-size: 13px;
     text-decoration: none;
 }
 
-.tt-pager__pages a:hover { border-color: var(--rule-heavy); color: var(--ink); }
+.tt-pager__pages a:hover { border-color: var(--rule-strong); color: var(--ink); }
 
 .tt-pager__pages a[aria-current="page"] {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: var(--ground);
+    border-color: var(--accent);
+    color: var(--ink);
+    font-weight: 600;
 }
 
 /* ========================================
@@ -256,7 +380,7 @@ span.tt-pager__step { color: var(--ink-muted); }
 .tt-month + .tt-month { margin-top: 40px; }
 
 /* ========================================
-   Tags — station index
+   Tags — A–Z index
    ======================================== */
 .tt-index ul {
     display: flex;
@@ -271,36 +395,36 @@ span.tt-pager__step { color: var(--ink-muted); }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 36px;
-    height: 36px;
+    min-width: 34px;
+    height: 34px;
     padding: 0 8px;
     border: 1px solid var(--rule);
     border-radius: var(--radius-md);
-    color: var(--ink);
-    font-weight: 700;
+    color: var(--ink-2);
+    font-weight: 600;
     text-decoration: none;
 }
 
-.tt-index a:hover { border-color: var(--rule-heavy); }
+.tt-index a:hover { border-color: var(--rule-strong); color: var(--ink); }
 
-.tt-stations {
+.tt-tagindex {
     columns: 3 220px;
     column-gap: 40px;
 }
 
-.tt-stations__group {
+.tt-tagindex__group {
     break-inside: avoid;
     margin-bottom: 24px;
 }
 
-.tt-stations__letter {
-    padding-bottom: 4px;
-    border-bottom: 2px solid var(--rule-heavy);
-    font-size: 17px;
-    font-weight: 800;
+.tt-tagindex__letter {
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 15px;
+    font-weight: 700;
 }
 
-.tt-stations__list {
+.tt-tagindex__list {
     margin: 0;
     padding: 0;
     list-style: none;
@@ -332,11 +456,11 @@ span.tt-pager__step { color: var(--ink-muted); }
     content: "";
     flex: none;
     order: -1;
-    width: 8px;
-    height: 8px;
+    width: 6px;
+    height: 6px;
     margin-right: -4px;
     border-radius: 50%;
-    background: var(--ink);
+    background: var(--accent);
     align-self: center;
 }
 
@@ -374,15 +498,10 @@ span.tt-pager__step { color: var(--ink-muted); }
 .tt-category__head h2 {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 10px;
     font-size: 20px;
-}
-
-.tt-category__rule {
-    width: 32px;
-    height: 8px;
-    border-radius: var(--radius-md);
-    background: var(--line);
+    font-weight: 700;
+    letter-spacing: -0.025em;
 }
 
 .tt-category__desc {
@@ -404,79 +523,117 @@ span.tt-pager__step { color: var(--ink-muted); }
 .tt-category .tt-rows { margin-top: 8px; }
 
 /* ========================================
-   Series — 노선도 (full line diagrams)
+   Series — release lines: head (sticky on wide screens) | entries
    ======================================== */
-.tt-series__grid {
+.tt-release {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
-    gap: 48px 56px;
-}
-
-.tt-line-card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+    padding: 36px 0;
+    border-top: 1px solid var(--rule);
     scroll-margin-top: calc(var(--nav-height) + 16px);
 }
 
-.tt-line-card__head {
-    padding-bottom: 10px;
-    margin-bottom: 14px;
-    border-top: 6px solid var(--line);
-    border-bottom: 1px solid var(--rule);
-    padding-top: 12px;
+.tt-release:first-of-type {
+    padding-top: 0;
+    border-top: 0;
 }
 
-.tt-line-card__head h2 { font-size: 19px; }
+@media (min-width: 900px) {
+    .tt-release {
+        grid-template-columns: 272px minmax(0, 1fr);
+        column-gap: 56px;
+    }
 
-.tt-line-card__meta {
-    margin: 4px 0 0;
+    .tt-release__head {
+        position: sticky;
+        top: calc(var(--nav-height) + 24px);
+        align-self: start;
+    }
+}
+
+.tt-release__head h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.025em;
+    word-break: keep-all;
+}
+
+.tt-release:target .tt-release__head h2 {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+}
+
+.tt-release__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    margin: 8px 0 0 16px;
     color: var(--ink-muted);
     font-size: 13px;
 }
 
-.tt-line-card__meta .tt-linemark { margin: 0 4px 0 2px; vertical-align: 0.1em; }
-
-.tt-line-card:target .tt-line-card__head h2 {
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-decoration-thickness: 3px;
-    text-underline-offset: 6px;
-}
-
-.tt-route--full {
+.tt-release__list {
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
-.tt-route--full .tt-stop a {
-    grid-template-columns: 16px 22px minmax(0, 1fr) auto;
-    font-size: 15px;
-    color: var(--ink);
+.tt-release__item {
+    display: grid;
+    grid-template-columns: 32px 92px minmax(0, 1fr);
+    column-gap: 14px;
+    align-items: baseline;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--rule);
 }
 
-.tt-route--full .tt-stop__name {
-    display: block;
-    -webkit-line-clamp: unset;
-    overflow: visible;
-}
+.tt-release__item:first-child { padding-top: 0; }
+.tt-release__item:last-child { border-bottom: 0; }
 
-.tt-route--full .tt-stop__date {
+.tt-release__no {
     color: var(--ink-muted);
     font-size: 12px;
-    line-height: 1.9;
 }
 
-.tt-route--full .tt-stop:last-child .tt-stop__dot {
-    background: var(--line);
+.tt-release__date {
+    color: var(--ink-muted);
+    font-size: 13px;
+}
+
+.tt-release__title {
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-release__title:hover,
+.tt-release__title:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
 }
 
 @media (max-width: 575px) {
-    .tt-route--full .tt-stop a {
-        grid-template-columns: 16px 22px minmax(0, 1fr);
+    .tt-release__item {
+        grid-template-columns: 32px minmax(0, 1fr);
+        grid-template-areas: "no title" ".  date";
+        row-gap: 2px;
     }
 
-    .tt-route--full .tt-stop__date {
-        grid-column: 3;
-    }
+    .tt-release__no { grid-area: no; }
+    .tt-release__date { grid-area: date; }
+    .tt-release__title { grid-area: title; }
 }
 
 /* ========================================
@@ -530,24 +687,22 @@ span.tt-pager__step { color: var(--ink-muted); }
 
 .tt-about__lines h2,
 .tt-about__block h2 {
-    padding-bottom: 8px;
-    border-bottom: 2px solid var(--rule-heavy);
-    font-size: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
 }
 
-.tt-about__lines .tt-line {
-    grid-template-columns: minmax(140px, 190px) 40px 150px minmax(0, 1fr);
-    grid-template-areas: "name count track latest";
+.tt-about__lines .tt-serieslist { padding-top: 0; }
+
+.tt-about__lines .tt-serieslist__item {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
 }
 
-.tt-about__lines .tt-line__date { display: none; }
-
-@media (max-width: 767px) {
-    .tt-about__lines .tt-line {
-        grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-areas: "name count" "track track" "latest latest";
-    }
-}
+.tt-about__lines .tt-serieslist__name { font-size: 16px; }
+.tt-about__lines .tt-serieslist__count { font-size: 13px; }
 
 .tt-about__block { margin-top: 40px; }
 
@@ -620,7 +775,6 @@ span.tt-pager__step { color: var(--ink-muted); }
     margin: 0;
     padding: 0;
     list-style: none;
-    border-top: 2px solid var(--rule-heavy);
 }
 
 .tt-project {
@@ -636,7 +790,7 @@ span.tt-pager__step { color: var(--ink-muted); }
     gap: 4px 16px;
 }
 
-.tt-project__head h2 { font-size: 18px; }
+.tt-project__head h2 { font-size: 18px; letter-spacing: -0.02em; }
 
 .tt-project__meta {
     margin: 0;
@@ -676,6 +830,6 @@ span.tt-pager__step { color: var(--ink-muted); }
 
 .tt-plain__body { max-width: 68ch; }
 
-/* Tags: without JS every station's list is simply shown (the index links jump to it);
+/* Tags: without JS every tag's list is simply shown (the index links jump to it);
    with JS (html.js set in head.html) lists start closed and open one at a time. */
 html.js .tags-detail__section { display: none; }

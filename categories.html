@@ -1,7 +1,7 @@
 ---
 title: 카테고리
 layout: default
-description: "카테고리마다 그 안을 지나는 노선과 글 목록을 모았습니다."
+description: "카테고리마다 그 안의 시리즈와 글 목록을 모았습니다."
 no-catalog: true
 nav-order: 3
 ---
@@ -10,7 +10,7 @@ nav-order: 3
 <div class="tt-page tt-categories">
   <header class="tt-pagehead">
     <h1>카테고리</h1>
-    <p class="tt-pagehead__lead">카테고리는 노선의 색입니다. 카테고리 <span class="tt-num">{{ cat_count }}</span>개와 그 안을 지나는 노선, 글 목록을 모았습니다.</p>
+    <p class="tt-pagehead__lead">카테고리 <span class="tt-num">{{ cat_count }}</span>개와 그 안의 시리즈, 글 목록을 모았습니다.</p>
   </header>
 
   <nav class="tt-cats" aria-label="카테고리 바로가기">
@@ -20,7 +20,7 @@ nav-order: 3
       {%- if cat_posts.size > 0 -%}
       {%- include cat-meta.html -%}
       {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
-      <li><a class="tt-chip" href="#{{ cid | strip }}" style="--line: var(--line-{{ cat_name }})"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></a></li>
+      <li><a class="tt-chip" href="#{{ cid | strip }}" style="--dot: var(--cat-{{ cat_name }})"><span class="tt-dot" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></a></li>
       {%- endif -%}
       {%- endfor %}
     </ul>
@@ -32,30 +32,30 @@ nav-order: 3
   {%- include cat-meta.html -%}
   {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
   {%- assign cat_series = cat_posts | where_exp: "p", "p.series" | map: "series" | uniq | sort -%}
-  <section class="tt-category" id="{{ cid | strip }}" aria-labelledby="{{ cid | strip }}-h" style="--line: var(--line-{{ cat_name }})">
+  <section class="tt-category" id="{{ cid | strip }}" aria-labelledby="{{ cid | strip }}-h" style="--dot: var(--cat-{{ cat_name }})">
     <div class="tt-sectionhead tt-category__head">
-      <h2 id="{{ cid | strip }}-h"><span class="tt-category__rule" aria-hidden="true"></span>{{ display_name }}</h2>
+      <h2 id="{{ cid | strip }}-h"><span class="tt-dot" aria-hidden="true"></span>{{ display_name }}</h2>
       <p class="tt-sectionhead__aside"><span class="tt-num">{{ cat_posts.size }}</span>편</p>
     </div>
     {%- if cat_desc != "" %}<p class="tt-category__desc">{{ cat_desc }}</p>{% endif %}
     {%- if cat_series.size > 0 %}
-    <p class="tt-category__lines"><span class="tt-category__label">지나는 노선</span>
+    <p class="tt-category__lines"><span class="tt-category__label">시리즈</span>
       {%- for s in cat_series %}
       {%- capture sid -%}{% include anchor-id.html prefix="series" name=s %}{%- endcapture -%}
-      <a href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ s }} 선</a>{% unless forloop.last %}<span aria-hidden="true"> · </span>{% endunless %}
+      <a href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ s }}</a>{% unless forloop.last %}<span aria-hidden="true"> · </span>{% endunless %}
       {%- endfor %}
     </p>
     {%- endif %}
     <ol class="tt-rows">
       {%- assign sorted_posts = cat_posts | sort: "date" | reverse %}
       {%- for post in sorted_posts %}
-      {%- include post-line.html post=post %}
-      <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
-        <span class="tt-linemark" aria-hidden="true"></span>
+      {%- include post-dot.html post=post %}
+      <li class="tt-row" style="--dot: var(--cat-{{ post_dot }}, var(--cat-none))">
+        <span class="tt-dot" aria-hidden="true"></span>
         <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
         <span class="tt-row__sub">
           <time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-          <span class="tt-row__meta">{% if post.series %}{{ post.series }} 선{% endif %}</span>
+          <span class="tt-row__meta">{% if post.series %}{{ post.series }}{% endif %}</span>
         </span>
       </li>
       {%- endfor %}

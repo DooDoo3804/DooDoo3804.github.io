@@ -1,6 +1,6 @@
 <p class="tt-about__intro"><strong>キム・ドユン(DoYoon Kim)</strong>、バックエンド開発者です。Spring Boot、JVM、PostgreSQLの内部構造を学び、その内容をテーマ別の連載としてこのブログにまとめています。</p>
 
-{% include about-lines.html lang="ja" title="代表的な路線" unit="駅" latest="最新の駅" %}
+{% include about-lines.html lang="ja" title="代表的なシリーズ" unit="本" latest="最新の記事" %}
 
 <section class="tt-about__block" aria-labelledby="about-stack-ja">
 <h2 id="about-stack-ja">技術スタック</h2>

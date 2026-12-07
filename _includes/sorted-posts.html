@@ -1,0 +1,35 @@
+{%- comment -%}
+  Feed order for every dated list (home pages, archive, 404).
+  site.posts breaks same-day ties by file path, which scrambles a series
+  published on one day (#1, #6, #2 …). Order here: date (newest first); on the
+  same date, posts of one series stay together (series in site.posts order)
+  with the later entry on top (#6 … #1). Entry numbers come from
+  series-meta.html, so series_order and its date fallback both apply.
+  Output (assign): sorted_posts. Front matter is never changed.
+{%- endcomment -%}
+{%- assign _so_series = site.posts | where_exp: "p", "p.series" | map: "series" | uniq -%}
+{%- capture _so_map -%}
+  {%- for n in _so_series -%}
+    {%- assign _so_rank = 999 | minus: forloop.index | prepend: "000" | slice: -3, 3 -%}
+    {%- include series-meta.html name=n -%}
+    {%- for e in series_entries -%}|{{ e.url }}={{ _so_rank }}{{ forloop.index | prepend: "000" | slice: -3, 3 }}{%- endfor -%}
+  {%- endfor -%}|
+{%- endcapture -%}
+{%- capture _so_keys -%}
+  {%- for p in site.posts -%}
+    {%- assign _so_tag = "|" | append: p.url | append: "=" -%}
+    {%- if p.series and _so_map contains _so_tag -%}
+      {%- assign _so_rk = _so_map | split: _so_tag | last | slice: 0, 6 -%}
+    {%- else -%}
+      {%- assign _so_rk = 999 | minus: forloop.index | prepend: "000" | slice: -3, 3 | append: "000" -%}
+    {%- endif -%}
+    {{ p.date | date: "%Y%m%d%H%M%S" }}{{ _so_rk }}::{{ p.url }}|||
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign _so_sorted = _so_keys | split: "|||" | sort | reverse -%}
+{%- assign sorted_posts = "" | split: "" -%}
+{%- for k in _so_sorted -%}
+  {%- assign _so_u = k | split: "::" | last -%}
+  {%- assign _so_p = site.posts | where: "url", _so_u | first -%}
+  {%- if _so_p -%}{%- assign sorted_posts = sorted_posts | push: _so_p -%}{%- endif -%}
+{%- endfor -%}

@@ -1,6 +1,6 @@
 <p class="tt-about__intro"><strong>DoYoon Kim</strong>, backend developer. I study Spring Boot, the JVM and PostgreSQL internals, and write what I learn here as series of posts by topic.</p>
 
-{% include about-lines.html lang="en" title="Representative lines" unit=" stops" latest="Latest stop" %}
+{% include about-lines.html lang="en" title="Main series" unit=" posts" latest="Latest post" %}
 
 <section class="tt-about__block" aria-labelledby="about-stack-en">
 <h2 id="about-stack-en">Tech stack</h2>

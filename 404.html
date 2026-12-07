@@ -10,11 +10,11 @@ robots: noindex
 ---
 <div class="tt-page tt-404">
   <header class="tt-pagehead">
-    <h1>없는 역입니다</h1>
-    <p class="tt-pagehead__lead">찾는 페이지가 이 노선에 없습니다. 주소가 바뀌었거나 글이 옮겨졌을 수 있습니다. 노선도나 아카이브에서 다시 찾아보세요.</p>
+    <h1>없는 페이지입니다</h1>
+    <p class="tt-pagehead__lead">주소가 바뀌었거나 글이 옮겨졌을 수 있습니다. 시리즈나 아카이브에서 다시 찾아보세요.</p>
     <p class="tt-404__actions">
       <a class="tt-button" href="{{ '/' | relative_url }}">홈으로</a>
-      <a class="tt-button tt-button--quiet" href="{{ '/series/' | relative_url }}">노선도</a>
+      <a class="tt-button tt-button--quiet" href="{{ '/series/' | relative_url }}">시리즈</a>
       <a class="tt-button tt-button--quiet" href="{{ '/archive/' | relative_url }}">아카이브</a>
     </p>
   </header>
@@ -22,10 +22,11 @@ robots: noindex
   <section aria-labelledby="recent-404">
     <div class="tt-sectionhead"><h2 id="recent-404">최근 글</h2></div>
     <ol class="tt-rows">
-      {%- for post in site.posts limit: 5 %}
-      {%- include post-line.html post=post %}
-      <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
-        <span class="tt-linemark" aria-hidden="true"></span>
+      {%- include sorted-posts.html -%}
+      {%- for post in sorted_posts limit: 5 %}
+      {%- include post-dot.html post=post %}
+      <li class="tt-row" style="--dot: var(--cat-{{ post_dot }}, var(--cat-none))">
+        <span class="tt-dot" aria-hidden="true"></span>
         <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
         <span class="tt-row__sub"><time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time></span>
       </li>
