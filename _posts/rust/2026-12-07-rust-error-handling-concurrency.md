@@ -609,7 +609,7 @@ Java로 치면 `BlockingQueue`에 생산자 여럿, 소비자 하나를 붙인 �
 
 ## 9. 다음 단계: async/await와 Tokio
 
-지금까지 본 것은 OS 스레드 기반 동시성이다. 웹 서버처럼 대부분의 시간을 I/O 대기로 보내는 작업이 아주 많을 때는 Rust에서도 `async`/`await`를 쓴다. 이 글에서는 존재와 모양만 확인하고, 자세한 내용은 별도로 다룰 주제로 남긴다.
+지금까지 본 것은 OS 스레드 기반 동시성이다. 웹 서버처럼 대부분의 시간을 I/O 대기로 보내는 작업이 아주 많을 때는 Rust에서도 `async`/`await`를 쓴다. 이 글에서는 존재와 모양만 확인하고, 자세한 내용은 [async/await와 Tokio](/2026/12/07/rust-async-tokio/)에서 다룬다.
 
 ```rust
 use std::time::Duration;
@@ -636,7 +636,7 @@ a = 5000, b = 3000
 - Rust 표준 라이브러리는 `Future` 트레이트와 `async`/`await` 문법은 제공하지만, I/O 이벤트 루프와 타이머를 갖춘 범용 비동기 런타임은 포함하지 않는다. 그래서 `tokio` 같은 런타임 크레이트를 쓰고, `#[tokio::main]`이 그 런타임을 띄워 `main`을 실행한다.
 - `tokio::join!`은 두 `Future`를 동시에 진행시키고 둘 다 끝나면 결과를 튜플로 돌려준다.
 
-Kotlin의 `suspend` 함수와 `async { }`/`await()`를 써 봤다면 모양이 익숙할 것이다([Kotlin Coroutines 실전 가이드](/2026/04/01/kotlin-coroutines-guide/) 참고). 다만 실행 모델, 취소 방식, `Send` 바운드가 async 코드에 어떻게 작용하는지 등은 코루틴과 다른 점이 많아서, 이 글의 범위를 넘는다. 시작점으로는 [Tokio 튜토리얼](https://tokio.rs/tokio/tutorial)과 The Rust Programming Language의 [async/await 장](https://doc.rust-lang.org/book/ch17-00-async-await.html)이 좋다.
+Kotlin의 `suspend` 함수와 `async { }`/`await()`를 써 봤다면 모양이 익숙할 것이다([Kotlin Coroutines 실전 가이드](/2026/04/01/kotlin-coroutines-guide/) 참고). 다만 실행 모델, 취소 방식, `Send` 바운드가 async 코드에 어떻게 작용하는지 등은 코루틴과 다른 점이 많아서, 이 글의 범위를 넘는다([async/await와 Tokio](/2026/12/07/rust-async-tokio/) 참고). 시작점으로는 [Tokio 튜토리얼](https://tokio.rs/tokio/tutorial)과 The Rust Programming Language의 [async/await 장](https://doc.rust-lang.org/book/ch17-00-async-await.html)이 좋다.
 
 ---
 
