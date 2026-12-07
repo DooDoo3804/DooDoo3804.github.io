@@ -1,0 +1,33 @@
+{%- comment -%}
+  A series and its entries. Input: include.name (series name).
+  Output (assigns): series_entries — its posts, first entry first;
+                    series_cat — the category of the first entry,
+                    used for the category label;
+                    series_dot — the dot colour key for var(--cat-…):
+                    the first entry's category, so a series that crosses
+                    categories still has one dot.
+  Entry order is explicit and stable: optional front-matter `series_order`
+  first (posts that set it, ascending), then date (with time), then — for two
+  entries on the same day — their position in site.posts, which Jekyll orders by
+  date then source path (newest first). That keeps the published order, which
+  is also what the posts' own text assumes (data-representation-float calls
+  data-representation-integer "이전 글"). A bare `sort: "date"` left same-day
+  ties to an unstable sort.
+{%- endcomment -%}
+{%- assign _sl_posts = site.posts | where: "series", include.name -%}
+{%- capture _sl_keys -%}
+  {%- for p in _sl_posts -%}
+    {%- if p.series_order -%}0{{ p.series_order | prepend: "0000" | slice: -4, 4 }}{%- else -%}10000{%- endif -%}
+    {{- p.date | date: "%Y%m%d%H%M%S" -}}{{- forloop.index | prepend: "0000" | slice: -4, 4 -}}::{{- p.url -}}|||
+  {%- endfor -%}
+{%- endcapture -%}
+{%- assign _sl_sorted = _sl_keys | split: "|||" | sort -%}
+{%- assign series_entries = "" | split: "" -%}
+{%- for _k in _sl_sorted -%}
+  {%- assign _u = _k | split: "::" | last -%}
+  {%- assign _p = _sl_posts | where: "url", _u | first -%}
+  {%- if _p -%}{%- assign series_entries = series_entries | push: _p -%}{%- endif -%}
+{%- endfor -%}
+{%- assign series_first_entry = series_entries | first -%}
+{%- assign series_cat = series_first_entry.categories | first | downcase -%}
+{%- assign series_dot = series_cat | default: "none" -%}

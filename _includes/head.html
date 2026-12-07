@@ -10,8 +10,8 @@
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <meta name="description" content="{% if page.description %}{{ page.description }}{% elsif page.layout == 'post' or page.path contains '_posts/' %}{{ page.excerpt | strip_html | truncate:155 }}{% else %}{{ site.description }}{% endif %}">
     <meta name="keywords" content="{% if page.keywords %}{{ page.keywords }}{% else %}{{ site.keyword }}{% endif %}">
-    <meta name="theme-color" content="#fafaf8" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#121519" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#08090a" media="(prefers-color-scheme: dark)">
 
     <!-- Open Graph -->
     {% if paginator and paginator.page > 1 %}
@@ -182,7 +182,7 @@
          2,350 + Latin/digits/punctuation), variable 45–930, one 440 KB woff2, swap.
          Missing glyphs fall back to the system Korean face. @font-face lives in _base.scss. -->
     <link rel="preload" href="{{ '/assets/fonts/doodoo-text-ksx.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-    <!-- Mono (code · dates · station numbers only): JetBrains Mono 400, non-blocking -->
+    <!-- Mono (code · dates · version tags only): JetBrains Mono 400, non-blocking -->
     <link rel="preload" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400&display=swap"></noscript>
 
@@ -194,9 +194,9 @@
 
     <!-- First paint: theme ground before main.css arrives (values = _variables.scss) -->
     <style>
-        html { background: #fafaf8; color: #1b1b1a; color-scheme: light; }
-        html[data-theme="dark"] { background: #121519; color: #e8e5de; color-scheme: dark; }
-        @media (prefers-color-scheme: dark) { html:not([data-theme]) { background: #121519; color: #e8e5de; color-scheme: dark; } }
+        html { background: #fafafa; color: #0b0c0e; color-scheme: light; }
+        html[data-theme="dark"] { background: #08090a; color: #ededef; color-scheme: dark; }
+        @media (prefers-color-scheme: dark) { html:not([data-theme]) { background: #08090a; color: #ededef; color-scheme: dark; } }
     </style>
 
     <!-- Custom CSS (all styles compiled via Jekyll SASS) -->

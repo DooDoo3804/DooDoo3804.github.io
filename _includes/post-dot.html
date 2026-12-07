@@ -1,0 +1,13 @@
+{%- comment -%}
+  Which category dot a post row uses — one rule everywhere a post is listed:
+  a post in a series takes the series' dot (its first entry's category — see
+  series-meta.html), so the dot always matches the series chip beside it;
+  a post with no series takes its own category colour.
+  Input: include.post. Output (assign): post_dot — a key for var(--cat-{{ post_dot }}).
+{%- endcomment -%}
+{%- if include.post.series -%}
+  {%- include series-meta.html name=include.post.series -%}
+  {%- assign post_dot = series_dot -%}
+{%- else -%}
+  {%- assign post_dot = include.post.categories | first | downcase | default: "none" -%}
+{%- endif -%}

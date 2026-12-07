@@ -1,8 +1,8 @@
 {% comment %}
   Related Posts — 같은 주제의 글 (topic-based, 2~3편).
-  Same-series posts are already stops on the route rail, so they come last.
+  Same-series posts are already in the same-line list, so they come last.
   Priority: tag overlap (3+, 2, 1) × category boost > category-only (all from
-  other lines) > newest posts from other lines > nearest stops of this line.
+  other series) > newest posts from other series > nearest entries of this series.
   Within each bucket, posts are naturally sorted newest-first by Jekyll.
   Single-pass collection with bucket sorting for performance.
 {% endcomment %}
@@ -31,7 +31,7 @@
 {% for p in site.posts %}
   {% if p.url == page.url %}{% continue %}{% endif %}
 
-  {% comment %} Same series = already on the route rail: keep only as a last resort {% endcomment %}
+  {% comment %} Same series = already in the same-line list: keep only as a last resort {% endcomment %}
   {% if page.series and p.series == page.series %}
     {% assign series_matches = series_matches | push: p %}
     {% continue %}
@@ -99,16 +99,16 @@
 
 {% comment %}
   Every post ends with 2–3 suggestions. When topic matches can't reach 2, fill in order:
-  1. recent posts of the same category on other lines — already taken above
-     (cat_matches holds every same-category post outside this line, newest first);
-  2. a recent stop (one of the last 3) of OTHER lines, one per line, so the end of the page offers a
-     way off this line (the rail already lists every stop of it). Which lines is a
+  1. recent posts of the same category in other series — already taken above
+     (cat_matches holds every same-category post outside this series, newest first);
+  2. a recent entry (one of the last 3) of OTHER series, one per series, so the end of the page offers a
+     way out of this series (the same-line list already shows all of it). Which series is a
      per-post hash (days since epoch of the post's date + its position in site.posts):
-     the first line at hash mod n, the second a hash-chosen step 1..n-1 further on, so
+     the first series at hash mod n, the second a hash-chosen step 1..n-1 further on, so
      neither the first pick nor the pair repeats in lockstep across posts;
-  3. only if still short, the nearest stops of this same line.
+  3. only if still short, the nearest entries of this same series.
   Either fill means the list is no longer "same topic" (heading below).
-  Note: series-line.html reassigns series_* — nothing in post.html reads them after
+  Note: series-meta.html reassigns series_* — nothing in post.html reads them after
   this include.
 {% endcomment %}
 {% assign topical_count = related.size %}
@@ -134,14 +134,14 @@
     {% for li in picks %}
       {% if related.size >= 2 %}{% break %}{% endif %}
       {% assign other_line = other_lines[li] %}
-      {% include series-line.html name=other_line %}
-      {% comment %} one of the line's 3 most recent stops, by hash, so one line's newest post isn't everyone's pick {% endcomment %}
-      {% assign recent_n = series_stops.size | at_most: 3 %}
+      {% include series-meta.html name=other_line %}
+      {% comment %} one of the series' 3 most recent entries, by hash, so one series' newest post isn't everyone's pick {% endcomment %}
+      {% assign recent_n = series_entries.size | at_most: 3 %}
       {% assign back = post_hash | divided_by: 7 | plus: forloop.index | modulo: recent_n %}
-      {% assign stop_i = series_stops.size | minus: 1 | minus: back %}
-      {% assign latest_stop = series_stops[stop_i] %}
-      {% assign already = related | where: "url", latest_stop.url | size %}
-      {% if already == 0 %}{% assign related = related | push: latest_stop %}{% endif %}
+      {% assign entry_i = series_entries.size | minus: 1 | minus: back %}
+      {% assign latest_entry = series_entries[entry_i] %}
+      {% assign already = related | where: "url", latest_entry.url | size %}
+      {% if already == 0 %}{% assign related = related | push: latest_entry %}{% endif %}
     {% endfor %}
   {% endif %}
 {% endif %}
@@ -159,7 +159,7 @@
 
 {% comment %}
   Heading honesty: "같은 주제의 글" only when every suggestion is a topic match
-  from another line; if stops of this same line or newest posts had to fill in,
+  from another series; if entries of this same series or newest posts had to fill in,
   the list is "다음에 읽을 글".
 {% endcomment %}
 {% if related.size > topical_count %}{% assign related_heading = "다음에 읽을 글" %}{% else %}{% assign related_heading = "같은 주제의 글" %}{% endif %}
@@ -170,14 +170,13 @@
   <h2 class="tt-related__title" id="tt-related-title">{{ related_heading }}</h2>
   <ol class="tt-related__list">
   {%- for post in related %}
-    {%- include post-line.html post=post %}
-    <li class="tt-related__row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
-      <a class="tt-related__link" href="{{ post.url | relative_url }}">
-        <span class="tt-linemark" aria-hidden="true"></span>
-        <span class="tt-related__name">{{ post.title }}</span>
-      </a>
-      <span class="tt-related__series">{% if post.series %}{{ post.series }} 선{% endif %}</span>
+    {%- include post-dot.html post=post %}
+    <li class="tt-related__row" style="--dot: var(--cat-{{ post_dot }}, var(--cat-none))">
       <time class="tt-related__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+      <a class="tt-related__link" href="{{ post.url | relative_url }}">{{ post.title }}</a>
+      {%- if post.series %}
+      <span class="tt-related__series"><span class="tt-dot" aria-hidden="true"></span>{{ post.series }}</span>
+      {%- endif %}
     </li>
   {%- endfor %}
   </ol>

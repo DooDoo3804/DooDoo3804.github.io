@@ -1,0 +1,835 @@
+/* ========================================
+   릴리스 노트 — post page.
+   The frame (meta row, version tag, title opener, side column, code, tables,
+   callouts) carries the world; the 68ch reading column stays calm.
+   Signature here: the version-tag chip "시리즈 · #k/N".
+   ======================================== */
+
+/* Primitives (.sr-only, .tt-num, .tt-dot, selection, scrollbars) live in _base.scss */
+
+.tt-post #reading-progress-bar {
+    height: 2px;
+    background: var(--accent);
+}
+
+.tt-post {
+    --tt-gutter: 24px;
+    --tt-sticky-top: calc(var(--nav-height) + 40px);
+    color: var(--ink);
+}
+
+/* ========================================
+   Tag chips — mono labels: version tag, category, tags
+   ======================================== */
+.tt-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 26px;
+    padding: 0 9px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--ground);
+    color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.3;
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+a.tt-tag:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+}
+
+.tt-tag--version {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.tt-tag__no {
+    color: var(--ink-muted);
+}
+
+/* ========================================
+   Layout — column | side (entries + TOC)
+   ======================================== */
+.tt-layout {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--tt-gutter) 112px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        "head"
+        "sameline"
+        "body";
+}
+
+@media (min-width: 768px) {
+    .tt-layout {
+        grid-template-columns: minmax(0, 68ch);
+        justify-content: center;
+    }
+}
+
+@media (min-width: 1200px) {
+    .tt-layout {
+        grid-template-columns: minmax(0, 68ch) 248px;
+        grid-template-areas:
+            "head side"
+            "body side";
+        column-gap: 80px;
+    }
+}
+
+@media (max-width: 575px) {
+    .tt-post { --tt-gutter: 16px; }
+}
+
+/* ========================================
+   Title opener
+   ======================================== */
+.tt-head {
+    grid-area: head;
+    padding: 64px 0 36px;
+    margin-bottom: 44px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.tt-head__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 0 0 22px;
+    color: var(--ink-muted);
+    font-size: 14px;
+}
+
+.tt-head__meta > time {
+    color: var(--ink-2);
+    font-size: 13px;
+}
+
+.tt-head__time .tt-num {
+    font-size: 13px;
+}
+
+.tt-head__title {
+    margin: 0 0 18px;
+    font-size: clamp(2rem, 1.35rem + 2.4vw, 3rem);
+    font-weight: 760;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+    word-break: keep-all;
+    text-wrap: balance;
+}
+
+.tt-head__lead {
+    margin: 0;
+    max-width: 60ch;
+    font-size: 19px;
+    line-height: 1.6;
+    letter-spacing: -0.005em;
+    color: var(--ink-2);
+    word-break: keep-all;
+    text-wrap: pretty;
+}
+
+.tt-head__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 24px 0 0;
+}
+
+@media (max-width: 767px) {
+    .tt-head {
+        padding-top: 36px;
+        padding-bottom: 28px;
+        margin-bottom: 0;
+    }
+
+    .tt-head__lead { font-size: 17px; }
+
+    .tt-post--no-line .tt-head { margin-bottom: 40px; }
+}
+
+/* ========================================
+   Side column — same-line entries + TOC
+   ======================================== */
+.tt-side__title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.4;
+}
+
+.tt-side__count {
+    margin-left: auto;
+    color: var(--ink-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.tt-sameline__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tt-sameline__item { margin: 0; }
+
+.tt-sameline__item a {
+    display: grid;
+    grid-template-columns: 26px minmax(0, 1fr);
+    column-gap: 6px;
+    align-items: baseline;
+    padding: 6px 8px;
+    border-radius: var(--radius-md);
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.45;
+    text-decoration: none;
+}
+
+.tt-sameline__item a:hover {
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.tt-sameline__no {
+    color: var(--ink-muted);
+    font-size: 12px;
+}
+
+.tt-sameline__name {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    word-break: keep-all;
+}
+
+.tt-sameline__item.is-current a {
+    background: var(--surface-2);
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.tt-sameline__item.is-current .tt-sameline__no {
+    color: var(--accent);
+}
+
+/* TOC */
+.tt-toc .catalog-body {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--rule);
+}
+
+.tt-toc .catalog-body li { margin: 0; }
+
+.tt-toc .catalog-body li a {
+    position: relative;
+    display: block;
+    padding: 5px 0 5px 14px;
+    color: var(--ink-muted);
+    font-size: 13px;
+    line-height: 1.45;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-toc .catalog-body li.h3_nav a { padding-left: 26px; }
+
+.tt-toc .catalog-body li a:hover { color: var(--ink); }
+
+.tt-toc .catalog-body li.active a {
+    color: var(--ink);
+    font-weight: 600;
+}
+
+/* current section: a 5px accent dot sitting on the hairline (a leading mark, not a side bar) */
+.tt-toc .catalog-body li.active a::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: calc(5px + 0.72em - 2.5px);
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+@media (min-width: 1200px) {
+    .tt-side {
+        grid-area: side;
+        position: sticky;
+        top: var(--tt-sticky-top);
+        align-self: start;
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+        max-height: calc(100vh - var(--tt-sticky-top) - 24px);
+        margin-top: 64px;
+    }
+
+    /* the same-line list keeps its own budget; only the (usually long) TOC shrinks.
+       The title stays put; only the list scrolls. */
+    .tt-sameline {
+        flex: 0 0 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        max-height: 46vh;
+        margin: 0 -8px;
+    }
+
+    .tt-sameline .tt-side__title { flex: none; padding: 0 16px; }
+
+    .tt-sameline__list {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 8px 12px;          /* the last entry never sits flush on the box edge */
+        scroll-padding: 8px 0 12px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rule-strong) transparent;
+    }
+
+    /* more entries above/below (classes set by initSameLineStrip): fade only that edge */
+    .tt-sameline__list.can-scroll-down {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
+    }
+
+    .tt-sameline__list.can-scroll-up {
+        -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 48px), transparent);
+        mask-image: linear-gradient(to top, #000 calc(100% - 48px), transparent);
+    }
+
+    .tt-sameline__list.can-scroll-up.can-scroll-down {
+        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+        mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+    }
+
+    .tt-toc {
+        flex: 0 1 auto;
+        min-height: 120px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--rule-strong) transparent;
+    }
+}
+
+/* Under 1200px: the side column dissolves. Same-line entries become a chip
+   strip under the header; the TOC lives in the nav (목차 button + panel). */
+@media (max-width: 1199px) {
+    .tt-side { display: contents; }
+
+    .tt-toc { display: none; }
+
+    .tt-sameline {
+        grid-area: sameline;
+        margin: 0 calc(var(--tt-gutter) * -1) 40px;
+        padding: 16px var(--tt-gutter) 4px;
+        border-bottom: 1px solid var(--rule);
+    }
+
+    .tt-sameline .tt-side__title { margin-bottom: 8px; }
+
+    .tt-sameline__list {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        padding-bottom: 14px;
+        scrollbar-width: none;
+    }
+
+    .tt-sameline__list::-webkit-scrollbar { display: none; }
+
+    /* only when the strip really overflows (classes set by initSameLineStrip) */
+    .tt-sameline__list.can-scroll-start {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px);
+        mask-image: linear-gradient(to right, transparent 0, #000 28px);
+    }
+
+    .tt-sameline__list.can-scroll-end {
+        -webkit-mask-image: linear-gradient(to left, transparent 0, #000 28px);
+        mask-image: linear-gradient(to left, transparent 0, #000 28px);
+    }
+
+    .tt-sameline__list.can-scroll-start.can-scroll-end {
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 28px, #000 calc(100% - 28px), transparent 100%);
+    }
+
+    .tt-sameline__item { flex: none; }
+
+    .tt-sameline__item a {
+        position: relative; /* keeps the visually-hidden title inside the scroll strip */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 44px;
+        min-height: 36px;
+        padding: 0 10px;
+        border: 1px solid var(--rule);
+    }
+
+    .tt-sameline__item.is-current a {
+        border-color: var(--accent);
+        background: var(--ground);
+    }
+
+    .tt-sameline__name {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+    }
+}
+
+/* ========================================
+   Reading column — calm
+   ======================================== */
+.tt-body {
+    grid-area: body;
+    min-width: 0;
+}
+
+.tt-body .post-container {
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--ink);
+}
+
+.tt-body .post-container p,
+.tt-body .post-container li {
+    color: var(--ink);
+    text-wrap: pretty;
+}
+
+.tt-body .post-container a {
+    text-decoration-color: rgba(var(--accent-rgb), 0.45);
+}
+
+.tt-body .post-container a:hover {
+    text-decoration-color: currentColor;
+}
+
+.tt-body .post-container h2,
+.tt-body .post-container h3,
+.tt-body .post-container h4 {
+    text-wrap: balance;
+    word-break: keep-all;
+    color: var(--ink);
+}
+
+.tt-body .post-container h2 {
+    margin: 72px 0 18px;
+    font-size: clamp(1.4375rem, 1.25rem + 0.7vw, 1.75rem);
+    font-weight: 720;
+    line-height: 1.3;
+    letter-spacing: -0.028em;
+}
+
+.tt-body .post-container h3 {
+    margin: 44px 0 12px;
+    font-size: 1.25rem;
+    font-weight: 680;
+    line-height: 1.4;
+    letter-spacing: -0.018em;
+}
+
+.tt-body .post-container h4 {
+    margin: 32px 0 10px;
+    font-size: 1.0625rem;
+    font-weight: 650;
+    letter-spacing: -0.01em;
+}
+
+.tt-body .post-container > h2:first-child,
+.tt-body .post-container > h3:first-child {
+    margin-top: 0;
+}
+
+.tt-body .post-container :not(pre) > code {
+    padding: 0.12em 0.38em;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+}
+
+.tt-body .post-container hr {
+    border: 0;
+    border-top: 1px solid var(--rule);
+    margin: 56px 0;
+}
+
+.tt-body .post-container hr + h2,
+.tt-body .post-container hr + h3 {
+    margin-top: 0;
+}
+
+/* ========================================
+   Tables — one hairline frame, raised header row, tabular figures,
+   numeric columns right-aligned (cells marked by initTableNumerals).
+   ======================================== */
+.tt-body .post-container .table-responsive {
+    margin: 32px 0;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-lg);
+}
+
+.tt-body .post-container table {
+    width: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    background: transparent;
+    font-size: 15px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+}
+
+.tt-body .post-container table th {
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: var(--surface);
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 650;
+    letter-spacing: 0;
+    text-align: left;
+    vertical-align: bottom;
+    white-space: nowrap;
+}
+
+.tt-body .post-container table td {
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 1px solid var(--rule);
+    background: transparent;
+    color: var(--ink);
+    vertical-align: top;
+}
+
+.tt-body .post-container table tr:last-child td { border-bottom: 0; }
+
+.tt-body .post-container table td:first-child { font-weight: 600; }
+
+/* inline code inside 13–15px table text must stay ≥12px */
+.tt-body .post-container table :not(pre) > code {
+    font-size: max(12px, 0.84em);
+}
+
+.tt-body .post-container table .tt-cell-num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* ========================================
+   Code — one raised frame: header strip (language · copy), body.
+   Line numbers only from 5 lines (js/custom.js).
+   ======================================== */
+.tt-body .post-container div.highlighter-rouge {
+    @include raised(var(--code-bg));
+    position: relative;
+    margin: 28px 0;
+    border-radius: var(--radius-lg);
+}
+
+.tt-body .post-container div.highlighter-rouge::before {
+    content: "";
+    display: block;
+    height: 38px;
+    border-bottom: 1px solid var(--rule);
+}
+
+.tt-body .post-container div.highlighter-rouge .highlight {
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.tt-body .post-container div.highlighter-rouge pre.highlight {
+    position: relative;
+    margin: 0;
+    padding: 14px 18px 16px;
+    border: 0;
+    border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+    background: transparent;
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+    word-wrap: normal;
+    scrollbar-width: thin;
+    scrollbar-color: var(--rule-strong) transparent;
+}
+
+.tt-body .post-container div.highlighter-rouge pre.highlight:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.tt-body .post-container pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: inherit;
+}
+
+.code-lang-label {
+    position: absolute;
+    top: 0;
+    left: 18px;
+    z-index: 1;
+    height: 38px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 38px;
+    color: var(--ink-muted);
+    user-select: none;
+}
+
+.code-copy-btn {
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    z-index: 2;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    background: var(--ground);
+    color: var(--ink-2);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    line-height: 24px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.code-copy-btn:hover {
+    border-color: var(--rule-strong);
+    color: var(--ink);
+}
+
+.code-copy-btn--success {
+    border-color: var(--accent);
+    color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .code-copy-btn { transition: border-color 0.15s ease-out, color 0.15s ease-out; }
+}
+
+/* code must be a block: an inline <code>'s padding only exists on its first
+   line fragment, which pushed every later line number outside the frame */
+pre code.has-line-numbers {
+    display: block;
+    counter-reset: line;
+    padding-left: 3em !important;
+}
+
+code .code-line {
+    display: block;
+    position: relative;
+}
+
+code.has-line-numbers .code-line::before {
+    counter-increment: line;
+    content: counter(line);
+    position: absolute;
+    left: -3em;
+    width: 2.2em;
+    text-align: right;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.code-line.highlighted {
+    background: rgba(var(--accent-rgb), 0.12);
+}
+
+/* Bare <pre> without Rouge: same frame, no header strip */
+.tt-body .post-container > pre:not(.highlight) {
+    @include raised(var(--code-bg));
+    margin: 28px 0;
+    padding: 14px 18px;
+    border-radius: var(--radius-lg);
+    color: var(--code-fg);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: auto;
+}
+
+/* ========================================
+   Related entries — dated list
+   ======================================== */
+.tt-related {
+    margin-top: 88px;
+}
+
+.tt-related__title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+}
+
+.tt-related__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+}
+
+.tt-related__row {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    grid-template-areas:
+        "date link"
+        ".    series";
+    column-gap: 16px;
+    row-gap: 4px;
+    align-items: baseline;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+}
+
+.tt-related__date {
+    grid-area: date;
+    color: var(--ink-muted);
+    font-size: 13px;
+}
+
+.tt-related__link {
+    grid-area: link;
+    color: var(--ink);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-decoration: none;
+    word-break: keep-all;
+}
+
+.tt-related__link:hover,
+.tt-related__link:focus-visible {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.tt-related__series {
+    grid-area: series;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: var(--ink-muted);
+    font-size: 13px;
+}
+
+@media (max-width: 575px) {
+    .tt-related__row {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: "date" "link" "series";
+    }
+}
+
+/* ========================================
+   Print — the frame folds away, the column stays
+   ======================================== */
+@media print {
+    .tt-side,
+    .tt-related {
+        display: none !important;
+    }
+
+    .tt-layout {
+        display: block;
+        padding: 0;
+    }
+}
+
+/* ========================================
+   Quotes and notices (callouts).
+   A plain quote is indented with a hairline; a notice is a raised box with
+   its label (참고·팁·중요·주의·경고). Warning and caution take the warning ink.
+   ======================================== */
+.tt-body .post-container blockquote {
+    margin: 28px 0;
+    padding: 2px 0 2px 20px;
+    border: 0;
+    border-left: 2px solid var(--rule-strong);
+    background: none;
+    color: var(--ink-2);
+}
+
+.tt-body .post-container blockquote p { color: inherit; }
+
+.tt-body .post-container blockquote.callout {
+    @include raised(var(--surface));
+    padding: 14px 20px 16px;
+    border-radius: var(--radius-lg);
+    color: var(--ink);
+}
+
+.tt-body .post-container blockquote.callout p { color: var(--ink); }
+
+.tt-body .post-container blockquote.callout > :last-child,
+.tt-body .post-container blockquote > :last-child {
+    margin-bottom: 0;
+}
+
+.tt-body .post-container blockquote.callout .callout-title {
+    margin: 0 0 6px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--ink-2);
+}
+
+.tt-body .post-container blockquote.callout-warning,
+.tt-body .post-container blockquote.callout-caution {
+    background:
+        linear-gradient(var(--surface), var(--surface)) padding-box,
+        linear-gradient(color-mix(in srgb, var(--notice-warn) 55%, transparent), color-mix(in srgb, var(--notice-warn) 30%, transparent)) border-box;
+}
+
+.tt-body .post-container blockquote.callout-warning .callout-title,
+.tt-body .post-container blockquote.callout-caution .callout-title {
+    color: var(--notice-warn);
+}

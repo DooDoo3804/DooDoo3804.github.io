@@ -6,7 +6,7 @@
     id="{{ sid | strip }}"   href="/series/#{{ sid | strip }}"
   Rules:
   - downcase first, so "System Design" and "system design" are one id
-    (tags page merges case variants into one station for the same reason);
+    (tags page merges case variants into one entry for the same reason);
   - Jekyll 4 `slugify` (default mode) keeps Hangul: "알고리즘" -> "알고리즘";
   - if a slug ever comes out empty (another slugify mode, symbols only),
     fall back to the percent-encoding of the name with the % signs dropped —

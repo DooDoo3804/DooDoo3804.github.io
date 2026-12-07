@@ -7,28 +7,27 @@
     :root:not([data-theme]) {
         color-scheme: light;
         --ground: #ffffff;
-        --surface: #f3f3f1;
-        --surface-2: #e9e9e5;
+        --surface: #f4f4f5;
+        --surface-2: #ececee;
         --ink: #000000;
         --ink-2: #222222;
-        --ink-muted: #4a4a46;
-        --rule: #bdbdb7;
-        --rule-heavy: #000000;
-        --accent: #1d4f9c;
-        --line-postgresql-master: #ae1b87; /* line colours with a dark-only value */
-        --line-backend-deep: #666c0c;
-        --accent-hover: #153a75;
-        --accent-rgb: 29, 79, 156;
-        --notice-warn: #8f3a12;
-        --code-bg: #f3f3f1;
+        --ink-muted: #4a4a4f;
+        --rule: #c7c8ce;
+        --rule-strong: #000000;
+        --raise-top: #c7c8ce;
+        --accent: #3150d4;
+        --accent-hover: #2340b4;
+        --accent-rgb: 49, 80, 212;
+        --notice-warn: #9a3d10;
+        --code-bg: #f4f4f5;
         --code-fg: #000000;
-        --syn-comment: #4a4a46;
-        --syn-keyword: #8f3a12;
-        --syn-string: #2b6633;
-        --syn-number: #7a5000;
-        --syn-entity: #1d4f9c;
-        --syn-tag: #a2283f;
-        --syn-attr: #6b3f8f;
+        --syn-comment: #4a4a4f;
+        --syn-keyword: #c0245a;
+        --syn-string: #1f7a45;
+        --syn-number: #8a5a00;
+        --syn-entity: #1f5fbf;
+        --syn-tag: #b3401a;
+        --syn-attr: #7a3fbf;
     }
 
     .tt-nav,

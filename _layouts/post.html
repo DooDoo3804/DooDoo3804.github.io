@@ -2,97 +2,92 @@
 layout: default
 ---
 {%- comment -%}
-  시각표 포스트: running head (노선 · 역 위치) → route rail (desktop left margin,
-  mobile horizontal strip) → title / lead / meta → reading column → TOC (right)
-  → 같은 주제의 글. A series is a line, a post is a stop; the category gives the
-  line colour. A post without a series (or a 1-stop series) gets the category
-  line mark only and no rail.
+  릴리스 노트 포스트: 상단 메타(모노 날짜 · 버전 태그 칩 "시리즈 · #k/N" · 읽기 시간)
+  → 크고 자간 좁은 제목 → 리드 → 태그 칩 → 본문 칼럼(68ch) → 관련 항목.
+  Desktop: a right column holds the same-line entries (compact list) and the TOC.
+  Under 1200px the same-line list folds into a chip strip under the header and the
+  TOC moves into the nav's 목차 panel. A post is a dated entry, a series is a
+  release line; the category survives only as a 6px dot.
 {%- endcomment -%}
 {%- assign cat_name = page.categories | first | downcase -%}
 {%- include cat-meta.html -%}
-{%- assign line_var = "--line-none" -%}
+{%- assign cat_label = display_name -%}
+{%- assign dot_var = "--cat-none" -%}
 {%- comment -%} `nil | downcase` is "" (truthy in Liquid), so test for a real key {%- endcomment -%}
-{%- if cat_name and cat_name != "" -%}{%- assign line_var = "--line-" | append: cat_name -%}{%- endif -%}
+{%- if cat_name and cat_name != "" -%}{%- assign dot_var = "--cat-" | append: cat_name -%}{%- endif -%}
 
 {%- assign series_posts = "" | split: "" -%}
 {%- if page.series -%}
-  {%- include series-line.html name=page.series -%}
-  {%- assign series_posts = series_stops -%}
+  {%- include series-meta.html name=page.series -%}
+  {%- assign series_posts = series_entries -%}
 {%- endif -%}
-{%- assign stop_count = series_posts | size -%}
-{%- assign current_stop = 0 -%}
-{%- for p in series_posts -%}{%- if p.url == page.url -%}{%- assign current_stop = forloop.index -%}{%- endif -%}{%- endfor -%}
+{%- assign entry_count = series_posts | size -%}
+{%- assign current_entry = 0 -%}
+{%- for p in series_posts -%}{%- if p.url == page.url -%}{%- assign current_entry = forloop.index -%}{%- endif -%}{%- endfor -%}
 {%- assign has_line = false -%}
-{%- if stop_count > 1 and current_stop > 0 -%}{%- assign has_line = true -%}{%- endif -%}
-{%- comment -%} On a line, the frame takes the line's colour (series-line.html: own colour, else first stop's category) {%- endcomment -%}
-{%- if has_line and series_line and series_line != "" -%}{%- assign line_var = "--line-" | append: series_line -%}{%- endif -%}
+{%- if entry_count > 1 and current_entry > 0 -%}{%- assign has_line = true -%}{%- endif -%}
+{%- assign series_dot_var = "--cat-" | append: series_dot -%}
 {%- if has_line -%}{%- capture series_id -%}{% include anchor-id.html prefix="series" name=page.series %}{%- endcapture -%}{%- endif -%}
+{%- capture cat_id -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
 
-<article class="tt-post{% unless has_line %} tt-post--no-line{% endunless %}" style="--line: var({{ line_var }}, var(--line-none))">
+<article class="tt-post{% unless has_line %} tt-post--no-line{% endunless %}" style="--dot: var({{ dot_var }}, var(--cat-none))">
   <div id="reading-progress-bar" aria-hidden="true"></div>
-
-  <div class="tt-runhead">
-    <div class="tt-runhead__inner">
-      {%- if has_line %}
-      <p class="tt-runhead__line">
-        <a class="tt-runhead__series" href="{{ '/series/' | relative_url }}#{{ series_id | strip }}">{{ page.series }} 선</a>
-        <span class="tt-runhead__sep" aria-hidden="true">·</span>
-        <span class="tt-runhead__pos"><span class="tt-num">{{ stop_count }}</span>역 중 <span class="tt-num tt-runhead__current">{{ current_stop }}</span></span>
-      </p>
-      {%- endif %}
-      {%- if cat_name and cat_name != "" %}
-      <p class="tt-runhead__cat" style="--line: var(--line-{{ cat_name }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</p>
-      {%- endif %}
-    </div>
-  </div>
 
   <div class="tt-layout">
 
-    {%- if has_line %}
-    <nav class="tt-route" aria-label="{{ page.series }} 선 정차역" data-pagefind-ignore>
-      <p class="tt-route__title" aria-hidden="true">{{ page.series }} 선</p>
-      <ol class="tt-route__stops">
-        {%- for p in series_posts %}
-        {%- assign rel = "" -%}
-        {%- assign before = current_stop | minus: 1 -%}
-        {%- assign after = current_stop | plus: 1 -%}
-        {%- if forloop.index == before %}{% assign rel = "prev" %}{% elsif forloop.index == after %}{% assign rel = "next" %}{% endif %}
-        <li class="tt-stop{% if forloop.index == current_stop %} is-current{% elsif forloop.index < current_stop %} is-passed{% endif %}">
-          <a href="{{ p.url | relative_url }}"{% if forloop.index == current_stop %} aria-current="page"{% endif %}{% if rel != "" %} rel="{{ rel }}"{% endif %} title="{{ p.title | escape }}">
-            <span class="tt-stop__dot" aria-hidden="true"></span>
-            <span class="tt-stop__no tt-num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
-            <span class="tt-stop__name">{{ p.title }}</span>
-          </a>
-        </li>
-        {%- endfor %}
-      </ol>
-    </nav>
-    {%- endif %}
-
     <header class="tt-head">
+      <p class="tt-head__meta">
+        <time class="tt-num" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
+        {%- if has_line %}
+        <a class="tt-tag tt-tag--version" href="{{ '/series/' | relative_url }}#{{ series_id | strip }}" style="--dot: var({{ series_dot_var }}, var(--cat-none))"><span class="tt-dot" aria-hidden="true"></span>{{ page.series }}<span class="tt-tag__no tt-num"><span aria-hidden="true"> · </span><span class="sr-only">, {{ entry_count }}편 중 </span>#{{ current_entry }}<span aria-hidden="true">/{{ entry_count }}</span><span class="sr-only">번째</span></span></a>
+        {%- endif %}
+        <span class="tt-head__time">{% include read-time.html content=page.content %}</span>
+        {%- assign mod_date = page.last_modified_at | date: "%Y-%m-%d" -%}
+        {%- assign pub_date = page.date | date: "%Y-%m-%d" -%}
+        {%- if page.last_modified_at and mod_date != pub_date %}
+        <span class="tt-head__time">수정 <time class="tt-num" datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ mod_date }}</time></span>
+        {%- endif %}
+      </p>
       <h1 class="tt-head__title">{{ page.title }}</h1>
       {%- if page.subtitle %}
       <p class="tt-head__lead">{{ page.subtitle }}</p>
       {%- endif %}
-      <p class="tt-head__meta">
-        <time class="tt-num" datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y-%m-%d" }}</time>
-        {%- assign mod_date = page.last_modified_at | date: "%Y-%m-%d" -%}
-        {%- assign pub_date = page.date | date: "%Y-%m-%d" -%}
-        {%- if page.last_modified_at and mod_date != pub_date %}
-        <span class="tt-head__sep" aria-hidden="true">·</span>
-        <span>수정 <time class="tt-num" datetime="{{ page.last_modified_at | date_to_xmlschema }}">{{ mod_date }}</time></span>
-        {%- endif %}
-        <span class="tt-head__sep" aria-hidden="true">·</span>
-        <span>{% include read-time.html content=page.content %}</span>
-        {%- if cat_name and cat_name != "" %}
-        <span class="tt-head__sep" aria-hidden="true">·</span>
-        <span class="tt-head__cat" style="--line: var(--line-{{ cat_name }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</span>
-        {%- endif %}
+      {%- assign has_cat = false -%}{%- if cat_name and cat_name != "" -%}{%- assign has_cat = true -%}{%- endif -%}
+      {%- if has_cat or page.tags.size > 0 %}
+      <p class="tt-head__tags">
+        {%- if has_cat %}<a class="tt-tag" href="{{ '/categories/' | relative_url }}#{{ cat_id | strip }}"><span class="tt-dot" aria-hidden="true"></span><span class="sr-only">카테고리: </span>{{ cat_label }}</a>{% endif %}
+        {%- if page.tags.size > 0 %}<span class="sr-only">태그: </span>{%- for tag in page.tags %}{%- capture tag_id -%}{% include anchor-id.html prefix="tag" name=tag %}{%- endcapture -%}<a class="tt-tag tt-tag--plain post-header-tag" href="{{ '/tags/' | relative_url }}#{{ tag_id | strip }}">#{{ tag | downcase }}</a>{%- endfor %}{% endif %}
       </p>
-      {%- if page.tags.size > 0 %}
-      <p class="tt-head__tags"><span class="sr-only">태그: </span>{%- for tag in page.tags %}{%- capture tag_id -%}{% include anchor-id.html prefix="tag" name=tag %}{%- endcapture -%}<a class="post-header-tag" href="{{ '/tags/' | relative_url }}#{{ tag_id | strip }}">#{{ tag | downcase }}</a>{%- endfor %}</p>
       {%- endif %}
     </header>
+
+    <div class="tt-side" data-pagefind-ignore>
+      {%- if has_line %}
+      <nav class="tt-sameline" aria-labelledby="tt-sameline-title" style="--dot: var({{ series_dot_var }}, var(--cat-none))">
+        <p class="tt-side__title" id="tt-sameline-title"><span class="tt-dot" aria-hidden="true"></span>{{ page.series }}<span class="tt-side__count tt-num" aria-hidden="true">{{ entry_count }}</span></p>
+        <ol class="tt-sameline__list">
+          {%- for p in series_posts %}
+          {%- assign rel = "" -%}
+          {%- assign before = current_entry | minus: 1 -%}
+          {%- assign after = current_entry | plus: 1 -%}
+          {%- if forloop.index == before %}{% assign rel = "prev" %}{% elsif forloop.index == after %}{% assign rel = "next" %}{% endif %}
+          <li class="tt-sameline__item{% if forloop.index == current_entry %} is-current{% endif %}">
+            <a href="{{ p.url | relative_url }}"{% if forloop.index == current_entry %} aria-current="page"{% endif %}{% if rel != "" %} rel="{{ rel }}"{% endif %} title="{{ p.title | escape }}">
+              <span class="tt-sameline__no tt-num">#{{ forloop.index }}</span>
+              <span class="tt-sameline__name">{{ p.title }}</span>
+            </a>
+          </li>
+          {%- endfor %}
+        </ol>
+      </nav>
+      {%- endif %}
+      {%- unless page.no-catalog %}
+      <nav class="tt-toc side-catalog" aria-labelledby="tt-toc-title">
+        <p class="tt-side__title" id="tt-toc-title">목차</p>
+        <ul class="catalog-body"></ul>
+      </nav>
+      {%- endunless %}
+    </div>
 
     <div class="tt-body">
       <div class="post-container" data-pagefind-body>
@@ -101,10 +96,10 @@ layout: default
         {%- endif %}
 
         {%- comment -%}
-          Posts end with a hand-written "## 관련 포스트" link list. The route rail
-          (same series) and 같은 주제의 글 (topic) already carry that job, so the
-          in-body list is cut at render time: exactly that heading and the list
-          right after it. Anything that follows (References, notes) is kept.
+          Posts end with a hand-written "## 관련 포스트" link list. The same-line
+          list and the related entries already carry that job, so the in-body list
+          is cut at render time: exactly that heading and the list right after it.
+          Anything that follows (References, notes) is kept.
         {%- endcomment -%}
         {%- comment -%}
           Every table ships inside its own scroll box, focusable from the start so a
@@ -125,15 +120,6 @@ layout: default
 
       {% include related-posts.html %}
     </div>
-
-    {%- unless page.no-catalog %}
-    <aside class="tt-toc" data-pagefind-ignore>
-      <nav class="side-catalog" aria-label="목차">
-        <p class="tt-toc__title" aria-hidden="true">목차</p>
-        <ul class="catalog-body"></ul>
-      </nav>
-    </aside>
-    {%- endunless %}
   </div>
 
 </article>

@@ -1,8 +1,13 @@
 ---
 layout: default
 no-catalog: true
-description: "김도윤의 백엔드 학습 노트 — Spring, JVM, Kotlin, PostgreSQL, System Design을 주제별 연작(노선)으로 정리합니다."
+description: "김도윤의 백엔드 학습 노트 — Spring, JVM, Kotlin, PostgreSQL, System Design을 주제별 시리즈로 정리합니다."
 ---
+{%- comment -%}
+  홈 = 변경 기록. The first viewport belongs to the dated feed on a vertical
+  date rail (date · tag chip · title · summary); the release lines (series)
+  index and the categories sit beside it on wide screens, after it on phones.
+{%- endcomment -%}
 {%- assign first_page = true -%}
 {%- if paginator and paginator.page > 1 -%}{%- assign first_page = false -%}{%- endif -%}
 {%- assign all_series = site.posts | where_exp: "p", "p.series" | map: "series" | uniq -%}
@@ -12,89 +17,64 @@ description: "김도윤의 백엔드 학습 노트 — Spring, JVM, Kotlin, Post
 {%- if first_page %}
   <header class="tt-home__intro">
     <h1 class="tt-home__name">김도윤의 백엔드 학습 노트</h1>
-    <p class="tt-home__lede">공부한 주제를 연작으로 묶어 <strong>노선</strong>으로, 글 한 편을 <strong>역</strong>으로 정리합니다.</p>
+    <p class="tt-home__lede">공부한 내용을 날짜순 기록으로 남기고, 주제별 시리즈로 묶습니다.</p>
   </header>
-
-  {%- comment -%} 노선 색인: lines ordered by their latest stop (most recently extended first) {%- endcomment -%}
-  {%- capture line_keys -%}
-    {%- for name in all_series -%}
-      {%- include series-line.html name=name -%}
-      {%- assign last_stop = series_stops | last -%}
-      {{ last_stop.date | date: "%Y%m%d%H%M%S" }}::{{ name }}{% unless forloop.last %}|||{% endunless %}
-    {%- endfor -%}
-  {%- endcapture -%}
-  {%- assign line_order = line_keys | split: "|||" | sort | reverse -%}
-
-  <section class="tt-lines" aria-labelledby="lines-title">
-    <div class="tt-sectionhead">
-      <h2 id="lines-title">노선 색인</h2>
-      <p class="tt-sectionhead__aside"><span class="tt-num">{{ all_series.size }}</span>개 노선 · <span class="tt-num">{{ site.posts.size }}</span>개 역 · <a href="{{ '/series/' | relative_url }}">노선도 전체 보기</a></p>
-    </div>
-    <ol class="tt-lines__list">
-      {%- for key in line_order %}
-      {%- assign name = key | split: "::" | last -%}
-      {%- include series-line.html name=name -%}
-      {%- assign last_stop = series_stops | last -%}
-      {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
-      <li class="tt-line" style="--line: var(--line-{{ series_line }}, var(--line-none))">
-        <a class="tt-line__name" href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ name }} 선</a>
-        <span class="tt-line__count"><span class="tt-num">{{ series_stops.size }}</span>역</span>
-        <span class="tt-line__track" aria-hidden="true">{% for s in series_stops %}<i{% if forloop.last %} class="is-latest"{% endif %}></i>{% endfor %}</span>
-        <span class="tt-line__latest">
-          <span class="sr-only">최신 역:</span>
-          <a href="{{ last_stop.url | relative_url }}">{{ last_stop.title }}</a>
-        </span>
-        <time class="tt-line__date tt-num" datetime="{{ last_stop.date | date_to_xmlschema }}">{{ last_stop.date | date: "%Y-%m-%d" }}</time>
-      </li>
-      {%- endfor %}
-    </ol>
-  </section>
-
-  <nav class="tt-cats" aria-label="카테고리">
-    <h2 class="tt-cats__title">카테고리</h2>
-    <ul class="tt-cats__list">
-      {%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,rust,spring,system-design" | split: "," -%}
-      {%- for cat_name in cat_names %}
-      {%- assign cat_posts = site.categories[cat_name] -%}
-      {%- if cat_posts.size > 0 -%}
-      {%- include cat-meta.html -%}
-      {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
-      <li><a class="tt-chip" href="{{ '/categories/' | relative_url }}#{{ cid | strip }}" style="--line: var(--line-{{ cat_name }})"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></a></li>
-      {%- endif -%}
-      {%- endfor %}
-    </ul>
-  </nav>
+{%- else %}
+  <header class="tt-pagehead">
+    <h1>최신 항목 <span class="tt-num">{{ paginator.page }}</span>쪽</h1>
+    <p class="tt-pagehead__lead">전체 <span class="tt-num">{{ paginator.total_posts }}</span>편 중 <span class="tt-num">{{ paginator.per_page | times: paginator.page | minus: paginator.per_page | plus: 1 }}–{% if paginator.page == paginator.total_pages %}{{ paginator.total_posts }}{% else %}{{ paginator.per_page | times: paginator.page }}{% endif %}</span>번째 글입니다.</p>
+  </header>
 {%- endif %}
 
+  <div class="tt-home__grid{% unless first_page %} tt-home__grid--solo{% endunless %}">
   <section class="tt-latest" aria-labelledby="latest-title">
     {%- if first_page %}
     <div class="tt-sectionhead">
-      <h2 id="latest-title">최신 글</h2>
-      {%- if paginator.total_pages > 1 %}<p class="tt-sectionhead__aside"><span class="tt-num">{{ paginator.total_pages }}</span>쪽 중 <span class="tt-num">1</span></p>{% endif %}
+      <h2 id="latest-title">최신 항목</h2>
+      <p class="tt-sectionhead__aside"><span class="tt-num">{{ site.posts.size }}</span>편 · <a href="{{ '/archive/' | relative_url }}">전체 기록</a></p>
     </div>
     {%- else %}
-    <header class="tt-pagehead">
-      <h1 id="latest-title">최신 글 <span class="tt-num">{{ paginator.page }}</span>쪽</h1>
-      <p class="tt-pagehead__lead">전체 <span class="tt-num">{{ paginator.total_posts }}</span>편 중 {{ paginator.per_page | times: paginator.page | minus: paginator.per_page | plus: 1 }}–{% if paginator.page == paginator.total_pages %}{{ paginator.total_posts }}{% else %}{{ paginator.per_page | times: paginator.page }}{% endif %}번째 글입니다.</p>
-    </header>
+    <h2 class="sr-only" id="latest-title">{{ paginator.page }}쪽 항목</h2>
     {%- endif %}
-    <ol class="tt-rows">
-      {%- assign post_list = paginator.posts | default: site.posts %}
-      {%- for post in post_list %}
-      {%- include post-line.html post=post %}
-      <li class="tt-row" style="--line: var(--line-{{ post_line }}, var(--line-none))">
-        <span class="tt-linemark" aria-hidden="true"></span>
-        <a class="tt-row__title" href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        <span class="tt-row__sub">
-          <time class="tt-row__date tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
-          <span class="tt-row__meta">{% if post.series %}{{ post.series }} 선 · {% endif %}{% include read-time.html content=post.content %}</span>
-        </span>
+    <ol class="tt-feed">
+      {%- include sorted-posts.html -%}
+      {%- assign page_no = paginator.page | default: 1 -%}
+      {%- assign page_size = paginator.per_page | default: site.paginate -%}
+      {%- assign page_offset = page_no | minus: 1 | times: page_size -%}
+      {%- comment -%} the paginator only says which page; the entries come from the feed order (sorted-posts.html) {%- endcomment -%}
+      {%- for post in sorted_posts limit: page_size offset: page_offset %}
+      {%- include post-dot.html post=post %}
+      {%- assign entry_no = 0 -%}
+      {%- if post.series -%}
+        {%- comment -%} post-dot.html just ran series-meta.html for this series {%- endcomment -%}
+        {%- for s in series_entries -%}{%- if s.url == post.url -%}{%- assign entry_no = forloop.index -%}{%- endif -%}{%- endfor -%}
+      {%- endif %}
+      <li class="tt-entry" style="--dot: var(--cat-{{ post_dot }}, var(--cat-none))">
+        <p class="tt-entry__when">
+          <time class="tt-num" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y-%m-%d" }}</time>
+          <span class="tt-entry__time">{% include read-time.html content=post.content %}</span>
+        </p>
+        <div class="tt-entry__body">
+          {%- if post.series and series_entries.size > 1 %}
+          {%- capture sid -%}{% include anchor-id.html prefix="series" name=post.series %}{%- endcapture -%}
+          <p class="tt-entry__tags"><a class="tt-tag tt-tag--version" href="{{ '/series/' | relative_url }}#{{ sid | strip }}"><span class="tt-dot" aria-hidden="true"></span>{{ post.series }}<span class="tt-tag__no tt-num"><span aria-hidden="true"> · </span><span class="sr-only">, {{ series_entries.size }}편 중 </span>#{{ entry_no }}<span aria-hidden="true">/{{ series_entries.size }}</span><span class="sr-only">번째</span></span></a></p>
+          {%- else %}
+          {%- assign cat_name = post.categories | first | downcase -%}
+          {%- include cat-meta.html -%}
+          {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
+          <p class="tt-entry__tags"><a class="tt-tag" href="{{ '/categories/' | relative_url }}#{{ cid | strip }}"><span class="tt-dot" aria-hidden="true"></span>{{ display_name }}</a></p>
+          {%- endif %}
+          <h3 class="tt-entry__title"><a href="{{ post.url | relative_url }}">{{ post.title }}</a></h3>
+          {%- if post.subtitle %}
+          <p class="tt-entry__summary">{{ post.subtitle }}</p>
+          {%- endif %}
+        </div>
       </li>
       {%- endfor %}
     </ol>
 
     {%- if paginator.total_pages > 1 %}
-    <nav class="tt-pager" aria-label="최신 글 쪽 이동">
+    <nav class="tt-pager" aria-label="최신 항목 쪽 이동">
       {%- if paginator.previous_page %}
       <a class="tt-pager__step" href="{{ paginator.previous_page_path | relative_url }}" rel="prev">이전 쪽</a>
       {%- else %}
@@ -119,4 +99,55 @@ description: "김도윤의 백엔드 학습 노트 — Spring, JVM, Kotlin, Post
     </nav>
     {%- endif %}
   </section>
+
+{%- if first_page %}
+  <aside class="tt-home__side" aria-label="시리즈와 카테고리">
+    {%- comment -%} 릴리스 라인: series ordered by their latest entry (most recently extended first) {%- endcomment -%}
+    {%- capture line_keys -%}
+      {%- for name in all_series -%}
+        {%- include series-meta.html name=name -%}
+        {%- assign last_entry = series_entries | last -%}
+        {{ last_entry.date | date: "%Y%m%d%H%M%S" }}::{{ name }}{% unless forloop.last %}|||{% endunless %}
+      {%- endfor -%}
+    {%- endcapture -%}
+    {%- assign line_order = line_keys | split: "|||" | sort | reverse -%}
+
+    <section class="tt-home__series" aria-labelledby="lines-title">
+      <div class="tt-sectionhead">
+        <h2 id="lines-title">시리즈</h2>
+        <p class="tt-sectionhead__aside"><a href="{{ '/series/' | relative_url }}">전체 <span class="tt-num">{{ all_series.size }}</span></a></p>
+      </div>
+      <ol class="tt-serieslist">
+        {%- for key in line_order %}
+        {%- assign name = key | split: "::" | last -%}
+        {%- include series-meta.html name=name -%}
+        {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
+        <li class="tt-serieslist__item" style="--dot: var(--cat-{{ series_dot }}, var(--cat-none))">
+          <span class="tt-dot" aria-hidden="true"></span>
+          <a class="tt-serieslist__name" href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ name }}</a>
+          <span class="tt-serieslist__count tt-num">{{ series_entries.size }}<span class="sr-only">편</span></span>
+        </li>
+        {%- endfor %}
+      </ol>
+    </section>
+
+    <nav class="tt-cats" aria-labelledby="cats-title">
+      <div class="tt-sectionhead">
+        <h2 id="cats-title">카테고리</h2>
+      </div>
+      <ul class="tt-cats__list">
+        {%- assign cat_names = "algorithm,cs,database,infra,jvm,kotlin,react,rust,spring,system-design" | split: "," -%}
+        {%- for cat_name in cat_names %}
+        {%- assign cat_posts = site.categories[cat_name] -%}
+        {%- if cat_posts.size > 0 -%}
+        {%- include cat-meta.html -%}
+        {%- capture cid -%}{% include anchor-id.html prefix="cat" name=cat_name %}{%- endcapture -%}
+        <li><a class="tt-chip" href="{{ '/categories/' | relative_url }}#{{ cid | strip }}" style="--dot: var(--cat-{{ cat_name }})"><span class="tt-dot" aria-hidden="true"></span>{{ display_name }}<span class="tt-chip__count tt-num">{{ cat_posts.size }}</span></a></li>
+        {%- endif -%}
+        {%- endfor %}
+      </ul>
+    </nav>
+  </aside>
+{%- endif %}
+  </div>
 </div>

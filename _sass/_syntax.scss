@@ -1,29 +1,27 @@
 /* ========================================
-   Syntax — 시각표 인쇄 잉크 팔레트.
-   Code sits on --surface in both themes; every token colour clears AA on it
-   (light: comment 5.1, keyword 6.7, string 6.1, number 6.2, entity 7.0,
-   tag 6.4, attr 6.8 · dark: 5.9 / 8.2 / 9.4 / 9.5 / 8.7 / 7.2 / 8.3).
-   Restraint on purpose: keywords, strings, numbers and names carry colour;
-   punctuation, operators and plain names stay ink.
+   Syntax — restrained, modern. Code sits on --surface in both themes;
+   every token colour clears AA on it (values in the swatch report).
+   Keywords, strings, numbers and names carry colour; punctuation,
+   operators and plain names stay ink.
    ======================================== */
 :root {
-    --syn-comment: #666660;
-    --syn-keyword: #8f3a12;
-    --syn-string: #2b6633;
-    --syn-number: #7a5000;
-    --syn-entity: #1d4f9c;
-    --syn-tag: #a2283f;
-    --syn-attr: #6b3f8f;
+    --syn-comment: #62666f;
+    --syn-keyword: #c0245a;
+    --syn-string: #1f7a45;
+    --syn-number: #8a5a00;
+    --syn-entity: #1f5fbf;
+    --syn-tag: #b3401a;
+    --syn-attr: #7a3fbf;
 }
 
 @mixin dark-syntax {
-    --syn-comment: #9d998f;
-    --syn-keyword: #f0a47c;
-    --syn-string: #9ccf96;
-    --syn-number: #e2bf72;
-    --syn-entity: #9dbcf5;
-    --syn-tag: #f08ea0;
-    --syn-attr: #cfa8ec;
+    --syn-comment: #8b8f99;
+    --syn-keyword: #ff8fb1;
+    --syn-string: #8fd9a8;
+    --syn-number: #f5c56b;
+    --syn-entity: #8ec7ff;
+    --syn-tag: #ff9e7a;
+    --syn-attr: #c9a6ff;
 }
 
 [data-theme="dark"] { @include dark-syntax; }

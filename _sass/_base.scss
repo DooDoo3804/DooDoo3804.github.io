@@ -67,6 +67,7 @@ h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-sans);
     font-weight: 700;
     line-height: 1.35;
+    letter-spacing: -0.015em;
     color: var(--ink);
     text-wrap: balance;
 }
@@ -127,10 +128,9 @@ pre {
     outline-offset: 2px;
 }
 
-/* Inside a scroll box (route rail, folded strip, TOC, mobile TOC, dialog lists) an outer
+/* Inside a scroll box (side column, same-line strip, mobile TOC, dialog lists) an outer
    ring is clipped by the container; draw it inside the focused element instead. */
-.tt-route a:focus-visible,
-.tt-toc a:focus-visible,
+.tt-side a:focus-visible,
 .mobile-toc-panel a:focus-visible,
 .tt-dialog__body a:focus-visible {
     outline-offset: -2px;
@@ -182,20 +182,21 @@ pre {
     color: var(--text-on-accent);
 }
 
-/* Shared tabular/mono figure + 노선 마크 (used by every page) */
+/* Shared mono figure + category dot (used by every page) */
 .tt-num {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0;
 }
 
-.tt-linemark {
+/* 6px category dot — the only place category colour appears */
+.tt-dot {
     display: inline-block;
     flex: none;
-    width: 18px;
+    width: 6px;
     height: 6px;
-    border-radius: 3px;
-    background: var(--line, var(--line-none));
+    border-radius: 50%;
+    background: var(--dot, var(--cat-none));
 }
 
 /* ========================================
@@ -285,6 +286,7 @@ pre {
     height: auto;
     margin: 1.5em auto;
     border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
 }
 
 [data-theme="dark"] .post-container img:not(.lightbox-img) {
@@ -350,6 +352,8 @@ pre {
 .post-container details {
     margin: 1.5em 0;
     border: 1px solid var(--rule);
+    border-radius: var(--radius-md);
+    overflow: hidden;
 }
 
 .post-container details > summary {
@@ -379,6 +383,7 @@ pre {
 
 .post-container .footnote,
 .post-container .reversefootnote {
+    font-size: max(12px, 0.8em);
     font-family: var(--font-mono);
     text-decoration: none;
 }
