@@ -3,7 +3,9 @@
    var(--ink) etc. keeps the night-ink palette on white paper. */
 @media print {
     :root,
-    :root[data-theme="dark"] {
+    :root[data-theme="dark"],
+    :root:not([data-theme]) {
+        color-scheme: light;
         --ground: #ffffff;
         --surface: #f3f3f1;
         --surface-2: #e9e9e5;
@@ -13,6 +15,8 @@
         --rule: #bdbdb7;
         --rule-heavy: #000000;
         --accent: #1d4f9c;
+        --line-postgresql-master: #ae1b87; /* line colours with a dark-only value */
+        --line-backend-deep: #666c0c;
         --accent-hover: #153a75;
         --accent-rgb: 29, 79, 156;
         --notice-warn: #8f3a12;
@@ -47,7 +51,8 @@
         color: #000 !important;
     }
 
-    [data-theme="dark"] .post-container img:not(.lightbox-img) { filter: none; }
+    [data-theme="dark"] .post-container img:not(.lightbox-img),
+    :root:not([data-theme]) .post-container img:not(.lightbox-img) { filter: none; }
 
     .post-container a[href^="http"]::after {
         content: " (" attr(href) ")";

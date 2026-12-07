@@ -779,6 +779,8 @@
         var group = document.querySelector('[data-lang-switch]');
         if (!group) return;
         var langs = ['kr', 'en', 'ja'];
+        // <title> keeps the site-name suffix; only the page name in front follows the h1
+        var titleSuffix = document.title.indexOf(' | ') > -1 ? document.title.slice(document.title.indexOf(' | ')) : '';
         function render(lang) {
             if (langs.indexOf(lang) === -1) lang = 'kr';
             langs.forEach(function(l) {
@@ -794,6 +796,9 @@
                 el.textContent = el.getAttribute('data-i18n-' + lang);
                 el.setAttribute('lang', htmlLang);
             });
+            document.documentElement.lang = htmlLang;
+            var h1 = document.querySelector('h1[data-i18n-' + lang + ']');
+            if (h1) document.title = h1.getAttribute('data-i18n-' + lang) + titleSuffix;
         }
         group.addEventListener('click', function(e) {
             var b = e.target.closest('[data-lang]');

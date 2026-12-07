@@ -7,6 +7,7 @@
    all text tokens ≥5.1:1 on --surface, ≥4.6:1 on --surface-2.
    ======================================== */
 :root {
+    color-scheme: light;        /* native scrollbars / form controls follow the theme */
     /* --- Neutral ramp --- */
     --ground: #fafaf8;          /* 종이 흰 바탕 — near-neutral print white, not cream */
     --surface: #f1f1ee;         /* 코드·표 머리 등 한 단계 들어간 면 */
@@ -39,6 +40,14 @@
     --line-kotlin: #9c58c4;         /* 4.4 / 4.0  violet — Kotlin's purple; a line mark, never the brand accent */
     --line-system-design: #ce5c8b;  /* 3.6 / 4.8  rose — sits between vermilion and violet, light value */
     --line-cs: #916138;             /* 5.1 / 3.5  umber — the dark warm, parts from ochre/vermilion by lightness */
+    /* 노선 전용 색 (_data/line_colors.yml): two lines that start in the same category
+       would otherwise share its colour. Same search as above (CIE76 ΔE, Machado CVD),
+       chroma capped at the palette's own. With them the 11-colour minimum stays at the
+       palette's existing worst pairs (normal 26.8, CVD 10.1). PostgreSQL 마스터 also keeps
+       ≥26.8 from both link-accent blues (One Blue Rule), which rules out every blue band.
+       contrast: light ground, light surface / dark ground, dark surface */
+    --line-postgresql-master: #ae1b87; /* 6.1, 5.6  berry — PostgreSQL 마스터 (Database 선 keeps teal); ΔE ≥28.4 normal / ≥12.5 CVD vs every line, ≥57 vs accent; dark value below */
+    --line-backend-deep: #666c0c;      /* 5.4, 5.0  olive — 백엔드 심화 (Container & Infra 선 keeps ultramarine); dark value below */
     --line-none: var(--rule-heavy);
 
     /* --- Type --- */
@@ -62,7 +71,10 @@
     --notice-warn: #8f3a12;     /* 주의·경고 라벨 잉크: 7.2:1 on ground, 6.7:1 on surface */
 }
 
-[data-theme="dark"] {
+/* Dark tokens, applied by the toggle ([data-theme="dark"]) and — when JS never ran,
+   so no data-theme was set — by the OS preference. */
+@mixin dark-tokens {
+    color-scheme: dark;
     --ground: #121519;          /* 야간 운행표 잉크 바탕 */
     --surface: #1a1e24;
     --surface-2: #232830;
@@ -81,5 +93,14 @@
     --shadow-lg: 0 6px 18px rgba(0, 0, 0, 0.5);
 
     --notice-warn: #f0a47c;     /* 9.0:1 on ground, 8.2:1 on surface */
+
+    --line-postgresql-master: #f36fd2; /* 7.0 / 6.4 on dark ground / surface — same berry lifted to L*66; ΔE ≥28.7 normal / ≥13.5 CVD vs every line, ≥59 vs accent */
+    --line-backend-deep: #7e812d; /* 4.4 / 4.0 on dark ground / surface — same hue, lifted to L*52 (L*55 would fall under the palette's ΔE minimum against ochre) */
+}
+
+[data-theme="dark"] { @include dark-tokens; }
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) { @include dark-tokens; }
 }
 

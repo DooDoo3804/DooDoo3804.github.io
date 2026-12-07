@@ -194,8 +194,9 @@
 
     <!-- First paint: theme ground before main.css arrives (values = _variables.scss) -->
     <style>
-        html { background: #fafaf8; color: #1b1b1a; }
-        html[data-theme="dark"] { background: #121519; color: #e8e5de; }
+        html { background: #fafaf8; color: #1b1b1a; color-scheme: light; }
+        html[data-theme="dark"] { background: #121519; color: #e8e5de; color-scheme: dark; }
+        @media (prefers-color-scheme: dark) { html:not([data-theme]) { background: #121519; color: #e8e5de; color-scheme: dark; } }
     </style>
 
     <!-- Custom CSS (all styles compiled via Jekyll SASS) -->

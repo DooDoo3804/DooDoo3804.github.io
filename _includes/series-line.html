@@ -1,9 +1,13 @@
 {%- comment -%}
   A series is a line. Input: include.name (series name).
   Output (assigns): series_stops — its posts, first stop first;
-                    series_line_cat — the line colour's category, taken from
-                    the first stop (the line's origin), so a series that
-                    crosses categories still runs in one colour everywhere.
+                    series_line_cat — the category of the first stop (the
+                    line's origin), used for the category label;
+                    series_line — the line colour key for var(--line-…).
+                    One rule everywhere: a series listed in
+                    _data/line_colors.yml has its own colour, otherwise it
+                    runs in its first stop's category colour, so a series
+                    that crosses categories still has one colour.
   Stop order is explicit and stable: optional front-matter `series_order`
   first (posts that set it, ascending), then date (with time), then — for two
   stops on the same day — their position in site.posts, which Jekyll orders by
@@ -28,3 +32,4 @@
 {%- endfor -%}
 {%- assign series_first = series_stops | first -%}
 {%- assign series_line_cat = series_first.categories | first | downcase -%}
+{%- assign series_line = site.data.line_colors[include.name] | default: series_line_cat | default: "none" -%}{%- comment -%} no colour and no category → --line-none, never var(--line-) {%- endcomment -%}

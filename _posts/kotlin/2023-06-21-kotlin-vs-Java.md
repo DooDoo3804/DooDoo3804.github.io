@@ -10,6 +10,7 @@ header-mask: 0.4
 catalog: true
 keywords: "kotlin, java, comparison, NPE, lambda"
 series: "Kotlin 마스터"
+series_order: 2
 tags:
   - Kotlin
   - Java

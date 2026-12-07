@@ -36,7 +36,7 @@ description: "김도윤의 백엔드 학습 노트 — Spring, JVM, Kotlin, Post
       {%- include series-line.html name=name -%}
       {%- assign last_stop = series_stops | last -%}
       {%- capture sid -%}{% include anchor-id.html prefix="series" name=name %}{%- endcapture -%}
-      <li class="tt-line" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))">
+      <li class="tt-line" style="--line: var(--line-{{ series_line }}, var(--line-none))">
         <a class="tt-line__name" href="{{ '/series/' | relative_url }}#{{ sid | strip }}">{{ name }} 선</a>
         <span class="tt-line__count"><span class="tt-num">{{ series_stops.size }}</span>역</span>
         <span class="tt-line__track" aria-hidden="true">{% for s in series_stops %}<i{% if forloop.last %} class="is-latest"{% endif %}></i>{% endfor %}</span>

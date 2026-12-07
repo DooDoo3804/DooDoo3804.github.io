@@ -10,6 +10,7 @@ catalog: true
 keywords: "kotlin, coroutines, async, concurrency"
 description: "Kotlin Coroutines의 suspend, launch, async, Flow, CoroutineScope, Dispatcher 핵심 개념과 실전 에러 핸들링 패턴을 코드 예제로 정리합니다."
 series: "Kotlin 마스터"
+series_order: 4
 tags:
   - Kotlin
   - Coroutines

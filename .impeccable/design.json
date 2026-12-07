@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-04T06:22:50+00:00",
+  "generatedAt": "2026-12-07T01:12:47+00:00",
   "title": "Design System: DooDoo IT Blog",
   "extensions": {
     "colorMeta": {
@@ -499,6 +499,276 @@
           "#fbebe0"
         ]
       },
+      "line-postgresql-master": {
+        "role": "tertiary",
+        "displayName": "베리 (PostgreSQL 마스터)",
+        "canonical": "oklch(51.4% 0.205 342.1)",
+        "tonalRamp": [
+          "#1b0012",
+          "#40002f",
+          "#6c0552",
+          "#9c0e78",
+          "#c5369b",
+          "#e56cbc",
+          "#f4a9d7",
+          "#fde7f4"
+        ]
+      },
+      "line-postgresql-master-night": {
+        "role": "tertiary",
+        "displayName": "베리 (PostgreSQL 마스터, 다크)",
+        "canonical": "oklch(73.1% 0.197 338.1)",
+        "tonalRamp": [
+          "#1b0014",
+          "#3f0033",
+          "#6a0658",
+          "#991080",
+          "#bf3da2",
+          "#df70c2",
+          "#f0abdb",
+          "#fce8f5"
+        ]
+      },
+      "line-backend-deep": {
+        "role": "tertiary",
+        "displayName": "올리브 (백엔드 심화)",
+        "canonical": "oklch(50.9% 0.110 113.6)",
+        "tonalRamp": [
+          "#0b0d00",
+          "#222401",
+          "#3d4100",
+          "#5b6002",
+          "#7a812a",
+          "#9ea55f",
+          "#c3c99f",
+          "#eef0e4"
+        ]
+      },
+      "line-backend-deep-night": {
+        "role": "tertiary",
+        "displayName": "올리브 (백엔드 심화, 다크)",
+        "canonical": "oklch(58.4% 0.106 111.2)",
+        "tonalRamp": [
+          "#0c0c00",
+          "#232401",
+          "#3f4002",
+          "#5d6006",
+          "#7d802c",
+          "#a0a460",
+          "#c5c8a0",
+          "#eef0e4"
+        ]
+      },
+      "syn-comment": {
+        "role": "syntax",
+        "displayName": "주석 회색",
+        "canonical": "oklch(50.8% 0.009 106.7)",
+        "tonalRamp": [
+          "#0b0b09",
+          "#22221e",
+          "#3d3d38",
+          "#5b5b55",
+          "#7b7b75",
+          "#9f9f99",
+          "#c4c4c1",
+          "#eeeeed"
+        ]
+      },
+      "syn-keyword": {
+        "role": "syntax",
+        "displayName": "키워드 적갈",
+        "canonical": "oklch(45.9% 0.126 42.3)",
+        "tonalRamp": [
+          "#1a0400",
+          "#3d1201",
+          "#692400",
+          "#923d16",
+          "#b75e39",
+          "#d78768",
+          "#e9b7a4",
+          "#faebe5"
+        ]
+      },
+      "syn-string": {
+        "role": "syntax",
+        "displayName": "문자열 녹색",
+        "canonical": "oklch(45.7% 0.102 146.4)",
+        "tonalRamp": [
+          "#001002",
+          "#022a09",
+          "#0a4a18",
+          "#2f6a36",
+          "#4f8a55",
+          "#7aad7e",
+          "#afceb1",
+          "#e9f1e9"
+        ]
+      },
+      "syn-number": {
+        "role": "syntax",
+        "displayName": "숫자 황토",
+        "canonical": "oklch(46.7% 0.099 74.3)",
+        "tonalRamp": [
+          "#130900",
+          "#301d01",
+          "#543600",
+          "#7b5102",
+          "#9d712f",
+          "#be9761",
+          "#d8c0a0",
+          "#f4ede4"
+        ]
+      },
+      "syn-entity": {
+        "role": "syntax",
+        "displayName": "엔티티 파랑",
+        "canonical": "oklch(43.9% 0.137 259.1)",
+        "tonalRamp": [
+          "#000923",
+          "#001e4f",
+          "#033883",
+          "#2658a6",
+          "#4679ca",
+          "#719fe7",
+          "#a9c6f2",
+          "#e7effc"
+        ]
+      },
+      "syn-tag": {
+        "role": "syntax",
+        "displayName": "태그 크림슨",
+        "canonical": "oklch(47.7% 0.157 15.1)",
+        "tonalRamp": [
+          "#1e0004",
+          "#450212",
+          "#760224",
+          "#a0253d",
+          "#c54a5b",
+          "#e57883",
+          "#f4afb3",
+          "#fde9ea"
+        ]
+      },
+      "syn-attr": {
+        "role": "syntax",
+        "displayName": "속성 자두",
+        "canonical": "oklch(45.7% 0.131 307.4)",
+        "tonalRamp": [
+          "#12041d",
+          "#2e1043",
+          "#502371",
+          "#6f4393",
+          "#8f63b6",
+          "#b18bd5",
+          "#d0b9e7",
+          "#f2ebf9"
+        ]
+      },
+      "syn-comment-night": {
+        "role": "syntax",
+        "displayName": "주석 회색 (다크)",
+        "canonical": "oklch(68.3% 0.015 88.7)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#24211c",
+          "#403d34",
+          "#5e5b51",
+          "#7e7a70",
+          "#a29e96",
+          "#c6c4be",
+          "#efeeed"
+        ]
+      },
+      "syn-keyword-night": {
+        "role": "syntax",
+        "displayName": "키워드 적갈 (다크)",
+        "canonical": "oklch(78.4% 0.105 48.5)",
+        "tonalRamp": [
+          "#180500",
+          "#3a1500",
+          "#632a02",
+          "#89461e",
+          "#ac663f",
+          "#cd8d6c",
+          "#e2baa6",
+          "#f8ece6"
+        ]
+      },
+      "syn-string-night": {
+        "role": "syntax",
+        "displayName": "문자열 녹색 (다크)",
+        "canonical": "oklch(80.4% 0.095 142.0)",
+        "tonalRamp": [
+          "#020f02",
+          "#0a2908",
+          "#1a4916",
+          "#396834",
+          "#588953",
+          "#81ac7c",
+          "#b3cdb0",
+          "#eaf1e9"
+        ]
+      },
+      "syn-number-night": {
+        "role": "syntax",
+        "displayName": "숫자 황토 (다크)",
+        "canonical": "oklch(81.9% 0.104 85.7)",
+        "tonalRamp": [
+          "#110a00",
+          "#2c1f01",
+          "#4e3a02",
+          "#725606",
+          "#967524",
+          "#b79b5b",
+          "#d4c29d",
+          "#f3eee4"
+        ]
+      },
+      "syn-entity-night": {
+        "role": "syntax",
+        "displayName": "엔티티 파랑 (다크)",
+        "canonical": "oklch(79.3% 0.088 262.4)",
+        "tonalRamp": [
+          "#040a1b",
+          "#102040",
+          "#233b6b",
+          "#3f5a8c",
+          "#5e7aaf",
+          "#859fce",
+          "#b4c5e2",
+          "#eaeff7"
+        ]
+      },
+      "syn-tag-night": {
+        "role": "syntax",
+        "displayName": "태그 크림슨 (다크)",
+        "canonical": "oklch(75.4% 0.120 8.5)",
+        "tonalRamp": [
+          "#1c0207",
+          "#410819",
+          "#6d1730",
+          "#91394d",
+          "#b5596c",
+          "#d58391",
+          "#e9b4bc",
+          "#faeaec"
+        ]
+      },
+      "syn-attr-night": {
+        "role": "syntax",
+        "displayName": "속성 자두 (다크)",
+        "canonical": "oklch(79.0% 0.103 310.2)",
+        "tonalRamp": [
+          "#110519",
+          "#2c153b",
+          "#4e2a65",
+          "#6d4985",
+          "#8d68a8",
+          "#af8fc8",
+          "#cfbbde",
+          "#f1ecf6"
+        ]
+      },
       "print-paper": {
         "role": "neutral",
         "displayName": "인쇄 종이",
@@ -671,7 +941,7 @@
       {
         "name": "overlay",
         "value": "0 2px 6px rgba(27, 27, 26, 0.10)",
-        "purpose": "모바일 메뉴·목차 패널, 그래프 툴팁. 다크 rgba(0,0,0,0.45)."
+        "purpose": "모바일 메뉴·목차 패널. 다크 rgba(0,0,0,0.45)."
       },
       {
         "name": "dialog",
@@ -679,9 +949,9 @@
         "purpose": "모달 dialog. 다크 rgba(0,0,0,0.5)."
       },
       {
-        "name": "stop-ring",
-        "value": "0 0 0 2px var(--ground), 0 0 0 3px var(--line)",
-        "purpose": "현재 정차역 이중 링(그림자 아님, 바탕 간격 테두리)."
+        "name": "stop-bullseye",
+        "value": "inset 0 0 0 2px var(--ground)",
+        "purpose": "현재 정차역 과녁의 안쪽 바탕 간격(그림자 아님). 원 바깥 고리 없음."
       }
     ],
     "motion": [
@@ -789,9 +1059,9 @@
       "name": "Route Diagram",
       "kind": "custom",
       "refersTo": "",
-      "description": "시그니처. 세로 노선 + 원형 정차역, 현재 역은 채움과 이중 링.",
+      "description": "시그니처. 세로 노선 + 원형 정차역, 현재 역은 20px 과녁(고리·바탕 간격·중심).",
       "html": "<div class=\"ds-route\" style=\"--line:#249a9d\"><p class=\"ds-route-title\">PostgreSQL 마스터</p><ol class=\"ds-stops\"><li><a href=\"#\"><span class=\"ds-dot\"></span><span class=\"ds-no\">01</span><span>MVCC와 VACUUM</span></a></li><li class=\"is-current\"><a href=\"#\" aria-current=\"page\"><span class=\"ds-dot\"></span><span class=\"ds-no\">02</span><span>인덱스 알고리즘 비교</span></a></li><li><a href=\"#\"><span class=\"ds-dot\"></span><span class=\"ds-no\">03</span><span>pgvector 벡터 검색</span></a></li></ol></div>",
-      "css": ".ds-route{width:188px;font:13px var(--font-sans,system-ui);color:var(--ink,#1b1b1a)}.ds-route-title{margin:0 0 14px;font-weight:700;line-height:1.4}.ds-stops{list-style:none;margin:0;padding:0}.ds-stops li{position:relative}.ds-stops li:not(:last-child)::after{content:'';position:absolute;left:6px;top:15px;bottom:-15px;width:4px;background:var(--line)}.ds-stops a{display:grid;grid-template-columns:16px 22px minmax(0,1fr);column-gap:8px;align-items:start;padding:6px 0;color:var(--ink-2,#45453f);text-decoration:none;line-height:1.45}.ds-stops a:hover span:last-child{color:var(--ink,#1b1b1a);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}.ds-stops a:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}.ds-dot{position:relative;z-index:1;box-sizing:border-box;width:16px;height:16px;margin-top:1px;border-radius:50%;border:3px solid var(--line);background:var(--ground,#fafaf8)}.ds-no{font:12px/1.6 var(--font-mono,ui-monospace);color:var(--ink-muted,#666660)}.is-current a{color:var(--ink,#1b1b1a);font-weight:700}.is-current .ds-dot{background:var(--line);box-shadow:0 0 0 2px var(--ground,#fafaf8),0 0 0 3px var(--line)}.is-current .ds-no{color:var(--ink,#1b1b1a)}"
+      "css": ".ds-route{width:188px;font:13px var(--font-sans,system-ui);color:var(--ink,#1b1b1a)}.ds-route-title{margin:0 0 14px;font-weight:700;line-height:1.4}.ds-stops{list-style:none;margin:0;padding:0}.ds-stops li{position:relative}.ds-stops li:not(:last-child)::after{content:'';position:absolute;left:6px;top:15px;bottom:-15px;width:4px;background:var(--line)}.ds-stops a{display:grid;grid-template-columns:16px 22px minmax(0,1fr);column-gap:8px;align-items:start;padding:6px 0;color:var(--ink-2,#45453f);text-decoration:none;line-height:1.45}.ds-stops a:hover span:last-child{color:var(--ink,#1b1b1a);text-decoration:underline;text-decoration-color:var(--line);text-decoration-thickness:2px;text-underline-offset:3px}.ds-stops a:focus-visible{outline:2px solid var(--accent,#1d4f9c);outline-offset:2px}.ds-dot{position:relative;z-index:1;box-sizing:border-box;width:16px;height:16px;margin-top:1px;border-radius:50%;border:3px solid var(--line);background:var(--ground,#fafaf8)}.ds-no{font:12px/1.6 var(--font-mono,ui-monospace);color:var(--ink-muted,#666660)}.is-current a{color:var(--ink,#1b1b1a);font-weight:700}.is-current .ds-dot{background:var(--line);box-shadow:inset 0 0 0 2px var(--ground,#fafaf8);transform:scale(1.25)}.is-current .ds-no{color:var(--ink,#1b1b1a)}"
     },
     {
       "name": "Code Block",
@@ -807,15 +1077,15 @@
     "overview": "사이트 전체가 한 권의 시각표 책자다. 시리즈는 노선, 글은 정차역, 카테고리는 노선색이다. 라이트는 시각표 책자의 종이 흰 바탕, 다크는 야간 운행표의 깊은 잉크 바탕이며, 다크는 라이트의 반전이 아니라 따로 고른 팔레트다. 면을 칠하지 않고 괘선으로 구획한다: 가는 괘선(1px `rule`)이 행을 나누고, 굵은 머리 괘선(2px `rule-heavy`)이 표·코드·섹션의 머리를 잡는다. 숫자는 모두 고정폭 tabular figures로 운행표처럼 줄을 맞춘다.\n\n본문은 조용하다. 노선색은 띠·정차역 점·노선 마크에만 쓰고 텍스트와 배경은 언제나 중립 잉크다. 시그니처는 단 하나, 노선 다이어그램(세로 선 + 원형 역, 현재 역 채움)이며 포스트의 왼쪽 여백 레일에서 쓰인다. 홈의 노선 색인과 소개 페이지의 노선 목록은 같은 선을 짧게 축약한 형태다. 이 세계는 이전의 다크 터미널 크롬(트래픽라이트, 프롬프트 문구, 깜빡이는 커서)을 대체했고, 썸네일 카드 피드도 쓰지 않는다.\n\n밀도는 인쇄물 쪽이다: 그림자 없는 평면, 각진 모서리(0–3px), 한국어 장문에 맞춘 68ch 칼럼(17px / 1.8), 행 단위 목록.",
     "keyCharacteristics": [
       "괘선으로 구획하는 평면 — 표면 색 대신 1px 가는 괘선과 2px 굵은 머리 괘선",
-      "노선색 9개는 비텍스트 마크 전용, 항상 카테고리 이름과 함께",
+      "노선색 11개(카테고리 9 + 노선 전용 2)는 비텍스트 마크 전용, 항상 노선 이름이나 카테고리 이름과 함께",
       "날짜·역 번호·개수·코드는 모노 tabular figures, 그 외는 DooDoo Text(Pretendard 서브셋)",
-      "유일한 시그니처: 노선 다이어그램(4px 선 + 16px 원형 역, 현재 역 채움 + 이중 링)",
+      "유일한 시그니처: 노선 다이어그램(4px 선 + 16px 원형 역, 현재 역은 20px 과녁)",
       "목록은 카드가 아니라 운행표 행(날짜 · 노선 마크 · 제목 · 메타)"
     ],
     "rules": [
       {
         "name": "The Line-Colour-Is-A-Mark Rule",
-        "body": "노선색은 띠, 정차역 점, 노선 마크(18×6px), 러닝헤드 상단 6px 선, 읽기 진행 막대에만 쓴다. 텍스트 색이나 면 배경으로 쓰지 않으며, 언제나 카테고리 이름이 옆에 붙어 색이 유일한 단서가 되지 않는다.",
+        "body": "노선색은 띠, 정차역 점, 노선 마크(18×6px), 러닝헤드 상단 6px 선, 읽기 진행 막대에만 쓴다. 텍스트 색이나 면 배경으로 쓰지 않으며, 언제나 노선 이름이나 카테고리 이름이 옆에 붙어 색이 유일한 단서가 되지 않는다.",
         "section": "colors"
       },
       {
@@ -825,7 +1095,7 @@
       },
       {
         "name": "The Own Night Rule",
-        "body": "다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 `[data-theme=\"dark\"]`에 따로 고른 값을 함께 정의한다.",
+        "body": "다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 다크 토큰 묶음에 따로 고른 값을 함께 정의한다. 이 묶음은 `[data-theme=\"dark\"]`와, JS가 돌지 않아 `data-theme`이 없을 때의 `prefers-color-scheme: dark`에 똑같이 적용되며 명시한 `data-theme`이 언제나 이긴다. 묶음은 `color-scheme`도 `dark`로 바꿔(기본은 `light`) 네이티브 스크롤바·폼 컨트롤이 테마를 따른다. 노선색은 예외로 두 바탕 모두에서 3:1을 넘는 한 값을 공유하고, 한 값으로 두 바탕을 함께 감당하지 못하는 노선만 같은 색상을 밝힌 다크 값을 따로 둔다(`line-postgresql-master`, `line-backend-deep`).",
         "section": "colors"
       },
       {

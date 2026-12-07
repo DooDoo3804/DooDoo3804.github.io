@@ -1,5 +1,5 @@
 /* ========================================
-   Pages — home, archive, tags, categories, series, about, projects, 404, graph.
+   Pages — home, archive, tags, categories, series, about, projects, 404.
    All read as parts of one printed timetable: section heads with heavy rules,
    hairline rows, mono figures, line colours only as marks.
    ======================================== */
@@ -672,33 +672,6 @@ span.tt-pager__step { color: var(--ink-muted); }
     flex-wrap: wrap;
     gap: 8px;
     margin: 20px 0 0;
-}
-
-/* ========================================
-   Knowledge graph
-   ======================================== */
-.knowledge-graph-container {
-    width: 100%;
-    height: min(70vh, 720px);
-    border: 1px solid var(--rule);
-    border-top: 2px solid var(--rule-heavy);
-    background: var(--ground);
-}
-
-.knowledge-graph-container svg { display: block; }
-
-.graph-tooltip {
-    position: absolute;
-    z-index: 50;
-    max-width: 280px;
-    padding: 8px 10px;
-    border: 1px solid var(--rule-heavy);
-    background: var(--ground);
-    color: var(--ink);
-    font-size: 13px;
-    line-height: 1.5;
-    pointer-events: none;
-    box-shadow: var(--shadow-md);
 }
 
 .tt-plain__body { max-width: 68ch; }

@@ -16,7 +16,7 @@
     --syn-attr: #6b3f8f;
 }
 
-[data-theme="dark"] {
+@mixin dark-syntax {
     --syn-comment: #9d998f;
     --syn-keyword: #f0a47c;
     --syn-string: #9ccf96;
@@ -24,6 +24,12 @@
     --syn-entity: #9dbcf5;
     --syn-tag: #f08ea0;
     --syn-attr: #cfa8ec;
+}
+
+[data-theme="dark"] { @include dark-syntax; }
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) { @include dark-syntax; }
 }
 
 .highlight,

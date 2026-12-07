@@ -14,7 +14,7 @@
 {%- include series-line.html name=n -%}
 {%- assign _l = series_stops | last -%}
 {%- capture sid -%}{% include anchor-id.html prefix="series" name=n %}{%- endcapture -%}
-<li class="tt-line" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))">
+<li class="tt-line" style="--line: var(--line-{{ series_line }}, var(--line-none))">
 <a class="tt-line__name" href="{{ '/series/' | relative_url }}#{{ sid | strip }}" lang="ko">{{ n }} 선</a>
 <span class="tt-line__count"><span class="tt-num">{{ series_stops.size }}</span>{{ include.unit }}</span>
 <span class="tt-line__track" aria-hidden="true">{% for s in series_stops %}<i{% if forloop.last %} class="is-latest"{% endif %}></i>{% endfor %}</span>

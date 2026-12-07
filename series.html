@@ -23,10 +23,10 @@ nav-order: 1
     {%- assign first_stop = series_stops | first -%}
     {%- assign last_stop = series_stops | last -%}
     {%- assign cat_name = series_line_cat -%}{%- include cat-meta.html -%}
-    <section class="tt-line-card" id="{{ sid | strip }}" aria-labelledby="{{ sid | strip }}-h" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))">
+    <section class="tt-line-card" id="{{ sid | strip }}" aria-labelledby="{{ sid | strip }}-h" style="--line: var(--line-{{ series_line }}, var(--line-none))">
       <div class="tt-line-card__head">
         <h2 id="{{ sid | strip }}-h">{{ name }} 선</h2>
-        <p class="tt-line-card__meta"><span class="tt-num">{{ series_stops.size }}</span>역 · <span class="tt-num">{{ first_stop.date | date: "%Y.%m" }}</span>–<span class="tt-num">{{ last_stop.date | date: "%Y.%m" }}</span> · <span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</p>
+        <p class="tt-line-card__meta"><span class="tt-num">{{ series_stops.size }}</span>역 · <span class="tt-num">{{ first_stop.date | date: "%Y.%m" }}</span>–<span class="tt-num">{{ last_stop.date | date: "%Y.%m" }}</span>{% if series_line_cat != "" %} · <span class="tt-line-card__cat" style="--line: var(--line-{{ series_line_cat }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</span>{% endif %}</p>
       </div>
       <ol class="tt-route__stops tt-route--full">
         {%- for p in series_stops %}

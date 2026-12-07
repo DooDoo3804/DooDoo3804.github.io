@@ -35,6 +35,24 @@ colors:
   line-kotlin: "#9c58c4"
   line-system-design: "#ce5c8b"
   line-cs: "#916138"
+  line-postgresql-master: "#ae1b87"
+  line-postgresql-master-night: "#f36fd2"
+  line-backend-deep: "#666c0c"
+  line-backend-deep-night: "#7e812d"
+  syn-comment: "#666660"
+  syn-keyword: "#8f3a12"
+  syn-string: "#2b6633"
+  syn-number: "#7a5000"
+  syn-entity: "#1d4f9c"
+  syn-tag: "#a2283f"
+  syn-attr: "#6b3f8f"
+  syn-comment-night: "#9d998f"
+  syn-keyword-night: "#f0a47c"
+  syn-string-night: "#9ccf96"
+  syn-number-night: "#e2bf72"
+  syn-entity-night: "#9dbcf5"
+  syn-tag-night: "#f08ea0"
+  syn-attr-night: "#cfa8ec"
   print-paper: "#ffffff"
   print-surface: "#f3f3f1"
   print-surface-2: "#e9e9e5"
@@ -206,20 +224,22 @@ components:
 
 **Key Characteristics:**
 - 괘선으로 구획하는 평면 — 표면 색 대신 1px 가는 괘선과 2px 굵은 머리 괘선
-- 노선색 9개는 비텍스트 마크 전용, 항상 카테고리 이름과 함께
+- 노선색 11개(카테고리 9 + 노선 전용 2)는 비텍스트 마크 전용, 항상 노선 이름이나 카테고리 이름과 함께
 - 날짜·역 번호·개수·코드는 모노 tabular figures, 그 외는 DooDoo Text(Pretendard 서브셋)
-- 유일한 시그니처: 노선 다이어그램(4px 선 + 16px 원형 역, 현재 역 채움 + 이중 링)
+- 유일한 시그니처: 노선 다이어그램(4px 선 + 16px 원형 역, 현재 역은 20px 과녁)
 - 목록은 카드가 아니라 운행표 행(날짜 · 노선 마크 · 제목 · 메타)
 
 ## Colors
 
-중립 잉크와 종이가 화면의 거의 전부이고, 한 가지 깊은 시각표 파랑이 링크와 포커스를, 9개 노선색이 구조 표시를 맡는다.
+중립 잉크와 종이가 화면의 거의 전부이고, 한 가지 깊은 시각표 파랑이 링크와 포커스를, 11개 노선색이 구조 표시를 맡는다.
 
 ### Primary
-- **시각표 파랑 (Timetable Blue)** (`accent` / `accent-night`): 링크, 링크 hover, 포커스 링(2px outline, offset 2px), 선택 영역·하이라이트의 반투명 바탕(`rgba(accent, 0.12–0.22)`), 404의 주 버튼. 장식에 쓰지 않는다. 그 위 텍스트는 `text-on-accent`만 쓴다(8.0:1 / 9.0:1).
+- **시각표 파랑 (Timetable Blue)** (`accent` / `accent-night`): 링크, 링크 hover, 포커스 링(2px outline, offset 2px), 선택 영역·하이라이트의 반투명 바탕(`rgba(accent, 0.12–0.22)`), 404의 주 버튼. 장식에 쓰지 않는다. 그 위 텍스트는 `text-on-accent`만 쓰며(8.0:1 / 9.0:1), hover·focus에서도 링크 hover 색으로 바뀌지 않는다(본문 건너뛰기 링크).
 
 ### Tertiary — 노선색 (Line Colours)
-카테고리별 9색. 모두 두 바탕 위에서 비텍스트 대비 3:1 이상이며, 정상 시각과 세 가지 색각 시뮬레이션에서 최소 색차가 최대가 되도록 골랐다. `--line` 커스텀 속성으로 요소에 주입되고(`style="--line: var(--line-db)"`), 시리즈·카테고리가 없으면 `rule-heavy`로 떨어진다.
+카테고리 9색과 노선 전용 2색, 모두 11색이 서로 다르다. 한 값이 두 테마를 함께 쓰며(`line-postgresql-master`와 `line-backend-deep`만 다크 값을 따로 둔다), 모두 두 바탕 위에서 비텍스트 대비 3:1 이상이고, 정상 시각과 세 가지 색각 시뮬레이션에서 최소 색차가 최대가 되도록 골랐다(노선 전용 2색은 팔레트 자체의 채도 상한 안에서 골라 기존 최소 색차를 낮추지 않는다). `--line` 커스텀 속성으로 요소에 주입되고(`style="--line: var(--line-database)"`), 시리즈·카테고리가 없으면 `rule-heavy`로 떨어진다.
+
+노선의 색은 한 규칙으로 정한다: 노선 전용 색 목록(`_data/line_colors.yml`)에 있는 노선은 그 색을, 없는 노선은 첫 정차역의 카테고리 색을 쓴다. 같은 카테고리에서 출발한 두 노선이 한 색을 나눠 쓰게 될 때만, 카테고리 이름을 그대로 쓰지 않는 쪽 노선에 전용 색을 준다. 글 행의 노선 마크는 그 글이 속한 노선의 색을 따르고(옆의 "… 선" 이름과 일치), 시리즈가 없는 글만 자기 카테고리 색을 쓴다. 카테고리를 가리키는 마크(러닝헤드의 카테고리 마크, 포스트 메타 마크, 노선 카드의 카테고리 라벨, 카테고리 칩)는 언제나 카테고리 색이다.
 - **버밀리언** (`line-jvm`): JVM. 가장 따뜻한 선.
 - **오커** (`line-algorithm`): 알고리즘. 밝은 명도의 난색.
 - **잎 녹색** (`line-spring`): Spring.
@@ -229,6 +249,8 @@ components:
 - **바이올렛** (`line-kotlin`): Kotlin. 노선 마크 전용이며 브랜드 accent가 아니다.
 - **로즈** (`line-system-design`): System Design.
 - **엄버** (`line-cs`): CS. 어두운 난색.
+- **베리** (`line-postgresql-master` / `line-postgresql-master-night`): PostgreSQL 마스터 노선 전용. Database 노선이 틸을 지키도록 갈라 낸 색으로, 시각표 파랑과 멀리 떨어진 자홍 쪽에 둔다. 다크에서는 같은 베리를 밝게 올린 값을 쓴다. 노선 마크일 뿐 accent가 아니다.
+- **올리브** (`line-backend-deep` / `line-backend-deep-night`): 백엔드 심화 노선 전용. Container & Infra 노선이 울트라마린을 지키도록 갈라 낸 색. 다크에서는 같은 색상을 밝게 올린 값을 쓴다.
 
 ### Neutral
 - **종이 흰 바탕 / 야간 잉크 바탕** (`ground` / `ground-night`): 페이지, 내비, 대화상자, 버튼의 기본 바탕. 크림이 아닌 거의 중립의 인쇄 흰색.
@@ -240,17 +262,26 @@ components:
 - **굵은 머리 괘선** (`rule-heavy`): `ink`와 같은 값. 표 위·아래, 섹션 머리, 코드·주석 상단, 푸터 상단, 대화상자 상단(3px).
 - **경고 잉크** (`notice-warn`): 주의·경고 callout의 상단 괘선과 라벨에만.
 
-### Print
-인쇄에서는 두 테마 모두 토큰을 종이 값으로 재정의한다(`_print.scss`의 `@media print`): 바탕 `print-paper`, 면 `print-surface` / `print-surface-2`, 잉크 `print-ink`(순수 검정, `rule-heavy`와 코드 글자도 같은 값), 보조 `print-ink-2`, 메타 `print-ink-muted`, 괘선 `print-rule`. accent·경고 잉크·문법 색은 라이트 값을 그대로 쓰고(주석만 `print-ink-muted`), 내비·푸터·대화상자·진행 막대·복사 버튼·필터는 숨긴다. 순수 검정은 인쇄 전용이며 화면에는 쓰지 않는다.
+### Syntax
+코드 블록 안에서만 쓰는 인쇄 잉크 7색(`_syntax.scss`의 `--syn-*`). 코드는 두 테마 모두 `surface` 위에 놓이고 모든 색이 그 위에서 AA를 통과한다(라이트 5.1–7.0:1, 다크 5.9–9.5:1). 다크 값은 다크 토큰 묶음과 같은 두 경로(`[data-theme="dark"]`, JS 없는 `prefers-color-scheme: dark`)로 적용된다. 색을 갖는 것은 키워드·문자열·숫자·이름 계열뿐이고, 문장부호·연산자·일반 이름은 코드 잉크로 둔다.
+- **주석 회색** (`syn-comment` / `syn-comment-night`): 주석, 기울임. diff 머리(`gu`)도 같은 색. 인쇄에서는 `print-ink-muted`.
+- **키워드 적갈** (`syn-keyword` / `syn-keyword-night`): 키워드와 단어 연산자.
+- **문자열 녹색** (`syn-string` / `syn-string-night`): 문자열·리터럴, diff 추가 줄.
+- **숫자 황토** (`syn-number` / `syn-number-night`): 숫자 리터럴.
+- **엔티티 파랑** (`syn-entity` / `syn-entity-night`): 함수·클래스·내장·데코레이터 이름, JSON 키. 라이트 값은 `accent`와 같지만 코드 글자일 뿐 상호작용 색이 아니다.
+- **태그 크림슨** (`syn-tag` / `syn-tag-night`): 태그·변수 이름, 오류, diff 삭제 줄.
+- **속성 자두** (`syn-attr` / `syn-attr-night`): 속성 이름.
 
-코드 문법 색은 `_syntax.scss`의 `--syn-*` 7색(주석·키워드·문자열·숫자·엔티티·태그·속성)으로, `surface` 위 AA를 통과하며 문장부호·연산자·일반 이름은 잉크로 둔다.
+### Print
+인쇄에서는 두 테마 모두 토큰을 종이 값으로 재정의한다(`_print.scss`의 `@media print`): 바탕 `print-paper`, 면 `print-surface` / `print-surface-2`, 잉크 `print-ink`(순수 검정, `rule-heavy`와 코드 글자도 같은 값), 보조 `print-ink-2`, 메타 `print-ink-muted`, 괘선 `print-rule`. accent·경고 잉크·문법 색과 다크 값을 가진 노선색(`line-postgresql-master`, `line-backend-deep`)은 라이트 값을 그대로 쓰고(주석만 `print-ink-muted`), 내비·푸터·대화상자·진행 막대·복사 버튼·필터는 숨긴다. `color-scheme`도 `light`로 되돌린다. 순수 검정은 인쇄 전용이며 화면에는 쓰지 않는다.
+
 
 ### Named Rules
-**The Line-Colour-Is-A-Mark Rule.** 노선색은 띠, 정차역 점, 노선 마크(18×6px), 러닝헤드 상단 6px 선, 읽기 진행 막대에만 쓴다. 텍스트 색이나 면 배경으로 쓰지 않으며, 언제나 카테고리 이름이 옆에 붙어 색이 유일한 단서가 되지 않는다.
+**The Line-Colour-Is-A-Mark Rule.** 노선색은 띠, 정차역 점, 노선 마크(18×6px), 러닝헤드 상단 6px 선, 읽기 진행 막대에만 쓴다. 텍스트 색이나 면 배경으로 쓰지 않으며, 언제나 노선 이름이나 카테고리 이름이 옆에 붙어 색이 유일한 단서가 되지 않는다.
 
 **The One Blue Rule.** 상호작용 색은 시각표 파랑 하나다. 보라를 accent로 쓰지 않는다. hover는 파랑을 더 어둡게(라이트)·더 밝게(다크) 옮길 뿐 새 색을 들이지 않는다.
 
-**The Own Night Rule.** 다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 `[data-theme="dark"]`에 따로 고른 값을 함께 정의한다.
+**The Own Night Rule.** 다크 테마는 라이트의 반전이 아니다. 새 토큰을 추가하면 다크 토큰 묶음에 따로 고른 값을 함께 정의한다. 이 묶음은 `[data-theme="dark"]`와, JS가 돌지 않아 `data-theme`이 없을 때의 `prefers-color-scheme: dark`에 똑같이 적용되며 명시한 `data-theme`이 언제나 이긴다. 묶음은 `color-scheme`도 `dark`로 바꿔(기본은 `light`) 네이티브 스크롤바·폼 컨트롤이 테마를 따른다. 노선색은 예외로 두 바탕 모두에서 3:1을 넘는 한 값을 공유하고, 한 값으로 두 바탕을 함께 감당하지 못하는 노선만 같은 색상을 밝힌 다크 값을 따로 둔다(`line-postgresql-master`, `line-backend-deep`).
 
 ## Typography
 
@@ -295,10 +326,10 @@ Breakpoints: 575px(폰), 767px, 899px(내비가 메뉴 버튼으로 접힘), 991
 
 ## Elevation & Depth
 
-평면이다. 표면은 휴식 상태에서 그림자가 없고, 깊이는 괘선의 굵기(1px → 2px → 3px)와 `surface` 한 단계로만 표현한다. 그림자는 문서 흐름 위에 뜨는 것(검색·단축키 대화상자, 모바일 메뉴 패널, 그래프 툴팁)에만 붙는다. 정차역의 이중 링(`0 0 0 2px ground, 0 0 0 3px line`)은 그림자가 아니라 바탕색 간격을 낸 테두리다.
+평면이다. 표면은 휴식 상태에서 그림자가 없고, 깊이는 괘선의 굵기(1px → 2px → 3px)와 `surface` 한 단계로만 표현한다. 그림자는 문서 흐름 위에 뜨는 것(검색·단축키 대화상자, 모바일 메뉴·목차 패널)에만 붙는다. 현재 정차역의 과녁(안쪽 `inset 0 0 0 2px ground`)은 그림자가 아니라 원 안에 바탕색 간격을 낸 테두리이며, 원 바깥에는 아무것도 두지 않는다.
 
 ### Shadow Vocabulary
-- **Overlay** (`--shadow-md`: `0 2px 6px rgba(27,27,26,0.10)`, 다크 `rgba(0,0,0,0.45)`): 모바일 메뉴 패널, 모바일 목차 패널, 그래프 툴팁.
+- **Overlay** (`--shadow-md`: `0 2px 6px rgba(27,27,26,0.10)`, 다크 `rgba(0,0,0,0.45)`): 모바일 메뉴 패널, 모바일 목차 패널.
 - **Dialog** (`--shadow-lg`: `0 6px 18px rgba(27,27,26,0.12)`, 다크 `rgba(0,0,0,0.5)`): 모달 `<dialog>`. 배경막은 `rgba(18,21,25,0.45)` / 다크 `rgba(0,0,0,0.6)`.
 
 ### Named Rules
@@ -352,6 +383,7 @@ Breakpoints: 575px(폰), 767px, 899px(내비가 메뉴 버튼으로 접힘), 991
 ### Tables
 - 위아래 2px `rule-heavy`, 머리 아래 1px `rule-heavy`, 행 사이 1px `rule`. 줄무늬·배경 없음.
 - 15px / 1.6, tabular-nums, 머리 13px / 700, 표 안 인라인 코드 `max(12px, 0.86em)`. 첫 열 600, 숫자 열은 오른쪽 정렬 + 줄바꿈 없음.
+- **Scroll box:** 본문 표는 빌드 시점에 스크롤 상자(`tabindex="0"`, `role="region"`, 이름 "표")로 감싸므로 JS 없이도 페이지가 아니라 상자가 가로 스크롤하고 키보드로 스크롤할 수 있다. JS는 넘치지 않는 상자에서 `tabindex`·`role`을 걷어 탭 순서에 빈 정지를 남기지 않는다.
 
 ### Callouts
 - 일반 인용: 왼쪽 2px `rule` 들여쓰기, `ink-2`.
@@ -359,7 +391,7 @@ Breakpoints: 575px(폰), 767px, 899px(내비가 메뉴 버튼으로 접힘), 991
 
 ### Route Diagram (signature)
 - **Rail (포스트, ≥992px):** 레일 제목(13px / 700) 아래 정차역 목록. 역마다 16px 원(3px `line` 테두리, `ground` 속), 4px `line` 트랙이 다음 역 중심까지 이어짐, 모노 역 번호, 역 이름 최대 3줄.
-- **Current stop:** 원을 `line`으로 채우고 이중 링, 이름 `ink` / 700.
+- **Current stop:** 20px 과녁(`scale(1.25)`): 3px `line` 고리 · 2px `ground` 안쪽 간격 · `line` 중심. 원 바깥 고리는 두지 않아 2px 파랑 포커스 outline과 헷갈리지 않는다. 이름과 역 번호 `ink`, 이름 700.
 - **Folded (≤991px):** 같은 역들이 가로 띠로 접힘, 역 번호만 표시.
 - **Running head:** 상단 6px `line` 선 + 1px 하단 괘선의 전폭 띠, `시리즈명 · N역 중 M` + 카테고리 노선 마크(14px).
 - **Line index (홈):** 노선명 · 역 수 · 168px 축약 트랙(10px 역, 최신 역 14px 채움) · 최신 역 · 날짜.

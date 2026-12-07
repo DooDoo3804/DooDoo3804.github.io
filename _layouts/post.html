@@ -11,7 +11,8 @@ layout: default
 {%- assign cat_name = page.categories | first | downcase -%}
 {%- include cat-meta.html -%}
 {%- assign line_var = "--line-none" -%}
-{%- if cat_name -%}{%- assign line_var = "--line-" | append: cat_name -%}{%- endif -%}
+{%- comment -%} `nil | downcase` is "" (truthy in Liquid), so test for a real key {%- endcomment -%}
+{%- if cat_name and cat_name != "" -%}{%- assign line_var = "--line-" | append: cat_name -%}{%- endif -%}
 
 {%- assign series_posts = "" | split: "" -%}
 {%- if page.series -%}
@@ -23,11 +24,11 @@ layout: default
 {%- for p in series_posts -%}{%- if p.url == page.url -%}{%- assign current_stop = forloop.index -%}{%- endif -%}{%- endfor -%}
 {%- assign has_line = false -%}
 {%- if stop_count > 1 and current_stop > 0 -%}{%- assign has_line = true -%}{%- endif -%}
-{%- comment -%} On a line, the frame takes the line's colour (its first stop's category) {%- endcomment -%}
-{%- if has_line and series_line_cat -%}{%- assign line_var = "--line-" | append: series_line_cat -%}{%- endif -%}
+{%- comment -%} On a line, the frame takes the line's colour (series-line.html: own colour, else first stop's category) {%- endcomment -%}
+{%- if has_line and series_line and series_line != "" -%}{%- assign line_var = "--line-" | append: series_line -%}{%- endif -%}
 {%- if has_line -%}{%- capture series_id -%}{% include anchor-id.html prefix="series" name=page.series %}{%- endcapture -%}{%- endif -%}
 
-<article class="tt-post{% unless has_line %} tt-post--no-line{% endunless %}" style="--line: var({{ line_var }})">
+<article class="tt-post{% unless has_line %} tt-post--no-line{% endunless %}" style="--line: var({{ line_var }}, var(--line-none))">
   <div id="reading-progress-bar" aria-hidden="true"></div>
 
   <div class="tt-runhead">
@@ -39,7 +40,9 @@ layout: default
         <span class="tt-runhead__pos"><span class="tt-num">{{ stop_count }}</span>역 중 <span class="tt-num tt-runhead__current">{{ current_stop }}</span></span>
       </p>
       {%- endif %}
+      {%- if cat_name and cat_name != "" %}
       <p class="tt-runhead__cat" style="--line: var(--line-{{ cat_name }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</p>
+      {%- endif %}
     </div>
   </div>
 
@@ -81,8 +84,10 @@ layout: default
         {%- endif %}
         <span class="tt-head__sep" aria-hidden="true">·</span>
         <span>{% include read-time.html content=page.content %}</span>
+        {%- if cat_name and cat_name != "" %}
         <span class="tt-head__sep" aria-hidden="true">·</span>
         <span class="tt-head__cat" style="--line: var(--line-{{ cat_name }}, var(--line-none))"><span class="tt-linemark" aria-hidden="true"></span>{{ display_name }}</span>
+        {%- endif %}
       </p>
       {%- if page.tags.size > 0 %}
       <p class="tt-head__tags"><span class="sr-only">태그: </span>{%- for tag in page.tags %}{%- capture tag_id -%}{% include anchor-id.html prefix="tag" name=tag %}{%- endcapture -%}<a class="post-header-tag" href="{{ '/tags/' | relative_url }}#{{ tag_id | strip }}">#{{ tag | downcase }}</a>{%- endfor %}</p>
@@ -101,13 +106,20 @@ layout: default
           in-body list is cut at render time: exactly that heading and the list
           right after it. Anything that follows (References, notes) is kept.
         {%- endcomment -%}
+        {%- comment -%}
+          Every table ships inside its own scroll box, focusable from the start so a
+          wide table can be scrolled by keyboard even without JS. With JS,
+          initScrollRegions keeps tabindex/role only while the table overflows and
+          replaces the generic label with the nearest heading.
+        {%- endcomment -%}
+        {%- assign body = content | replace: '<table>', '<div class="table-responsive" tabindex="0" role="region" aria-label="표"><table>' | replace: '</table>', '</table></div>' -%}
         {%- assign rp_marker = '<h2 id="관련-포스트">관련 포스트</h2>' -%}
-        {%- if content contains rp_marker -%}
-          {%- assign rp_parts = content | split: rp_marker -%}
+        {%- if body contains rp_marker -%}
+          {%- assign rp_parts = body | split: rp_marker -%}
           {%- assign rp_tail = rp_parts[1] | split: '</ul>' -%}
           {{ rp_parts[0] }}{{ rp_tail | slice: 1, 9999 | join: '</ul>' }}
         {%- else -%}
-          {{ content }}
+          {{ body }}
         {%- endif %}
       </div>
 
@@ -132,7 +144,7 @@ layout: default
 <div class="lightbox-overlay" id="lightbox-overlay" role="dialog" aria-modal="true" aria-label="이미지 크게 보기">
     <button type="button" class="lightbox-close" aria-label="이미지 닫기"><svg class="icon" aria-hidden="true"><use href="#icon-xmark"/></svg></button>
     <div class="lightbox-spinner" id="lightbox-spinner"></div>
-    <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    <img class="lightbox-img" id="lightbox-img" alt="" />
     <div class="lightbox-caption" id="lightbox-caption"></div>
 </div>
 <script>
@@ -150,7 +162,7 @@ layout: default
         overlay.classList.remove('active');
         document.body.classList.remove('lightbox-open');
         lbImg.style.visibility = 'visible';
-        lbImg.src = '';
+        lbImg.removeAttribute('src'); // src = '' would fire 'error' and write the failure caption
         if (lbSpinner) lbSpinner.style.display = 'none';
         if (triggerImg) {
             triggerImg.focus();
@@ -166,6 +178,7 @@ layout: default
 
     // Handle image load failure
     lbImg.addEventListener('error', function() {
+        if (!overlay.classList.contains('active')) return; // only a real load failure while open
         if (lbSpinner) lbSpinner.style.display = 'none';
         lbCaption.textContent = '이미지를 불러오지 못했습니다';
     });
