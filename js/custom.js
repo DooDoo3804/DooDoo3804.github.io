@@ -144,6 +144,7 @@
             // end and the next line reopens them — each .code-line stays balanced.
             var lineHtmls = balanceLines(code.innerHTML.split('\n'));
             // drop blank lines at the start and end so numbering starts on real code
+            // assumes serialized innerHTML: a literal '<' in code text is always &lt;
             function blank(h) { return !h.replace(/<[^>]*>/g, '').trim(); }
             while (lineHtmls.length && blank(lineHtmls[0])) lineHtmls.shift();
             while (lineHtmls.length && blank(lineHtmls[lineHtmls.length - 1])) lineHtmls.pop();
@@ -169,7 +170,9 @@
             var out = stack.join('');
             line.replace(/<\/?[a-zA-Z][^>]*>|[^<]+|</g, function(tok) {
                 if (tok.charAt(0) === '<' && tok.charAt(1) === '/') stack.pop();
-                else if (tok.charAt(0) === '<' && tok.length > 1 && tok.charAt(tok.length - 2) !== '/') stack.push(tok);
+                // void elements (serialized without "/>") never close, so never track them
+                else if (tok.charAt(0) === '<' && tok.length > 1 && tok.charAt(tok.length - 2) !== '/' &&
+                         !/^<(br|img|hr|wbr)\b/i.test(tok)) stack.push(tok);
                 out += tok;
                 return tok;
             });
