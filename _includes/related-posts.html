@@ -1,10 +1,14 @@
 {% comment %}
-  Related Posts — 같은 주제의 글 (topic-based, 2~3편).
-  Same-series posts are already in the same-line list, so they come last.
-  Priority: tag overlap (3+, 2, 1) × category boost > category-only (all from
-  other series) > newest posts from other series > nearest entries of this series.
+  Related Posts — 같은 주제의 글 (2~3편).
+  Priority: same category, other series, with tag overlap (3+, 2, 1)
+  > this series' nearest entries (next before previous)
+  > same category without tag overlap > other categories by tag overlap (3+, 2, 1).
+  Same series or category always outranks a tag-only match: a shared tag such as
+  "Java" or "Concurrency" links a Rust entry to Spring/Kotlin posts that aren't
+  the same subject.
   Within each bucket, posts are naturally sorted newest-first by Jekyll.
-  Single-pass collection with bucket sorting for performance.
+  Reads series_posts / entry_count / current_entry from _layouts/post.html (the
+  only includer).
 {% endcomment %}
 
 {% assign maxRelated = 3 %}
@@ -16,7 +20,6 @@
 {% assign tag1_cat_matches = "" | split: "" %}
 {% assign tag1_matches = "" | split: "" %}
 {% assign cat_matches = "" | split: "" %}
-{% assign series_matches = "" | split: "" %}
 
 {% comment %}
   Ubiquitous tags (on more than half of all posts, e.g. "Backend") say nothing about
@@ -31,11 +34,8 @@
 {% for p in site.posts %}
   {% if p.url == page.url %}{% continue %}{% endif %}
 
-  {% comment %} Same series = already in the same-line list: keep only as a last resort {% endcomment %}
-  {% if page.series and p.series == page.series %}
-    {% assign series_matches = series_matches | push: p %}
-    {% continue %}
-  {% endif %}
+  {% comment %} Same series: taken below, in reading-order distance {% endcomment %}
+  {% if page.series and p.series == page.series %}{% continue %}{% endif %}
 
   {% comment %} Count common tags {% endcomment %}
   {% assign commonTags = 0 %}
@@ -46,7 +46,7 @@
     {% endif %}
   {% endfor %}
 
-  {% comment %} Check category match for boost {% endcomment %}
+  {% comment %} Check category match {% endcomment %}
   {% assign sameCat = false %}
   {% if currentCat %}
     {% assign pCat = p.categories | first %}
@@ -55,7 +55,7 @@
     {% endif %}
   {% endif %}
 
-  {% comment %} Place into fine-grained bucket: tag count × category boost {% endcomment %}
+  {% comment %} Place into bucket: tag count × category {% endcomment %}
   {% if commonTags >= 3 and sameCat %}
     {% assign tag3_cat_matches = tag3_cat_matches | push: p %}
   {% elsif commonTags >= 3 %}
@@ -73,41 +73,33 @@
   {% endif %}
 {% endfor %}
 
+{% comment %} This series' entries, nearest first: #k+1, #k-1, #k+2, #k-2, … {% endcomment %}
+{% assign series_near = "" | split: "" %}
+{% if page.series and current_entry > 0 %}
+  {% for d in (1..entry_count) %}
+    {% assign ni = current_entry | plus: d | minus: 1 %}
+    {% assign pi = current_entry | minus: d | minus: 1 %}
+    {% if ni < entry_count %}{% assign series_near = series_near | push: series_posts[ni] %}{% endif %}
+    {% if pi >= 0 %}{% assign series_near = series_near | push: series_posts[pi] %}{% endif %}
+  {% endfor %}
+{% endif %}
+
 {% comment %} Merge buckets in priority order {% endcomment %}
+{% assign ordered = tag3_cat_matches | concat: tag2_cat_matches | concat: tag1_cat_matches | concat: series_near | concat: cat_matches | concat: tag3_matches | concat: tag2_matches | concat: tag1_matches %}
 {% assign related = "" | split: "" %}
-{% for p in tag3_cat_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
-{% for p in tag3_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
-{% for p in tag2_cat_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
-{% for p in tag2_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
-{% for p in tag1_cat_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
-{% for p in tag1_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
-{% endfor %}
-{% for p in cat_matches %}
-  {% if related.size < maxRelated %}{% assign related = related | push: p %}{% endif %}
+{% for p in ordered %}
+  {% if related.size >= maxRelated %}{% break %}{% endif %}
+  {% assign related = related | push: p %}
 {% endfor %}
 
 {% comment %}
-  Every post ends with 2–3 suggestions. When topic matches can't reach 2, fill in order:
-  1. recent posts of the same category in other series — already taken above
-     (cat_matches holds every same-category post outside this series, newest first);
-  2. a recent entry (one of the last 3) of OTHER series, one per series, so the end of the page offers a
-     way out of this series (the same-line list already shows all of it). Which series is a
-     per-post hash (days since epoch of the post's date + its position in site.posts):
-     the first series at hash mod n, the second a hash-chosen step 1..n-1 further on, so
-     neither the first pick nor the pair repeats in lockstep across posts;
-  3. only if still short, the nearest entries of this same series.
-  Either fill means the list is no longer "same topic" (heading below).
+  Every post ends with 2–3 suggestions. When the buckets above can't reach 2 (a post
+  outside any series, alone in its category, with no tag overlap), fill with a recent
+  entry (one of the last 3) of OTHER series, one per series. Which series is a
+  per-post hash (days since epoch of the post's date + its position in site.posts):
+  the first series at hash mod n, the second a hash-chosen step 1..n-1 further on, so
+  neither the first pick nor the pair repeats in lockstep across posts.
+  That fill means the list is no longer "same topic" (heading below).
   Note: series-meta.html reassigns series_* — nothing in post.html reads them after
   this include.
 {% endcomment %}
@@ -145,22 +137,10 @@
     {% endfor %}
   {% endif %}
 {% endif %}
-{% if related.size < 2 %}
-  {% assign page_ts = page.date | date: "%s" | plus: 0 %}
-  {% capture dist_keys %}{% for p in series_matches %}{% assign d = p.date | date: "%s" | plus: 0 | minus: page_ts %}{% if d < 0 %}{% assign d = d | times: -1 %}{% endif %}{{ d | prepend: "0000000000000" | slice: -13, 13 }}::{{ p.url }}|||{% endfor %}{% endcapture %}
-  {% assign dist_sorted = dist_keys | split: "|||" | sort %}
-  {% for k in dist_sorted %}
-    {% if related.size >= 2 %}{% break %}{% endif %}
-    {% assign u = k | split: "::" | last %}
-    {% assign sp = series_matches | where: "url", u | first %}
-    {% if sp %}{% assign related = related | push: sp %}{% endif %}
-  {% endfor %}
-{% endif %}
 
 {% comment %}
-  Heading honesty: "같은 주제의 글" only when every suggestion is a topic match
-  from another series; if entries of this same series or newest posts had to fill in,
-  the list is "다음에 읽을 글".
+  Heading honesty: "같은 주제의 글" only when every suggestion came from the buckets
+  above; if other series' recent entries had to fill in, the list is "다음에 읽을 글".
 {% endcomment %}
 {% if related.size > topical_count %}{% assign related_heading = "다음에 읽을 글" %}{% else %}{% assign related_heading = "같은 주제의 글" %}{% endif %}
 

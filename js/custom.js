@@ -138,13 +138,13 @@
             var text = code.textContent;
             if (!text) return;
 
-            // Preserve syntax highlighting: split innerHTML on newlines,
-            // wrap each line in a span (keeps Rouge <span> tags intact)
-            var html = code.innerHTML;
-            var lineHtmls = html.split('\n');
+            // Preserve syntax highlighting: split innerHTML on newlines and wrap
+            // each line in a span. Rouge spans may cross a newline (TOML strings,
+            // block comments), so every line closes the spans still open at its
+            // end and the next line reopens them — each .code-line stays balanced.
+            var lineHtmls = balanceLines(code.innerHTML.split('\n'));
             // drop blank lines at the start and end so numbering starts on real code
-            // (only tag-free lines: a multi-line Rouge span may open on an empty-looking line)
-            function blank(h) { return h.indexOf('<') === -1 && !h.trim(); }
+            function blank(h) { return !h.replace(/<[^>]*>/g, '').trim(); }
             while (lineHtmls.length && blank(lineHtmls[0])) lineHtmls.shift();
             while (lineHtmls.length && blank(lineHtmls[lineHtmls.length - 1])) lineHtmls.pop();
             if (!lineHtmls.length) return;
@@ -152,8 +152,29 @@
             code.innerHTML = lineHtmls.map(function(lineHtml) {
                 return '<span class="code-line">' + lineHtml + '\n</span>';
             }).join('');
-            // 줄 번호는 5줄 이상일 때만 — 짧은 조각에선 소음
-            if (lineHtmls.length >= 5) code.classList.add('has-line-numbers');
+            // 줄 번호는 5줄 이상일 때만 — 짧은 조각에선 소음.
+            // Plain text and compiler output (rustc prints its own `12 |` gutter) get none.
+            var firstLine = code.textContent.replace(/^\s+/, '');
+            var isText = !!code.closest('.language-text');
+            var isDiagnostic = /^(error|warning)(\[|:)/.test(firstLine);
+            if (lineHtmls.length >= 5 && !isText && !isDiagnostic) code.classList.add('has-line-numbers');
+        });
+    }
+
+    // lines: raw innerHTML pieces split on '\n'. Returns the same lines with the
+    // span stack carried across each line break (closed at the end, reopened next).
+    function balanceLines(lines) {
+        var stack = [];
+        return lines.map(function(line) {
+            var out = stack.join('');
+            line.replace(/<\/?[a-zA-Z][^>]*>|[^<]+|</g, function(tok) {
+                if (tok.charAt(0) === '<' && tok.charAt(1) === '/') stack.pop();
+                else if (tok.charAt(0) === '<' && tok.length > 1 && tok.charAt(tok.length - 2) !== '/') stack.push(tok);
+                out += tok;
+                return tok;
+            });
+            for (var i = stack.length - 1; i >= 0; i--) out += '</' + stack[i].match(/^<([a-zA-Z0-9]+)/)[1] + '>';
+            return out;
         });
     }
 
@@ -482,15 +503,41 @@
             strip.classList.toggle('can-scroll-up', maxV > 2 && strip.scrollTop > 2);
             strip.classList.toggle('can-scroll-down', maxV > 2 && strip.scrollTop < maxV - 2);
         }
+        // Scroll only as far as needed to bring the current entry clear of the edge
+        // fade, keeping the earliest entries in view. (Fade sizes match _post.scss.)
+        var FADE_X = 28, FADE_Y = 48;
         function revealCurrent() {
             if (!current) return;
-            if (strip.scrollWidth > strip.clientWidth) {
-                strip.scrollLeft = current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2;
+            var r = strip.getBoundingClientRect(), c = current.getBoundingClientRect();
+            var maxX = strip.scrollWidth - strip.clientWidth;
+            if (maxX > 1) {
+                // chip strip: positions in scroll coordinates (offsetLeft depends on offsetParent)
+                var right = c.right - r.left + strip.scrollLeft;
+                var isLast = !current.nextElementSibling;
+                // past the right fade, plus half a chip so the next one peeks out as a cue
+                var x = right - strip.clientWidth + (isLast ? 0 : FADE_X + c.width / 2);
+                strip.scrollLeft = Math.max(0, Math.min(maxX, x));
             }
-            if (strip.scrollHeight > strip.clientHeight) {
-                // only when the current entry is clipped (or under the 48px fade)
-                var c = current.getBoundingClientRect(), r = strip.getBoundingClientRect();
-                if (c.bottom > r.bottom - 48 || c.top < r.top) strip.scrollTop += c.top - r.top - (strip.clientHeight - c.height) / 2;
+            strip.style.paddingBottom = '';
+            var maxY = strip.scrollHeight - strip.clientHeight;
+            if (maxY > 2) {
+                // vertical list: start at an entry's top edge (never mid-title) — the first
+                // entry whose top, as scrollTop, leaves the current one above the bottom fade
+                var base = r.top - strip.scrollTop;
+                var bottom = c.bottom - base;
+                var items = strip.children, y = 0;
+                for (var i = 0; i < items.length; i++) {
+                    y = items[i].getBoundingClientRect().top - base;
+                    var endPad = y >= maxY - 2 ? 0 : FADE_Y;   // at the end there is no bottom fade
+                    if (bottom - y <= strip.clientHeight - endPad) break;
+                }
+                // near the end that edge can lie past the last scroll position:
+                // extend the list's bottom padding just enough to reach it
+                if (y > maxY) {
+                    var pad = parseFloat(getComputedStyle(strip).paddingBottom) || 0;
+                    strip.style.paddingBottom = (pad + y - maxY) + 'px';
+                }
+                strip.scrollTop = y;
             }
         }
         revealCurrent();

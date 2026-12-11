@@ -332,10 +332,10 @@ Small, quiet radii: 4px for inline code and keyboard keys, 6px for every control
 - Dot · name · mono count, with an optional second line of the latest date and title. Used in the home side column and on About; the series page expands each line into a sticky head beside its numbered entries, with a mono count and period (`2026.03–2026.11`, a single month when the series starts and ends in the same month).
 
 ### Code Frame
-- A raised 10px frame with a 38px header strip (mono language label left, a 26px copy button right) over a hairline, then 14px/1.7 mono code. Line numbers appear only from five lines; highlighted lines take a 12% accent wash. A bare `<pre>` gets the same frame without the header.
+- A raised 10px frame with a 38px header strip (mono language label left, a 26px copy button right) over a hairline, then 14px/1.7 mono code. Code sets no ligatures (`->` stays two characters). Line numbers appear only from five lines, and never on `text` blocks or compiler output (a first line starting `error[`/`warning:` already carries rustc's own gutter); highlighted lines take a 12% accent wash. A bare `<pre>` gets the same frame without the header.
 
 ### Table
-- One 1px rule frame at 10px; a surface header row in 13px/650 ink-2; 15px cells with hairline row separators, tabular figures, the first column at 600 and numeric columns right-aligned. Wide tables scroll inside the frame.
+- One 1px rule frame at 10px; a surface header row in 13px/650 ink-2; 15px cells with hairline row separators, tabular figures, the first column at 600 and numeric columns right-aligned. Wide tables scroll inside the frame; under 768px inline code in a cell may break mid-identifier so a two-column table fits the phone.
 
 ### Callout
 - A plain quote is a 20px indent behind a 2px rule-strong line in ink-2. A notice (참고·팁·중요·주의·경고) is a raised surface box with a 13px/700 label; 경고 and 주의 tint the border and label with notice-warn.

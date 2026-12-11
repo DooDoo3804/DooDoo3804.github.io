@@ -314,14 +314,16 @@ a.tt-tag:hover {
         mask-image: linear-gradient(to bottom, #000 calc(100% - 48px), transparent);
     }
 
+    /* the top fade is shorter: initSameLineStrip parks an entry's top edge there,
+       so it reads as "more above" without washing out that entry's title */
     .tt-sameline__list.can-scroll-up {
-        -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 48px), transparent);
-        mask-image: linear-gradient(to top, #000 calc(100% - 48px), transparent);
+        -webkit-mask-image: linear-gradient(to top, #000 calc(100% - 16px), rgba(0, 0, 0, 0.25));
+        mask-image: linear-gradient(to top, #000 calc(100% - 16px), rgba(0, 0, 0, 0.25));
     }
 
     .tt-sameline__list.can-scroll-up.can-scroll-down {
-        -webkit-mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
-        mask-image: linear-gradient(to bottom, transparent, #000 48px, #000 calc(100% - 48px), transparent);
+        -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), #000 16px, #000 calc(100% - 48px), transparent);
+        mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.25), #000 16px, #000 calc(100% - 48px), transparent);
     }
 
     .tt-toc {
@@ -543,6 +545,17 @@ a.tt-tag:hover {
 /* inline code inside 13–15px table text must stay ≥12px */
 .tt-body .post-container table :not(pre) > code {
     font-size: max(12px, 0.84em);
+}
+
+/* On a phone, long identifiers (State<AppState>, tower_http::timeout) may break
+   inside a cell instead of pushing the table past the screen and cutting off the
+   last column. The 646px desktop column keeps identifiers whole (a wide table
+   scrolls in its box there). */
+@media (max-width: 767px) {
+    .tt-body .post-container table :not(pre) > code {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
 }
 
 .tt-body .post-container table .tt-cell-num {
