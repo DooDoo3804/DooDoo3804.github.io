@@ -2,10 +2,11 @@
   Related Posts — 같은 주제의 글 (topic-based, 2~3편).
   Same-series posts are already in the same-line list, so they come last.
   Priority: same category with tag overlap (3+, 2, 1) > same category, no overlap
-  > other categories by tag overlap (3+, 2, 1) — all from other series
+  > other categories with 2+ shared tags — all from other series
   > newest posts from other series > nearest entries of this series.
   Category outranks a tag-only match: a shared tag such as "Java" links a Rust
-  entry to a Spring post, which isn't the same subject.
+  entry to a Spring post, which isn't the same subject; across categories one
+  shared tag is not enough (tag1_matches is collected but not used).
   Within each bucket, posts are naturally sorted newest-first by Jekyll.
   Single-pass collection with bucket sorting for performance.
 {% endcomment %}
@@ -77,7 +78,7 @@
 {% endfor %}
 
 {% comment %} Merge buckets in priority order {% endcomment %}
-{% assign ordered = tag3_cat_matches | concat: tag2_cat_matches | concat: tag1_cat_matches | concat: cat_matches | concat: tag3_matches | concat: tag2_matches | concat: tag1_matches %}
+{% assign ordered = tag3_cat_matches | concat: tag2_cat_matches | concat: tag1_cat_matches | concat: cat_matches | concat: tag3_matches | concat: tag2_matches %}
 {% assign related = "" | split: "" %}
 {% for p in ordered %}
   {% if related.size >= maxRelated %}{% break %}{% endif %}
