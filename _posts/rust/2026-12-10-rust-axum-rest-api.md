@@ -28,7 +28,13 @@ Spring Boot에 익숙하다면 처음에 허전할 것이다. 컴포넌트 스�
 
 이 글에서 앞 편의 내용은 다시 설명하지 않는다. `async`/`.await`와 Tokio 런타임은 [async/await와 Tokio](/2026/12/07/rust-async-tokio/), `thiserror`와 `?`는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#3-thiserror와-anyhow-직접-만들-것과-맡길-것), `#[derive(Serialize)]`가 만드는 코드는 [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/#32-serde의-deriveserialize가-만드는-것), 공유 상태에 `Arc`를 쓰는 이유는 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/#8-스레드를-넘으면-arc-mutex-rwlock-atomic-lazylock)에서 다뤘다.
 
-**실행 환경:** `rustc 1.98.1`, edition 2024, aarch64-apple-darwin. 크레이트는 `axum 0.8.9`(feature: `macros`), `tokio 1.54.1`(`full`, 테스트에서 `test-util`), `sqlx 0.9.1`(`runtime-tokio`, `sqlite`, `macros`, `migrate`), `tower 0.5.3`(`util`), `tower-http 0.7.1`(`timeout`), `serde 1.0.230`, `serde_json 1.0.157`, `thiserror 2.0.21`, 테스트용 `http-body-util 0.1.5`를 썼다. 별도 DB 서버 없이 SQLite(인메모리)로 실행했다. 서버는 `cargo run`으로 띄우고 `curl`로 호출했으며, 테스트는 `cargo test`로 돌렸고 `cargo clippy --all-targets -- -D warnings`를 통과했다. 출력의 처리 시간(µs)과 날짜는 실행할 때마다 다르다.
+**실행 환경:**
+
+- `rustc 1.98.1`, edition 2024, aarch64-apple-darwin
+- 크레이트 버전과 feature는 2절의 Cargo.toml 그대로다. 잠금 파일 기준으로 serde는 1.0.230, serde_json은 1.0.157, thiserror는 2.0.21이 쓰였다.
+- DB는 별도 서버 없이 SQLite 인메모리로 실행했다.
+- 서버는 `cargo run`으로 띄워 curl로 호출했고, 테스트는 `cargo test`로 돌렸다. clippy(`--all-targets -D warnings`)도 통과했다.
+- 출력의 처리 시간(µs)과 날짜는 실행할 때마다 다르다.
 
 ---
 
@@ -76,7 +82,7 @@ http-body-util = "=0.1.5"
 tokio = { version = "=1.54.1", features = ["test-util"] }
 ```
 
-소스는 `src/main.rs`(기동), `src/lib.rs`(상태·DB 연결·라우터 조립), `src/users.rs`(핸들러), `src/error.rs`(에러 응답), `src/middleware.rs`, 그리고 `migrations/`와 `tests/api.rs`로 나눴다.
+소스는 기동(main.rs), 상태·DB 연결·라우터 조립(lib.rs), 핸들러(users.rs), 에러 응답(error.rs), 미들웨어(middleware.rs)로 나누고, 마이그레이션과 통합 테스트를 따로 뒀다.
 
 Spring Boot 스타터처럼 "웹 + JSON + DB"를 한 번에 주는 의존성은 없고, 필요한 것을 하나씩 고른다. 역할은 이렇다.
 
@@ -174,7 +180,12 @@ pub async fn connect(url: &str) -> Result<SqlitePool, sqlx::Error> {
     sqlx::migrate!().run(&pool).await?; // migrations/*.sql을 컴파일 시점에 바이너리에 포함
     Ok(pool)
 }
+```
 
+같은 파일의 나머지는 라우터를 조립하는 `app` 함수다.
+
+```rust
+// src/lib.rs (이어서)
 pub fn app(state: AppState) -> Router {
     // 쓰기 라우트에만 인증 미들웨어를 건다
     let writes = Router::new()
@@ -199,13 +210,13 @@ pub fn app(state: AppState) -> Router {
 }
 ```
 
-**라우팅.** `route(경로, 메서드 라우터)`로 등록한다. `get(...)`, `post(...)`가 메서드 라우터이고, 같은 경로에 `get(a).post(b)`처럼 이어 붙일 수도 있다. 경로 파라미터는 Axum 0.8부터 `{id}` 문법이다(0.7까지는 `:id`). 라우트 표가 한 함수에 모여 있다.
+**라우팅.** `route(경로, 메서드 라우터)`로 등록하고, 같은 경로에 `get(a).post(b)`처럼 메서드를 이어 붙일 수 있다. 경로 파라미터는 Axum 0.8부터 `{id}` 문법이다(0.7까지는 `:id`). 라우트 표가 한 함수에 모여 있어서 어노테이션 스캔 없이 코드만 읽으면 된다.
 
-**`merge`와 `route_layer`.** 쓰기 라우트만 모은 `Router`를 따로 만들고 `route_layer`로 인증 미들웨어를 건 다음 `merge`로 합쳤다. 같은 `/users`에 `GET`(공개)과 `POST`(인증)가 섞여 있어도, 합쳐질 때 메서드별로 병합된다. Spring Security에서 `requestMatchers(HttpMethod.POST, "/users").authenticated()`로 표현하던 것을 라우터 구조로 표현한 셈이다.
+**`merge`와 `route_layer`.** 쓰기 라우트만 모은 라우터에 인증 미들웨어를 걸고 전체 라우터에 합쳤다. 같은 /users에 공개 GET과 인증 POST가 섞여 있어도 합칠 때 메서드별로 병합된다. Spring Security의 메서드별 `requestMatchers` 설정을 라우터 구조로 표현한 셈이다.
 
-**`with_state`.** 라우터 전체에 `AppState`를 주입한다. 핸들러는 `State<AppState>` 인자로 꺼내 쓴다(5절). 상태 타입이 맞지 않는 핸들러를 등록하면 컴파일 에러다. Spring에서 빈이 없을 때 기동 중 `NoSuchBeanDefinitionException`이 나는 것과 달리, 빌드 단계에서 걸린다.
+**`with_state`.** 라우터 전체에 상태를 주입하고, 핸들러는 `State<AppState>` 인자로 꺼내 쓴다(5절). 상태 타입이 맞지 않는 핸들러를 등록하면 컴파일 에러다. Spring에서 빈이 없을 때 기동 중에 예외가 나는 것과 달리 빌드 단계에서 걸린다.
 
-**`AppState`는 `Clone`이어야 한다.** Axum은 요청마다 상태를 복제해 핸들러에 넘긴다. 그래서 복제가 싸야 한다. `SqlitePool`(sqlx의 `Pool`)은 내부가 `Arc`라 복제해도 커넥션 풀은 하나이고 참조 카운트만 오른다. API 키를 `String`이 아니라 `Arc<str>`로 둔 것도 같은 이유다. 요청마다 문자열을 복사하지 않는다. 바뀌는 상태(캐시, 카운터)가 필요하면 `Arc<RwLock<...>>`이나 Atomic 필드를 추가한다. 상태 구조체가 곧 Spring 컨테이너의 "싱글턴 빈 모음"인데, 누가 무엇을 쓰는지 타입으로 드러난다.
+**상태는 싸게 복제되어야 한다.** Axum은 요청마다 상태를 복제해 핸들러에 넘긴다. SQLx의 커넥션 풀은 내부가 `Arc`라 복제해도 풀은 하나이고 참조 카운트만 오른다. API 키를 String이 아니라 `Arc<str>`로 둔 것도 요청마다 문자열을 복사하지 않기 위해서다. 바뀌는 상태(캐시, 카운터)가 필요하면 RwLock이나 Atomic 필드를 추가한다. 상태 구조체가 곧 Spring 컨테이너의 "싱글턴 빈 모음"인데, 누가 무엇을 쓰는지 타입으로 드러난다.
 
 **인메모리 SQLite 주의점.** `sqlite::memory:`는 커넥션마다 별도의 빈 DB가 생기므로 커넥션을 하나로 고정하고, 커넥션이 닫혀 DB가 사라지지 않도록 유휴 시간·최대 수명을 껐다. 파일 DB나 PostgreSQL(`PgPoolOptions`)에서는 `max_connections`를 HikariCP의 `maximumPoolSize`처럼 정하면 된다. PostgreSQL로 바꾸면 SQL의 바인드 자리표시자가 `?`에서 `$1`로 바뀐다.
 
@@ -250,7 +261,12 @@ pub struct ListParams {
 fn default_limit() -> i64 {
     20
 }
+```
 
+생성 핸들러는 검증, INSERT, 유일 제약 위반 변환을 차례로 한다.
+
+```rust
+// src/users.rs (이어서)
 pub async fn create_user(
     State(state): State<AppState>,
     AppJson(input): AppJson<CreateUser>,
@@ -277,7 +293,12 @@ pub async fn create_user(
 
     Ok((StatusCode::CREATED, AppJson(user)))
 }
+```
 
+조회·목록·삭제 핸들러는 같은 모양이라 함께 본다.
+
+```rust
+// src/users.rs (이어서)
 pub async fn get_user(
     State(state): State<AppState>,
     Path(id): Path<i64>,
@@ -321,17 +342,22 @@ pub async fn delete_user(
 
 ### 5.1 추출자는 인자 타입이다
 
-Spring MVC는 `@PathVariable Long id`처럼 어노테이션을 보고 런타임에 `HandlerMethodArgumentResolver`가 값을 채운다. Axum은 **인자 타입 자체**가 추출 방법이다. `Path<i64>`는 "경로 파라미터를 `i64`로", `Query<ListParams>`는 "쿼리 문자열을 serde로 `ListParams`에", `State<AppState>`는 "라우터 상태를"이라는 뜻이다. `Path(id): Path<i64>`는 인자 자리에서 바로 구조 분해하는 패턴이다.
+Spring MVC는 어노테이션을 보고 런타임에 인자 리졸버가 값을 채운다. Axum은 **인자 타입 자체**가 추출 방법이다. `Path<i64>`는 경로 파라미터를 i64로, `Query<ListParams>`는 쿼리 문자열을 serde로 구조체에, `State<AppState>`는 라우터 상태를 꺼낸다는 뜻이다. `Path(id)`처럼 인자 자리에서 바로 구조 분해할 수 있다.
 
-각 추출자는 `FromRequestParts`(헤더·경로·쿼리처럼 본문이 아닌 부분) 또는 `FromRequest`(본문을 소비) 트레이트를 구현한 타입이다. 규칙이 하나 있다. **본문을 소비하는 추출자는 마지막 인자 하나만** 가능하다. 본문은 스트림이라 한 번만 읽을 수 있기 때문이다. `create_user`에서 `AppJson`이 마지막에 있는 이유다. 순서를 바꾸면 핸들러가 `Handler` 트레이트를 구현하지 못한다는 컴파일 에러가 나는데, 메시지가 장황하므로 `#[axum::debug_handler]`를 핸들러에 붙이면 원인을 짚어 준다(`macros` feature).
+각 추출자는 본문이 아닌 부분(헤더·경로·쿼리)을 읽는 `FromRequestParts`나 본문을 소비하는 `FromRequest`를 구현한 타입이다. 규칙이 하나 있다. **본문을 소비하는 추출자는 마지막 인자 하나만** 가능하다. 본문은 스트림이라 한 번만 읽을 수 있기 때문이고, create_user에서 AppJson이 마지막에 있는 이유다. 순서를 바꾸면 메시지가 장황한 컴파일 에러가 나는데, 핸들러에 `#[axum::debug_handler]`를 붙이면 원인을 짚어 준다(macros feature).
 
 추출에 실패하면 핸들러는 호출되지 않고 추출자의 **거절(rejection)** 응답이 바로 나간다. `/users/abc`의 `Path<i64>`, `?limit=abc`의 `Query`, 필드가 빠진 JSON이 그렇다. 실제 응답은 9절에서 본다.
 
 ### 5.2 반환 타입도 트레이트다
 
-핸들러는 `IntoResponse`를 구현한 무엇이든 반환할 수 있다. `&'static str`(`/health`), `StatusCode`(`delete_user`의 204), `(StatusCode, AppJson<User>)` 튜플(201과 본문), 그리고 `Result<T, E>`(둘 다 `IntoResponse`이면). Spring의 `ResponseEntity.status(201).body(user)`가 `(StatusCode::CREATED, AppJson(user))` 튜플이다.
+핸들러는 `IntoResponse`를 구현한 무엇이든 반환할 수 있다. 문자열(/health), 상태 코드(delete_user의 204), 상태 코드와 본문의 튜플(create_user의 201), 그리고 둘 다 응답이 될 수 있는 `Result`다. Spring의 `ResponseEntity`와 비교하면 이렇다.
 
-`Result`를 반환하니 핸들러 안에서 `?`를 쓴다. `fetch_optional(...).await?`의 `?`는 `sqlx::Error`를 `AppError::Db`로 바꿔(`#[from]`) 반환하고, `.ok_or(AppError::NotFound(id))?`는 `None`을 404용 에러로 바꾼다. Spring에서 서비스가 `EntityNotFoundException`을 던지고 `@ControllerAdvice`가 잡던 흐름이, 반환 타입을 따라 흐르는 값이 됐다.
+```rust
+// Spring: ResponseEntity.status(201).body(user)
+Ok((StatusCode::CREATED, AppJson(user)))
+```
+
+`Result`를 반환하니 핸들러 안에서 `?`를 쓴다. DB 에러는 `?`가 `#[from]` 변환으로 AppError의 Db 변형으로 바꾸고, `ok_or(AppError::NotFound(id))?`는 None을 404용 에러로 바꾼다. Spring에서 서비스가 예외를 던지고 `@ControllerAdvice`가 잡던 흐름이, 반환 타입을 따라 흐르는 값이 됐다.
 
 ---
 
@@ -339,15 +365,23 @@ Spring MVC는 `@PathVariable Long id`처럼 어노테이션을 보고 런타임�
 
 핸들러 안의 SQL을 따로 보자.
 
-- **`query_as::<_, User>(sql)`**: 결과 행을 `User`로 매핑한다. `#[derive(sqlx::FromRow)]`가 컬럼 이름과 필드 이름을 맞춰 주는 `RowMapper` 역할을 한다. 컬럼이 없거나 타입이 안 맞으면 실행 시점에 `sqlx::Error::ColumnNotFound`/`ColumnDecode`가 난다.
-- **`.bind(value)`**: `?` 자리에 순서대로 값을 바인딩한다. 문자열을 이어 붙여 SQL을 만들지 않으므로 SQL 인젝션이 없다. `PreparedStatement.setString`과 같다.
-- **`fetch_one` / `fetch_optional` / `fetch_all` / `execute`**: 결과가 정확히 한 행 / 0~1행(`Option`) / 여러 행(`Vec`) / 행 없음(`rows_affected`). 없을 수 있는 조회는 `fetch_optional`로 받아 `None`을 404로 바꾼다.
+- **`query_as::<_, User>(sql)`**: 결과 행을 User로 매핑한다. `#[derive(sqlx::FromRow)]`가 컬럼과 필드 이름을 맞추는 RowMapper 역할을 한다. 컬럼이 없거나 타입이 안 맞으면 실행 시점에 에러가 난다.
+- **`.bind(value)`**: `?` 자리에 순서대로 값을 바인딩한다. 문자열을 이어 붙여 SQL을 만들지 않으므로 SQL 인젝션이 없다. PreparedStatement의 set 메서드와 같다.
+- **fetch 계열**: `fetch_one`(정확히 한 행), `fetch_optional`(0~1행, Option), `fetch_all`(여러 행), `execute`(영향받은 행 수). 없을 수 있는 조회는 fetch_optional로 받아 None을 404로 바꾼다.
 - **`RETURNING`**: INSERT한 행을 바로 돌려받는다. SQLite 3.35+와 PostgreSQL이 지원한다. JPA의 `save()`가 ID를 채워 주던 일을 SQL 한 줄로 한다.
-- **유일 제약 위반**: `sqlx::Error::Database(db)`의 `db.is_unique_violation()`으로 드라이버에 상관없이 판별해 409로 바꿨다. Spring의 `DataIntegrityViolationException`을 잡아 분기하던 일이다.
+- **유일 제약 위반**: 데이터베이스 에러의 `is_unique_violation()`으로 드라이버에 상관없이 판별해 409로 바꿨다. Spring에서 DataIntegrityViolationException을 잡아 분기하던 일이다.
 
 이 글은 런타임에 SQL을 넘기는 `query_as` 함수를 썼다. SQLx의 대표 기능인 **`query!`/`query_as!` 매크로**는 컴파일할 때 실제 DB(또는 `cargo sqlx prepare`로 저장해 둔 쿼리 메타데이터)에 SQL을 보내 문법, 컬럼 이름과 타입, NULL 가능 여부를 검사하고 결과 타입까지 만든다([매크로와 unsafe](/2026/12/07/rust-macros-unsafe/#33-속성-매크로와-함수형-매크로)의 함수형 매크로). 오타 난 컬럼명이 빌드 에러가 되는 대신, 빌드 환경에 `DATABASE_URL`이나 `.sqlx` 디렉터리가 필요하다. 이 글의 예제는 DB 없이 빌드되도록 함수 버전을 썼고 매크로 버전은 실행해 보지 않았다.
 
-트랜잭션은 `let mut tx = state.db.begin().await?;`로 시작해 쿼리에 `&mut *tx`를 넘기고 `tx.commit().await?`로 끝낸다. `commit` 없이 `tx`가 drop되면 롤백된다. `@Transactional`의 "예외가 나면 롤백"이, `?`로 일찍 반환하면 `tx`가 drop되며 롤백되는 RAII로 바뀐 것이다(이 부분도 이 글에서는 실행하지 않았다).
+트랜잭션은 이런 모양이다(이 부분은 이 글에서 실행하지 않았다).
+
+```rust
+let mut tx = state.db.begin().await?;
+sqlx::query("...").execute(&mut *tx).await?;
+tx.commit().await?; // commit 없이 tx가 drop되면 롤백
+```
+
+`@Transactional`의 "예외가 나면 롤백"이, `?`로 일찍 반환하면 tx가 drop되며 롤백되는 RAII로 바뀐 것이다.
 
 ---
 
@@ -378,7 +412,12 @@ pub enum AppError {
     #[error(transparent)]
     Db(#[from] sqlx::Error),
 }
+```
 
+이 enum을 HTTP 응답으로 바꾸는 규칙이 `IntoResponse` 구현이다.
+
+```rust
+// src/error.rs (이어서)
 impl IntoResponse for AppError {
     fn into_response(self) -> Response {
         let status = match &self {
@@ -399,7 +438,12 @@ impl IntoResponse for AppError {
         (status, Json(json!({ "error": message }))).into_response()
     }
 }
+```
 
+마지막으로, JSON 추출 실패도 같은 형식으로 내보내는 추출자다.
+
+```rust
+// src/error.rs (이어서)
 /// axum::Json과 같지만, 거절(rejection)을 AppError로 바꿔 JSON 에러 응답을 낸다
 #[derive(FromRequest)]
 #[from_request(via(Json), rejection(AppError))]
@@ -412,11 +456,11 @@ impl<T: serde::Serialize> IntoResponse for AppJson<T> {
 }
 ```
 
-- **도메인 에러 → 상태 코드 매핑이 `match` 하나에 모여 있다.** `@ExceptionHandler` 메서드 여러 개를 하나의 `match`로 바꾼 것이고, enum에 변형을 추가하고 매핑을 빠뜨리면 컴파일 에러(E0004)가 난다. Spring에서는 새 예외 클래스를 만들고 핸들러를 빠뜨려도 컴파일은 되고, 실행 중에 기본 처리로 넘어가 스택 트레이스 로그와 함께 500이 나간다. 빠뜨린 것을 아는 시점이 빌드냐 운영이냐의 차이다.
+- **도메인 에러 → 상태 코드 매핑이 `match` 하나에 모여 있다.** `@ExceptionHandler` 메서드 여러 개를 하나의 match로 바꾼 것이고, enum에 변형을 추가하고 매핑을 빠뜨리면 컴파일 에러(E0004)가 난다. Spring에서는 새 예외 클래스를 만들고 핸들러를 빠뜨려도 컴파일은 되고, 실행 중에 기본 처리로 넘어가 스택 트레이스 로그와 함께 500이 나간다. 빠뜨린 것을 아는 시점이 빌드냐 운영이냐의 차이다.
 - **DB 에러는 내용을 숨긴다.** `sqlx::Error`의 메시지에는 SQL이나 스키마 정보가 들어 있을 수 있으므로 응답에는 일반 문구만 내고 원인은 로그로 남긴다. 실무에서는 `eprintln!` 대신 `tracing::error!`를 쓴다.
-- **`AppJson`은 거절을 우리 형식으로 바꾸는 추출자다.** 기본 `axum::Json`의 거절 응답은 평문이다. `#[derive(FromRequest)]`와 `#[from_request(via(Json), rejection(AppError))]`는 "`Json`으로 추출하되, 실패하면 그 거절을 `AppError`로 변환하라"는 뜻이고, `BadJson(#[from] JsonRejection)`이 그 변환을 제공한다. 상태 코드는 `rejection.status()`로 Axum이 정한 것(400/415/422)을 그대로 쓴다. Spring에서 `HttpMessageNotReadableException`과 `HttpMediaTypeNotSupportedException`을 `@ControllerAdvice`로 잡아 공통 에러 포맷으로 바꾸던 일이다. Axum 문서의 error-handling 예제도 같은 방식을 쓴다.
+- **AppJson은 거절을 우리 형식으로 바꾸는 추출자다.** 기본 Json 추출자의 거절 응답은 평문이다. `#[from_request(via(Json), rejection(AppError))]`는 "Json으로 추출하되, 실패하면 그 거절을 AppError로 변환하라"는 뜻이고, BadJson 변형의 `#[from]`이 그 변환을 제공한다. 상태 코드는 Axum이 정한 것(400/415/422)을 그대로 쓴다. Spring에서 본문 변환 예외를 `@ControllerAdvice`로 잡아 공통 에러 포맷으로 바꾸던 일이다. Axum 문서의 error-handling 예제도 같은 방식을 쓴다.
 
-이 글에서는 `Json`만 감쌌기 때문에 `Path`와 `Query`의 거절은 여전히 기본 평문 응답이다(9절의 `/users/abc`). 모든 에러를 JSON으로 통일하려면 같은 방식으로 `AppPath`, `AppQuery`를 만든다.
+이 글에서는 Json만 감쌌기 때문에 Path와 Query의 거절은 여전히 기본 평문 응답이다(9절의 /users/abc). 모든 에러를 JSON으로 통일하려면 같은 방식으로 AppPath, AppQuery를 만든다.
 
 ---
 
@@ -465,13 +509,21 @@ pub async fn require_api_key(State(state): State<AppState>, req: Request, next: 
 }
 ```
 
-**`from_fn` 미들웨어**는 `(Request, Next) -> Response` 모양의 async 함수다. `next.run(req).await` 앞은 요청 전처리, 뒤는 응답 후처리다. 서블릿 `Filter.doFilter(request, response, chain)`에서 `chain.doFilter()` 앞뒤에 코드를 쓰던 것과 같은 구조이고, `next.run`을 부르지 않고 응답을 반환하면 체인이 끊긴다(`require_api_key`의 401). 미들웨어도 추출자를 앞쪽 인자로 받을 수 있어서, `from_fn_with_state`로 만들면 `State<AppState>`를 꺼낼 수 있다. 예제의 API 키 비교(`==`)는 상수 시간 비교가 아니라 타이밍 공격에 이론상 노출된다. 운영에서는 `subtle` 크레이트의 `ConstantTimeEq` 같은 상수 시간 비교를 쓴다.
+**`from_fn` 미들웨어**는 요청과 `Next`를 받아 응답을 돌려주는 async 함수다. `next.run(req).await` 앞은 요청 전처리, 뒤는 응답 후처리다. 서블릿 필터에서 `chain.doFilter()` 앞뒤에 코드를 쓰던 것과 같은 구조이고, `next.run`을 부르지 않고 응답을 반환하면 체인이 끊긴다(require_api_key의 401). `from_fn_with_state`로 만들면 미들웨어도 상태를 추출자로 꺼낼 수 있다.
 
-**`layer`와 `route_layer`.** `Router::layer`는 매칭되는 라우트가 없을 때의 404 응답까지 포함한 라우터 전체를 감싸고, `route_layer`는 **매칭된 라우트에만** 적용된다. 인증을 `route_layer`로 건 이유다. `layer`로 걸었다면 존재하지 않는 경로에도 401이 났을 것이다. 다만 경로는 맞고 메서드가 틀린 경우(`PUT /users/2`)는 매칭으로 취급되어 인증이 먼저 돈다. 9절의 마지막 요청이 405가 아니라 401을 받은 이유다. Spring Security라면 `requestMatchers(HttpMethod.POST, "/users")`처럼 메서드별로만 인증을 걸었을 때 `PUT /users/2`는 인증을 거치지 않고 405가 된다. 이 글처럼 401이 되는 것은 `anyRequest().authenticated()`로 나머지 요청 전체에 인증을 건 경우다.
+예제의 API 키 비교(`==`)는 상수 시간 비교가 아니라 타이밍 공격에 이론상 노출된다. 운영에서는 `subtle` 크레이트 같은 상수 시간 비교를 쓴다.
 
-**순서.** `.layer(A).layer(B)`는 B가 A를 감싼다. 나중에 추가한 레이어가 바깥쪽이고, 요청은 바깥에서 안으로, 응답은 안에서 밖으로 지난다. 위 코드는 `TimeoutLayer` 다음에 `access_log`를 추가했으므로 `access_log`가 가장 바깥이다. 그래서 타임아웃으로 생긴 408 응답도 로그에 찍힌다. 반대로 `access_log`를 `TimeoutLayer` 안쪽에 두면, 타임아웃이 `access_log`의 future까지 통째로 drop하므로 `next.run` 뒤의 로그 줄이 실행되지 않아 타임아웃된 요청은 로그에 남지 않는다. 여러 레이어를 위에서 아래 순서로 읽히게 쓰고 싶으면 `tower::ServiceBuilder`로 묶는다. Spring에서 `@Order`나 `FilterRegistrationBean.setOrder`로 정하던 것이 등록 순서로 정해진다.
+**`layer`와 `route_layer`.** layer는 매칭되는 라우트가 없을 때의 404까지 포함한 라우터 전체를 감싸고, route_layer는 **매칭된 라우트에만** 적용된다. 인증을 route_layer로 건 이유다. layer로 걸었다면 존재하지 않는 경로에도 401이 났을 것이다. 다만 경로는 맞고 메서드가 틀린 경우(PUT /users/2)는 매칭으로 취급되어 인증이 먼저 돈다. 9절의 마지막 요청이 405가 아니라 401을 받은 이유다. Spring Security라면 POST에만 인증을 걸었을 때 이 요청은 인증을 거치지 않고 405가 되고, `anyRequest().authenticated()`로 나머지 전체에 인증을 걸었을 때만 401이 된다.
 
-**tower-http의 기성 레이어.** `TimeoutLayer::with_status_code(408, 5초)`는 핸들러가 5초 안에 끝나지 않으면 그 future를 drop하고(취소는 drop이다, [async/await와 Tokio](/2026/12/07/rust-async-tokio/#7-join과-select-취소는-drop이다)) 408을 돌려준다. 같은 크레이트에 `CorsLayer`, `CompressionLayer`, `TraceLayer`(`tracing` 연동 요청 로그), `RequestBodyLimitLayer` 등이 있다. 이 레이어들은 tower의 `Service` 트레이트 위에 있으므로 Axum 전용이 아니라 hyper·tonic(gRPC) 서버에도 그대로 쓴다.
+**순서.** 나중에 추가한 레이어가 바깥쪽이다. 요청은 바깥에서 안으로, 응답은 안에서 밖으로 지난다.
+
+```rust
+router.layer(a).layer(b) // b가 a를 감싼다: 요청은 b → a → 핸들러
+```
+
+위 코드는 TimeoutLayer 다음에 access_log를 추가했으므로 access_log가 가장 바깥이고, 타임아웃으로 생긴 408 응답도 로그에 찍힌다. 반대로 access_log를 안쪽에 두면 타임아웃이 그 future까지 통째로 drop하므로 `next.run` 뒤의 로그 줄이 실행되지 않아, 타임아웃된 요청은 로그에 남지 않는다. 여러 레이어를 위에서 아래 순서로 읽히게 쓰려면 `tower::ServiceBuilder`로 묶는다. Spring에서 `@Order`로 정하던 필터 순서가 등록 순서로 정해진다.
+
+**tower-http의 기성 레이어.** TimeoutLayer는 핸들러가 정해진 시간 안에 끝나지 않으면 그 future를 drop하고([취소는 drop이다](/2026/12/07/rust-async-tokio/#7-join과-select-취소는-drop이다)) 408을 돌려준다. 같은 크레이트에 CORS, 압축, tracing 연동 요청 로그, 본문 크기 제한 레이어 등이 있다. 이 레이어들은 tower의 `Service` 트레이트 위에 있으므로 Axum 전용이 아니라 hyper·tonic(gRPC) 서버에도 그대로 쓴다.
 
 ---
 
@@ -495,8 +547,11 @@ $ curl -s -X POST http://127.0.0.1:3000/users -H 'content-type: application/json
 $ curl -s -X POST http://127.0.0.1:3000/users -H 'content-type: application/json' -H 'x-api-key: dev-key' \
     -d '{"email":"lee@example.com","name":"lee"}'
 {"id":2,"email":"lee@example.com","name":"lee"}
+```
 
-# ---- 실패 경로 (아래는 응답 본문과 상태 코드만) ----
+이메일은 소문자로 정규화되어 저장됐다. 실패 경로는 응답 본문과 상태 코드만 옮긴다.
+
+```text
 # 같은 이메일 다시 → 유일 제약 위반 → 409
 {"error":"email already exists: kim@example.com"} [409]
 
@@ -514,8 +569,11 @@ $ curl -s -X POST http://127.0.0.1:3000/users -H 'content-type: application/json
 
 # 형식은 맞지만 도메인 검증 실패 ('{"email":"park","name":"park"}') → 400
 {"error":"invalid email: park"} [400]
+```
 
-# ---- 조회와 삭제 ----
+JSON 관련 실패는 400/415/422로 갈렸고 모두 `{"error": ...}` 형식이다. 조회와 삭제는 이랬다.
+
+```text
 $ curl -s "http://127.0.0.1:3000/users?limit=1&offset=1"
 [{"id":2,"email":"lee@example.com","name":"lee"}]
 
@@ -538,7 +596,7 @@ $ curl -s -w ' [%{http_code}]' -X PUT http://127.0.0.1:3000/users/2
 {"error":"missing or invalid api key"} [401]
 ```
 
-이메일은 소문자로 정규화되어 저장됐다. JSON 관련 실패 세 가지는 400/415/422로 갈렸고 모두 `AppJson` 덕분에 `{"error": ...}` 형식인 반면, `Query`와 `Path`의 거절은 감싸지 않았으므로 평문이다(7절). 서버 쪽 `access_log` 출력은 요청마다 한 줄씩 찍혔다(앞부분과 끝부분만 옮긴다. 처리 시간은 실행마다 다르다). 마지막 줄은 SIGINT를 보낸 뒤 graceful shutdown 블록이 찍은 것이다.
+`Query`와 `Path`의 거절은 감싸지 않았으므로 평문이다(7절). 서버 쪽 `access_log` 출력은 요청마다 한 줄씩 찍혔다(앞부분과 끝부분만 옮긴다. 처리 시간은 실행마다 다르다). 마지막 줄은 SIGINT를 보낸 뒤 graceful shutdown 블록이 찍은 것이다.
 
 ```text
 listening on 127.0.0.1:3000
@@ -594,7 +652,12 @@ fn post_user(body: Value, key: Option<&str>) -> Request<Body> {
     }
     b.body(Body::from(body.to_string())).unwrap()
 }
+```
 
+도우미 세 개로 테스트 본문은 짧아진다. 먼저 생성 후 조회다.
+
+```rust
+// tests/api.rs (이어서)
 #[tokio::test]
 async fn create_then_get() {
     let app = test_app().await;
@@ -620,7 +683,12 @@ async fn create_then_get() {
     assert_eq!(status, StatusCode::OK);
     assert_eq!(fetched, created);
 }
+```
 
+중복 이메일과 필드 누락처럼 실패 경로도 같은 방식으로 확인한다.
+
+```rust
+// tests/api.rs (이어서)
 #[tokio::test]
 async fn duplicate_email_is_409() {
     let app = test_app().await;
@@ -646,7 +714,12 @@ async fn missing_field_is_422_json() {
             .contains("missing field `name`")
     );
 }
+```
 
+타임아웃 테스트는 Tokio의 가상 시간을 쓴다.
+
+```rust
+// tests/api.rs (이어서)
 #[tokio::test(start_paused = true)] // 가상 시간: sleep이 실제로 기다리지 않고 시계를 앞으로 돌린다
 async fn slow_handler_times_out_408() {
     use axum::routing::get;
