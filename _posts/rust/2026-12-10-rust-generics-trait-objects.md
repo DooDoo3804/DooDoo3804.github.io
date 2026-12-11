@@ -21,7 +21,14 @@ categories:
 
 ## 들어가며
 
-Java 개발자가 Rust 제네릭을 처음 보면 익숙하다고 느낀다. `fn find<T: Entity>(id: u64) -> T`는 `<T extends Entity> T find(long id)`와 거의 같아 보인다. 그런데 조금만 써 보면 낯선 일이 생긴다. `T::default()`처럼 타입 파라미터의 정적 메서드를 부를 수 있고, 어떤 트레이트는 `dyn`으로 못 쓴다는 에러가 나며, 남의 타입에 남의 트레이트를 구현하려 하면 컴파일러가 막는다.
+Java 개발자가 Rust 제네릭을 처음 보면 익숙하다고 느낀다. 아래 두 시그니처는 거의 같아 보인다.
+
+```rust
+fn find<T: Entity>(id: u64) -> T          // Rust
+// <T extends Entity> T find(long id)      // Java
+```
+
+그런데 조금만 써 보면 낯선 일이 생긴다. `T::default()`처럼 타입 파라미터의 정적 메서드를 부를 수 있고, 어떤 트레이트는 `dyn`으로 못 쓴다는 에러가 나며, 남의 타입에 남의 트레이트를 구현하려 하면 컴파일러가 막는다.
 
 이 차이는 대부분 한 가지에서 나온다. **Java 제네릭은 컴파일 후 지워지고(type erasure), Rust 제네릭은 타입마다 코드를 새로 만든다(monomorphization).** [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/#52-monomorphization-vs-dyn-trait-vs-타입-소거)에서 이 차이를 표 한 장으로 정리했고, 클로저 반환에서 `impl Fn`과 `Box<dyn Fn>`을 고르는 기준은 [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/#4-클로저-반환하기-impl-fn과-boxdyn-fn)에서 다뤘다. 이 글은 그 표들을 반복하지 않고, 실제 바이너리와 바이트코드로 차이를 확인한 뒤 실무에서 부딪히는 규칙들(dyn 호환성, 연관 타입, 블랭킷 impl, 고아 규칙, newtype)로 넘어간다.
 
@@ -148,7 +155,7 @@ $ javap -s Erasure
 
 - `List<String>`과 `List<Integer>`는 런타임에 같은 `ArrayList` 클래스다.
 - `first`의 디스크립터는 `(List)Object` 하나다. 호출하는 쪽이 꺼낸 값을 `String`으로 `checkcast`하고, 거기서 `ClassCastException`이 났다. 원시 타입(raw type)을 거쳐 `Integer`를 넣은 시점이 아니라 **꺼내는 시점**에 터진다.
-- 그래서 Java 제네릭 메서드 안에서는 `new T()`, `T.class`, `T`의 static 메서드 호출이 불가능하다. 런타임에 `T`가 무엇인지 알 방법이 없다. 소거되지 않고 남는 것은 클래스 선언에 적힌 제네릭 정보뿐이다. Spring Data가 `interface UserRepository extends JpaRepository<User, Long>`에서 엔티티 타입을 알아내는 것도 메서드가 아니라 **인터페이스가 상속한 타입의 제네릭 인자**(클래스 수준 `Signature` 속성)를 `ResolvableType`으로 읽는 방식이다. 한 번의 호출에서 `T`가 무엇이었는지는 어디에도 남지 않는다.
+- 그래서 Java 제네릭 메서드 안에서는 `new T()`, `T.class`, `T`의 static 메서드 호출이 불가능하다. 런타임에 `T`가 무엇인지 알 방법이 없다. 소거되지 않고 남는 것은 클래스 선언에 적힌 제네릭 정보뿐이다. Spring Data가 `UserRepository extends JpaRepository<User, Long>` 선언에서 엔티티 타입을 알아내는 것도 메서드가 아니라 **인터페이스가 상속한 타입의 제네릭 인자**(클래스 수준 `Signature` 속성)를 `ResolvableType`으로 읽는 방식이다. 한 번의 호출에서 `T`가 무엇이었는지는 어디에도 남지 않는다.
 
 단형화의 비용은 코드 크기다. 제네릭 함수가 크고 쓰이는 타입이 많으면 바이너리와 컴파일 시간이 늘어난다. 표준 라이브러리도 이를 피하려고 `fn read_to_string<P: AsRef<Path>>(path: P)`처럼 바깥만 제네릭으로 두고 `path.as_ref()`로 바꾼 뒤 비제네릭 내부 함수를 부르는 기법을 쓴다.
 
@@ -159,7 +166,7 @@ $ javap -s Erasure
 `dyn Trait`은 "이 트레이트를 구현한 어떤 타입"이다. 구체 타입을 모르니 크기도 모른다(`?Sized`). 그래서 언제나 포인터 뒤에 둔다. `&dyn Trait`, `Box<dyn Trait>`, `Arc<dyn Trait>`처럼.
 
 ```rust
-use std::any::Any; // size_of, size_of_val은 2024 prelude에 있다
+use std::any::Any; // size_of, size_of_val은 1.80부터 prelude에 있다
 
 trait Notifier {
     fn send(&self, msg: &str) -> String;
@@ -493,7 +500,15 @@ help: try using a conversion method
 
 `impl Display`은 "`Display`인 무언가"가 아니라 "컴파일러는 알고 호출자에게는 숨긴 **한** 타입"이다. 분기마다 타입이 다르면 컴파일러가 제안하듯 `Box<dyn Display>`로 바꾸거나, 같은 타입으로 맞추거나(`42.to_string()`), 두 경우를 enum으로 감싼다. Java의 `Display label(...)` 반환 타입에 해당하는 것은 `impl Display`가 아니라 `Box<dyn Display>`다.
 
-Rust 1.75부터는 트레이트 메서드도 `fn ids(&self) -> impl Iterator<Item = u64>;`처럼 반환 위치 `impl Trait`을 쓸 수 있다(RPITIT). 다만 구현마다 반환 타입이 달라지므로 3절과 같은 이유로 그 메서드가 있는 트레이트는 dyn 호환이 아니다.
+Rust 1.75부터는 트레이트 메서드도 반환 위치 `impl Trait`을 쓸 수 있다(RPITIT).
+
+```rust
+trait UserSource {
+    fn ids(&self) -> impl Iterator<Item = u64>;
+}
+```
+
+다만 구현마다 반환 타입이 달라지므로 3절과 같은 이유로 그 메서드가 있는 트레이트는 dyn 호환이 아니다.
 
 ---
 
@@ -700,7 +715,14 @@ newtype의 단점은 감싼 타입의 메서드를 잃는다는 것이다. `Hex`
 
 ## 9. Spring의 인터페이스 주입은 어떻게 옮기나
 
-Spring 개발자에게 익숙한 "인터페이스를 주입받는" 구조는 Rust에서 두 방식으로 옮길 수 있다. `struct OrderService<R: OrderRepo> { repo: R }`처럼 제네릭으로 받으면 테스트에서는 가짜 구현을, 운영에서는 실제 구현을 넣은 **서로 다른 타입**이 단형화로 만들어진다. `struct OrderService { repo: Arc<dyn OrderRepo> }`로 받으면 런타임에 바꿔 끼우기 쉽고 타입 파라미터가 전염되지 않는 대신 vtable 호출이 붙는다. 웹 서버의 공유 상태처럼 여러 핸들러가 함께 쓰는 곳에서는 뒤쪽이 흔하다. [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)에서 실제 상태 구조를 볼 수 있다.
+Spring 개발자에게 익숙한 "인터페이스를 주입받는" 구조는 Rust에서 두 방식으로 옮길 수 있다.
+
+```rust
+struct OrderService<R: OrderRepo> { repo: R }        // 1) 제네릭
+struct OrderService { repo: Arc<dyn OrderRepo> }     // 2) 트레이트 객체
+```
+
+제네릭으로 받으면 테스트에서는 가짜 구현을, 운영에서는 실제 구현을 넣은 **서로 다른 타입**이 단형화로 만들어진다. 트레이트 객체로 받으면 런타임에 바꿔 끼우기 쉽고 타입 파라미터가 전염되지 않는 대신 vtable 호출이 붙는다. 웹 서버의 공유 상태처럼 여러 핸들러가 함께 쓰는 곳에서는 뒤쪽이 흔하다. [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)에서 실제 상태 구조를 볼 수 있다.
 
 ---
 

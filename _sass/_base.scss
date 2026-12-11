@@ -95,8 +95,12 @@ textarea {
 
 button { cursor: pointer; }
 
+/* Code shows the characters typed: JetBrains Mono's ligatures (in calt) turn
+   -> into → and == into one glyph, which misleads in a code sample. */
 code, kbd, pre, samp {
     font-family: var(--font-mono);
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
 }
 
 hr {
