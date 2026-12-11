@@ -667,7 +667,7 @@ FFM API도 위험한 지점을 표시한다. `Linker`의 `downcallHandle`처럼 
 - unsafe 블록은 작게, 불변식은 `// SAFETY:`로 적고, 바깥은 safe API로 감싼다. UB는 "실행해 보니 됐다"로 검증할 수 없으므로 라이브러리라면 Miri로 검사한다.
 - 애플리케이션 백엔드 코드에서 unsafe는 드물다. FFI가 가장 흔한 이유이고, 필요 없다면 `#![forbid(unsafe_code)]`로 막아 둔다.
 
-이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/)가 있다.
+이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/)가 있다. 다음 글 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/)에서는 `Box`, `Rc`/`Weak`, `RefCell`, `Arc`를 다루고, 이어서 [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)로 시리즈를 마무리한다.
 
 ## 참고 자료
 

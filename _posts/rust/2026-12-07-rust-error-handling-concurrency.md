@@ -649,7 +649,7 @@ Kotlin의 `suspend` 함수와 `async { }`/`await()`를 써 봤다면 모양이 �
 - 스레드에 넘기는 클로저는 `move`로 소유권을 옮긴다. `Send`/`Sync`가 "스레드 사이로 넘겨도 되는가"를 컴파일러가 검사하게 해 주며, `Rc`는 비원자적 카운트 때문에 `Send`가 아니다.
 - 공유 상태는 `Arc<Mutex<T>>`, 메시지 전달은 `mpsc` 채널. 데이터 레이스는 컴파일 단계에서 막히지만 데드락과 논리적 경쟁 조건은 여전히 설계의 몫이다.
 
-이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)과 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/)가 있다.
+이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)과 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/)가 있다. 시리즈 후반부로 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 이어진다.
 
 ## 참고 자료
 

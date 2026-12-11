@@ -710,7 +710,7 @@ warning: unused implementer of `Future` that must be used
 - 잠금을 쥔 채 `.await`할 필요가 없으면 `std::sync::Mutex`, 필요하면 `tokio::sync::Mutex`. 블로킹 작업은 `spawn_blocking`, 채널은 기본을 bounded로 둔다.
 - `Pin`은 자기 참조를 가질 수 있는 future를 옮기지 않겠다는 약속이고, 실무에서는 `pin!`과 `Box::pin`으로 대부분 해결된다.
 
-이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/)가 있다.
+이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/)가 있다. 시리즈 후반부로 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 이어진다.
 
 ## 참고 자료
 
