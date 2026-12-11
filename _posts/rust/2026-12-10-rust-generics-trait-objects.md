@@ -372,6 +372,7 @@ Java에는 이 개념이 없다. 모든 메서드가 가상 호출이고, 제네
 
 트레이트에 타입을 매개변수로 넣는 방법은 둘이다. `trait Repository { type Id; }`(연관 타입)와 `trait Render<Format>`(제네릭 파라미터). 기준은 하나다. **한 구현 타입에 대해 그 타입이 하나로 정해지는가, 여럿일 수 있는가.**
 
+{% raw %}
 ```rust
 use std::collections::HashMap;
 
@@ -443,6 +444,7 @@ fn main() {
     println!("{}", Render::<Csv>::render(&u));
 }
 ```
+{% endraw %}
 
 ```text
 Some(User { name: "kim" })
