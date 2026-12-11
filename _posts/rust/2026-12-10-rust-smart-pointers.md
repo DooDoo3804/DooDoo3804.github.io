@@ -22,9 +22,9 @@ categories:
 
 ## 들어가며
 
-Java에서 변수에 담기는 객체는 전부 참조다. `Order order = new Order()`의 `order`는 힙 객체를 가리키고, 그 참조를 몇 군데에 나눠 주든 GC가 도달 가능성을 따져 언젠가 치운다. 참조의 종류를 고를 일은 `WeakReference`나 `SoftReference`를 쓸 때 정도다.
+Java에서 객체 변수는 전부 참조이고, 몇 군데에 나눠 주든 GC가 도달 가능성을 따져 치운다.
 
-Rust에는 "그냥 참조"가 없다. 값은 주인이 하나이고, 빌린 참조(`&T`)는 주인보다 오래 살 수 없다. 이 규칙만으로 표현하기 어려운 구조, 즉 힙에 두어야 하는 값, 여러 곳이 함께 소유하는 값, `&`로 받았는데 고쳐야 하는 값을 위해 **스마트 포인터**가 있다. Java 개발자 눈에는 "참조 하나로 끝나던 일을 왜 이렇게 여러 타입으로 나눴나" 싶은데, 이 글은 그 각각이 무엇을 대가로 무엇을 주는지 정리한다.
+Rust에는 "그냥 참조"가 없다. 값은 주인이 하나이고, 빌린 참조(`&T`)는 주인보다 오래 살 수 없다. 이 규칙만으로 표현하기 어려운 구조, 즉 힙에 두어야 하는 값, 여러 곳이 함께 소유하는 값, `&`로 받았는데 고쳐야 하는 값을 위해 **스마트 포인터**가 있다. 이 글은 각 타입이 무엇을 대가로 무엇을 주는지 정리한다.
 
 기본 소개는 이미 했다. [라이프타임과 트레이트의 스마트 포인터 절](/2026/12/07/rust-lifetimes-traits/#7-스마트-포인터-box-rc-refcell-arc-mutex)에 `Box`·`Rc`·`RefCell`·`Arc`·`Mutex` 비교표와 `RefCell` 이중 빌림 panic이, [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#7-arcmutex-공유-상태)에 `Arc<Mutex<T>>` 카운터와 `Rc`가 `Send`가 아닌 이유가 있다. 이 글은 그 표를 다시 그리지 않고, 그 아래에 있는 `Deref`·`Drop`, `Weak`와 순환 참조, `Cell`·`OnceCell`, `RwLock`·`LazyLock`·copy-on-write처럼 앞 글에서 다루지 않은 내용에 집중한다.
 
@@ -62,32 +62,19 @@ JVM과 나란히 놓으면 이렇다.
 
 ### 2.1 재귀 타입에는 Box가 필요하다
 
-수식 트리를 enum으로 만들면 바로 막힌다.
-
-```rust
-enum Expr {
-    Num(i64),
-    Add(Expr, Expr),
-}
-```
+수식 트리를 `enum Expr { Num(i64), Add(Expr, Expr) }`로 만들면 바로 막힌다.
 
 ```text
 error[E0072]: recursive type `Expr` has infinite size
- --> e0072.rs:1:1
-  |
-1 | enum Expr {
-  | ^^^^^^^^^
-2 |     Num(i64),
+(중략)
 3 |     Add(Expr, Expr),
   |         ---- recursive without indirection
-  |
+(중략)
 help: insert some indirection (e.g., a `Box`, `Rc`, or `&`) to break the cycle
-  |
 3 |     Add(Box<Expr>, Expr),
-  |         ++++    +
 ```
 
-Rust는 컴파일할 때 모든 타입의 크기를 알아야 한다. `Expr`이 `Expr` 두 개를 **값으로** 품으면 크기가 무한해진다. Java의 `class Expr { Expr left; Expr right; }`가 문제없는 이유는 필드가 객체 자체가 아니라 참조이기 때문이다. Rust에서 같은 효과를 내려면 컴파일러 제안대로 간접 참조를 넣는다.
+Rust는 컴파일할 때 모든 타입의 크기를 알아야 한다. `Expr`이 `Expr` 두 개를 **값으로** 품으면 크기가 무한해진다. Java의 `class Expr { Expr left; Expr right; }`가 문제없는 이유는 필드가 객체 자체가 아니라 참조이기 때문이다. Rust에서 같은 효과를 내려면 간접 참조를 넣는다. 컴파일러 제안은 첫 필드만 짚지만 두 필드 모두 `Box`로 감싼다.
 
 ```rust
 use std::mem::size_of;
@@ -135,7 +122,7 @@ size_of::<Expr>() = 24
 moved[0] = 7
 ```
 
-- `Box<[u8; 4096]>`는 4KB를 가리키지만 자신은 포인터 8바이트다. 큰 값을 여러 번 move해야 할 때 `Box`에 넣으면 복사되는 것은 포인터뿐이다.
+- `Box<[u8; 4096]>`는 4KB를 가리키지만 자신은 포인터 8바이트다. move할 때 복사되는 것도 포인터뿐이다.
 - `Option<Box<i64>>`도 8바이트다. `Box`는 null이 될 수 없으므로 컴파일러가 null 비트 패턴을 `None`으로 쓴다(niche 최적화). Java의 "null일 수 있는 참조"를 추가 비용 없이 타입으로 표현한 셈이다.
 - `Expr`은 판별값 + `Box` 두 개 = 24바이트로 고정된다. `eval(a)`에서 `a`는 `&Box<Expr>`인데 `&Expr` 자리에 그대로 넘어갔다. 다음 절의 deref coercion이다.
 
@@ -145,7 +132,7 @@ moved[0] = 7
 
 ## 3. Deref와 DerefMut: 포인터를 값처럼 쓰게 하는 트레이트
 
-`Box<String>`에 `.len()`을 부를 수 있고, `&Box<String>`을 `&str` 인자로 넘길 수 있는 것은 컴파일러 마법이 아니라 `Deref` 트레이트 덕분이다. 직접 만들어 보면 어디서 무엇이 호출되는지 보인다.
+`Box<String>`에 `.len()`을 부를 수 있고, `&Box<String>`을 `&str` 인자로 넘길 수 있는 것은 컴파일러 마법이 아니라 `Deref` 트레이트 덕분이다(예외는 `Box` 자신으로, `Box`의 역참조는 컴파일러에 내장되어 있다. 아래 1번 항목 참고). 직접 만들어 보면 어디서 무엇이 호출되는지 보인다.
 
 ```rust
 use std::ops::{Deref, DerefMut};
@@ -210,13 +197,13 @@ name = order-api!
 
 컴파일러가 `Deref`를 쓰는 곳은 세 군데다.
 
-1. **`*p`**: `*Deref::deref(&p)`로 바뀐다. `deref`가 참조를 반환하고 다시 `*`를 붙이는 구조라서, `*p`가 안의 값을 move해 가지는 않는다.
+1. **`*p`**: `*Deref::deref(&p)`로 바뀐다. `deref`가 참조를 반환하고 다시 `*`를 붙이는 구조라서, `*p`가 안의 값을 move해 가지는 않는다. 단 `Box`는 예외다. `Box`의 역참조는 컴파일러에 내장되어 있어서 `let s = *boxed;`처럼 쓰면 힙의 값이 밖으로 move되고 `boxed`는 더 쓸 수 없다.
 2. **메서드 호출**: `name.len()`에서 `Tracked`에 `len`이 없으면 `*name`(`String`), 그다음 `**name`(`str`)을 차례로 찾는다. 이것을 auto-deref라고 한다.
 3. **deref coercion**: `&Tracked<String>`을 `&str` 자리에 넘기면 컴파일러가 `deref`를 필요한 만큼 연쇄해 타입을 맞춘다. `&mut`도 같고, `&mut T`에서 `&U`로의 변환은 되지만 반대(`&T` → `&mut U`)는 안 된다.
 
 마지막 출력의 `writes = 2`가 보여 주듯 `push_str`과 `push`가 각각 `deref_mut`을 불렀다. 이 변환은 전부 컴파일 시점에 정해지므로 런타임 비용은 일반 함수 호출(대개 인라인됨)뿐이다.
 
-> 주의: `Deref`는 **포인터처럼 동작하는 타입**을 위한 것이다. `struct Admin(User)`에 `Deref<Target = User>`를 구현해 `User`의 메서드를 "상속"받는 식으로 쓰는 것은 흔한 안티패턴이다. 트레이트 바운드(`T: SomeTrait`)는 deref를 따라가지 않아서 상속처럼 보이다가 어긋난다. newtype에 기능을 붙이는 방법은 [제네릭과 트레이트 객체 심화의 newtype 절](/2026/12/10/rust-generics-trait-objects/#8-newtype-고아-규칙-우회와-타입-안전성)에서 다룬다.
+> 주의: `Deref`는 **포인터처럼 동작하는 타입**을 위한 것이다. `struct Admin(User)`에 `Deref<Target = User>`를 구현해 `User`의 메서드를 "상속"받는 식으로 쓰는 것은 흔한 안티패턴이다. newtype에 기능을 붙이는 방법은 [제네릭과 트레이트 객체 심화의 newtype 절](/2026/12/10/rust-generics-trait-objects/#8-newtype-고아-규칙-우회와-타입-안전성)에서 다룬다.
 
 ---
 
@@ -356,7 +343,8 @@ fn main() {
     }
     // root가 사라지면 root를 소유한 곳이 없으므로 root -> pc가 연쇄적으로 drop된다
     println!("keyboard strong = {}", Rc::strong_count(&keyboard));
-    println!("keyboard.parent.upgrade() = {:?}", keyboard.parent.borrow().upgrade().map(|p| p.name.clone()));
+    let parent = keyboard.parent.borrow().upgrade().map(|p| p.name.clone());
+    println!("keyboard.parent.upgrade() = {parent:?}");
     println!("path = {}", path(&keyboard));
 }
 ```
@@ -386,10 +374,9 @@ path = keyboard
 |---|---|---|
 | 꺼내기 | `get()`이 `null`일 수 있음 | `upgrade()`가 `Option<Rc<T>>` |
 | 언제 비워지나 | GC가 약하게만 도달 가능하다고 판단한 **다음 GC 사이클 이후** | 마지막 강한 참조가 drop되는 **그 순간** |
-| 주 용도 | 캐시(`WeakHashMap`), 리스너 누수 방지 | 부모 포인터, 관찰자 목록, 순환 끊기 |
-| 비용 | GC가 참조 객체를 따로 처리 | 할당 안의 weak 카운트 하나 |
+| 주 용도 | 객체에 메타데이터 붙이기(`WeakHashMap`), 리스너 누수 방지. 메모리 압박 시 비우는 캐시는 `SoftReference` | 부모 포인터, 관찰자 목록, 순환 끊기 |
 
-Java의 `WeakReference`는 "GC가 원할 때 치워도 된다"는 힌트에 가깝다. Rust의 `Weak`는 비워지는 시점이 결정적이라 캐시보다 **소유 관계의 방향을 표현하는 도구**로 쓴다. `SoftReference`에 해당하는 것은 표준 라이브러리에 없다.
+Java의 `WeakReference`는 "GC가 원할 때 치워도 된다"는 힌트에 가깝다. Rust의 `Weak`는 비워지는 시점이 결정적이라 **소유 관계의 방향을 표현하는 도구**로 쓴다. 메모리 압박에 반응하는 `SoftReference`에 해당하는 것은 표준 라이브러리에 없다.
 
 ---
 
@@ -419,7 +406,8 @@ fn make_pair(a_id: &'static str, b_id: &'static str, cycle: bool) -> Rc<Session>
     if cycle {
         *b.peer.borrow_mut() = Some(Rc::clone(&a)); // a -> b -> a
     }
-    println!("{a_id}: strong = {}, {b_id}: strong = {}", Rc::strong_count(&a), Rc::strong_count(&b));
+    let (sa, sb) = (Rc::strong_count(&a), Rc::strong_count(&b));
+    println!("{a_id}: strong = {sa}, {b_id}: strong = {sb}");
     a
 }
 
@@ -453,7 +441,7 @@ main 끝
 
 한쪽 방향일 때는 `A`가 drop되며 `B`의 카운트도 0이 되어 둘 다 정리됐다. 순환일 때는 지역 변수 `c`가 사라져도 `D`가 `C`를 붙잡고 있어 strong이 1로 남는다. **`main`이 끝날 때까지 `[drop] session C`/`D`는 끝내 출력되지 않았다.** 메모리도, `Drop`에 걸어 둔 정리 작업(커넥션 반납, 파일 flush)도 실행되지 않는다.
 
-이것이 컴파일 에러가 아니라는 점이 중요하다. Rust의 안전성 보장은 "해제된 메모리를 읽지 않는다"이지 "모든 메모리가 해제된다"가 아니다. 누수는 safe Rust에서 가능하며, 표준 라이브러리에도 `std::mem::forget`, `Box::leak`처럼 일부러 누수시키는 safe 함수가 있다.
+이것이 컴파일 에러가 아니라는 점이 중요하다. Rust의 안전성 보장은 "해제된 메모리를 읽지 않는다"이지 "모든 메모리가 해제된다"가 아니다. `std::mem::forget`, `Box::leak`처럼 일부러 누수시키는 safe 함수도 있다.
 
 ### 6.1 순환을 피하는 방법
 
@@ -461,7 +449,7 @@ main 끝
 - **그래프는 인덱스로 표현한다.** 노드를 `Vec<Node>`에 두고 간선은 `usize` 인덱스(또는 `slotmap` 같은 크레이트의 키)로 표현하면 포인터 순환 자체가 없다. Rust에서 그래프를 다룰 때 가장 흔한 방법이다.
 - **수명이 같은 묶음은 한꺼번에 소유한다.** 요청 하나 동안만 쓰는 객체 그래프라면 아레나(`typed-arena`, `bumpalo` 등)에 할당하고 아레나째 버린다.
 
-Java에서 이 문제를 신경 쓸 일이 없었던 건 GC가 순환을 수거하기 때문이다. 대신 Java의 누수는 "아직 도달 가능한데 다시는 안 쓰는 객체", 예컨대 static `Map`에 계속 쌓이는 캐시나 등록만 하고 해제하지 않은 리스너다. 두 언어 모두 누수는 생긴다. 생기는 모양이 다를 뿐이다.
+Java의 누수는 순환이 아니라 "아직 도달 가능한데 다시는 안 쓰는 객체"(static `Map`에 쌓이는 캐시, 해제하지 않은 리스너)다. 누수의 모양이 다를 뿐 두 언어 모두 생긴다.
 
 ---
 
@@ -473,7 +461,7 @@ Java에서 이 문제를 신경 쓸 일이 없었던 건 GC가 순환을 수거�
 |---|---|---|---|
 | `Cell<T>` | `get`(`T: Copy`), `set`, `replace`, `take` | 참조를 내주지 않으므로 검사할 것이 없음 | 실패하지 않음 |
 | `RefCell<T>` | `borrow()`, `borrow_mut()` | **런타임**에 빌림 카운트 검사 | panic (`try_borrow*`는 `Err`) |
-| `OnceCell<T>` | `get_or_init` | 한 번만 쓰고 이후로는 읽기만 | 실패하지 않음 |
+| `OnceCell<T>` | `get_or_init`, `set` | 한 번만 쓰고 이후로는 읽기만 | `get_or_init`은 실패하지 않음, 이미 채워진 뒤의 `set`은 `Err` |
 
 ### 7.1 Cell, RefCell, OnceCell 함께 쓰기
 
@@ -541,7 +529,7 @@ UserRepo[2 rows]
 - **`RefCell`은 참조를 내주는 대신 런타임에 센다.** `borrow()`는 `Ref<T>`, `borrow_mut()`는 `RefMut<T>`라는 가드를 돌려주고, 가드가 drop될 때 카운트가 내려간다. `find`의 `if let` 안에서 `borrow()`한 가드는 `if let` 문이 끝날 때 사라지므로 그 아래 `borrow_mut()`와 충돌하지 않는다.
 - **`OnceCell`은 지연 초기화다.** 첫 호출에서만 클로저가 실행됐다. 한 번 쓴 뒤로는 바뀌지 않으므로 `&str`을 그대로 반환할 수 있다. `RefCell`이었다면 가드 때문에 이렇게 못 한다.
 
-Java에서는 필드가 `final`이 아니면 언제든 바꿀 수 있으므로 이 구분이 없다. Rust에서는 "`&self`인데 바뀌는 필드"가 타입에 드러나므로, 구조체 정의만 보고도 어디가 숨은 상태인지 안다.
+Java에는 이 구분이 없지만, Rust에서는 "`&self`인데 바뀌는 필드"가 타입에 드러나 구조체 정의만 보고도 숨은 상태를 안다.
 
 ### 7.2 RefCell의 진짜 함정: 빌린 채로 콜백 부르기
 
@@ -611,14 +599,7 @@ println!("listeners = {}", bus.listeners.borrow().len());
 bus.publish("user.updated");
 ```
 
-```text
-logger: user.created
-listeners = 3
-logger: user.updated
-welcome-mail: user.updated
-```
-
-리스너를 `Box`에서 `Rc`로 바꿔 스냅샷 복제를 카운트 증가로 만들었다. 첫 이벤트 도중 추가된 `welcome-mail`은 스냅샷에 없으므로 두 번째 이벤트부터 받는다. Java의 `CopyOnWriteArrayList`가 순회 중 추가를 다루는 방식과 같은 의미다.
+실행하면 panic 없이 `logger: user.created`, `listeners = 3`, `logger: user.updated`, `welcome-mail: user.updated`가 차례로 출력됐다. 리스너를 `Box`에서 `Rc`로 바꿔 스냅샷 복제를 카운트 증가로 만들었다. 첫 이벤트 도중 추가된 `welcome-mail`은 스냅샷에 없으므로 두 번째 이벤트부터 받는다. Java의 `CopyOnWriteArrayList`가 순회 중 추가를 다루는 방식과 같은 의미다.
 
 일반 원칙은 **`RefCell` 가드를 쥔 채로 내가 통제하지 못하는 코드(콜백, 트레이트 객체 메서드)를 부르지 않는다**는 것이다.
 
@@ -626,35 +607,23 @@ welcome-mail: user.updated
 
 ## 8. 스레드를 넘으면: Arc, Mutex, RwLock, Atomic, LazyLock
 
-`Rc`와 `RefCell`은 단일 스레드 전용이다. `Rc`가 `Send`가 아닌 이유는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#61-왜-rc는-send가-아닌가)에서 봤다. `RefCell`은 카운트가 원자적이지 않아 `Sync`가 아니며, `Arc`로 감싸도 소용없다.
-
-```rust
-let cache = Arc::new(RefCell::new(Vec::<u32>::new()));
-let c = Arc::clone(&cache);
-thread::spawn(move || c.borrow_mut().push(1)).join().unwrap();
-```
+`Rc`와 `RefCell`은 단일 스레드 전용이다. `Rc`가 `Send`가 아닌 이유는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#61-왜-rc는-send가-아닌가)에서 봤다. `RefCell`은 카운트가 원자적이지 않아 `Sync`가 아니며, `Arc`로 감싸도 소용없다. `Arc<RefCell<Vec<u32>>>`를 복제해 `thread::spawn(move || c.borrow_mut().push(1))`로 넘기면 이렇게 막힌다.
 
 ```text
 error[E0277]: `RefCell<Vec<u32>>` cannot be shared between threads safely
    --> e_refcell_sync.rs:8:19
     |
-  8 |     thread::spawn(move || c.borrow_mut().push(1)).join().unwrap();
-    |     ------------- ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ `RefCell<Vec<u32>>` cannot be shared between threads safely
-    |     |
-    |     required by a bound introduced by this call
-    |
+(중략)
     = help: the trait `Sync` is not implemented for `RefCell<Vec<u32>>`
     = note: if you want to do aliasing and mutation between multiple threads, use `std::sync::RwLock` instead
     = note: required for `Arc<RefCell<Vec<u32>>>` to implement `Send`
 ```
 
-`Arc<T>`가 `Send`이려면 `T: Send + Sync`여야 한다. 여러 스레드가 같은 `T`를 `&T`로 동시에 보게 되기 때문이다. 컴파일러가 직접 `RwLock`을 권한다. 단일 스레드 타입과 멀티 스레드 타입은 이렇게 짝을 이룬다.
+`Arc<T>`가 `Send`이려면 `T: Send + Sync`여야 한다. 여러 스레드가 같은 `T`를 `&T`로 동시에 보게 되기 때문이다. 컴파일러가 직접 `RwLock`을 권한다. `Rc`↔`Arc`, `RefCell`↔`Mutex`/`RwLock` 짝은 앞 글들에서 봤고, 나머지 짝은 이렇다.
 
 | 단일 스레드 | 멀티 스레드 | Java에서 가까운 것 |
 |---|---|---|
-| `Rc<T>` / `Weak<T>` | `Arc<T>` / `sync::Weak<T>` | 일반 참조 / `WeakReference` |
 | `Cell<u64>` | `AtomicU64` | `AtomicLong` |
-| `RefCell<T>` | `Mutex<T>`, `RwLock<T>` | `synchronized`, `ReentrantReadWriteLock` |
 | `OnceCell<T>` | `OnceLock<T>` | 지연 초기화 홀더 |
 | `LazyCell<T>` | `LazyLock<T>` | `static final` + 홀더 클래스 |
 
@@ -712,11 +681,13 @@ fn main() {
     let mut config = Arc::new(vec!["a".to_string()]);
     let snapshot = Arc::clone(&config);
     Arc::make_mut(&mut config).push("b".to_string());
-    println!("config = {config:?}, snapshot = {snapshot:?}, same alloc = {}", Arc::ptr_eq(&config, &snapshot));
+    let same = Arc::ptr_eq(&config, &snapshot);
+    println!("config = {config:?}, snapshot = {snapshot:?}, same alloc = {same}");
     drop(snapshot);
     let before = Arc::as_ptr(&config);
     Arc::make_mut(&mut config).push("c".to_string());
-    println!("config = {config:?}, same alloc as before = {}", std::ptr::eq(before, Arc::as_ptr(&config)));
+    let same = std::ptr::eq(before, Arc::as_ptr(&config));
+    println!("config = {config:?}, same alloc as before = {same}");
 }
 ```
 
@@ -730,29 +701,12 @@ config = ["a", "b"], snapshot = ["a"], same alloc = false
 config = ["a", "b", "c"], same alloc as before = true
 ```
 
-- **`RwLock`**은 읽기 잠금(`read()`)을 여러 스레드가 동시에 잡고, 쓰기 잠금(`write()`)은 혼자 잡는다. Java의 `ReentrantReadWriteLock`과 같지만, `Mutex`처럼 **데이터를 감싸고 있어서** 잠그지 않으면 접근할 길이 없다. 읽기가 압도적이지 않거나 임계 구역이 짧으면 `Mutex`가 더 빠를 수 있으니 측정해 보고 고른다. 표준 `RwLock`은 재진입이 안 되고, 읽기·쓰기 우선순위 정책은 OS 구현에 따른다고 문서에 적혀 있다.
-- **`AtomicU64`**는 잠금 없이 원자적으로 더한다. 통계 카운터처럼 다른 메모리와 순서를 맞출 필요가 없으면 `Ordering::Relaxed`로 충분하다. Java의 `AtomicLong.incrementAndGet()`은 이보다 강한 순서(volatile 의미)를 항상 준다. Rust는 순서를 호출마다 고르게 한다. 확신이 없으면 `SeqCst`를 쓴다.
+- **`RwLock`**은 읽기 잠금(`read()`)을 여러 스레드가 동시에 잡고, 쓰기 잠금(`write()`)은 혼자 잡는다. Java의 `ReentrantReadWriteLock`과 같지만, `Mutex`처럼 **데이터를 감싸고 있어서** 잠그지 않으면 접근할 길이 없다. 읽기가 압도적이지 않으면 `Mutex`가 더 빠를 수 있으니 측정해 보고 고른다.
+- **`AtomicU64`**는 잠금 없이 원자적으로 더한다. 통계 카운터처럼 다른 메모리와 순서를 맞출 필요가 없으면 `Ordering::Relaxed`로 충분하다. Java의 `AtomicLong`은 항상 volatile 수준의 순서를 주지만, Rust는 호출마다 고르게 한다. 확신이 없으면 `SeqCst`.
 - **`LazyLock`**은 처음 접근할 때 한 번만 초기화되는 `static`이다. 초기화 출력이 한 번만 나왔다. Rust 1.80에서 안정화되어 예전에 쓰던 `lazy_static`·`once_cell` 크레이트를 대체한다.
 - **`Arc::make_mut`**는 copy-on-write다. 공유 중(`snapshot`이 살아 있음)이면 값을 복제해 새 할당에서 수정하므로 `snapshot`은 `["a"]` 그대로다. 혼자 소유할 때는 같은 할당을 제자리에서 수정했다. 설정을 읽는 쪽에는 `Arc` 스냅샷을 나눠 주고, 바꾸는 쪽만 `make_mut`하는 패턴에 쓴다. `Rc::make_mut`도 있다.
 
 > `Mutex`와 `RwLock`은 잠금을 쥔 스레드가 panic하면 poisoned 상태가 되어 이후 `lock()`/`read()`가 `Err`를 돌려준다([에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#7-arcmutex-공유-상태) 참고). async 코드에서 어떤 `Mutex`를 고를지는 [async/await와 Tokio](/2026/12/07/rust-async-tokio/#8-tokiosyncmutex와-stdsyncmutex)에서 다뤘다.
-
----
-
-## 9. 무엇을 고를까
-
-질문 세 개로 대부분 정해진다.
-
-1. **힙에 있어야 하나?** 재귀 타입, 트레이트 객체, 아주 큰 값이면 `Box<T>`. 아니면 그냥 값으로 둔다.
-2. **주인이 여럿이어야 하나?** 단일 스레드면 `Rc<T>`, 스레드를 넘으면 `Arc<T>`. 역방향이나 관찰용 참조는 `Weak<T>`로 순환을 끊는다. 여럿이어야 하는지 먼저 의심한다. 대부분은 빌려주기(`&T`)나 한 곳이 소유하고 인덱스로 가리키기로 충분하다.
-3. **`&`로 받는데 바꿔야 하나?** 작은 `Copy` 값이면 `Cell`/Atomic, 그 외는 `RefCell`(단일 스레드)이나 `Mutex`/`RwLock`(멀티 스레드), 한 번만 쓰면 `OnceCell`/`OnceLock`/`LazyLock`.
-
-그리고 Java 개발자가 Rust에서 자주 하는 실수 두 가지:
-
-- **모든 것을 `Rc<RefCell<T>>`(또는 `Arc<Mutex<T>>`)로 감싸기.** Java의 객체 참조를 그대로 옮기면 컴파일은 되지만, 컴파일 시점 빌림 검사를 런타임 panic과 잠금으로 바꾸는 셈이다. 공유는 꼭 필요한 곳에만 둔다.
-- **양방향 관계를 둘 다 `Rc`로 만들기.** GC가 치워 주던 순환이 그대로 누수가 된다(6절).
-
-웹 서버에서 서비스 빈을 여러 핸들러가 공유하는 자리에는 `Arc<Service>`가 온다. [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)의 `AppState`가 그 예다.
 
 ---
 
@@ -765,6 +719,7 @@ config = ["a", "b", "c"], same alloc as before = true
 - 참조 카운트는 순환을 수거하지 못한다. 순환한 `Rc`는 `Drop`도 실행되지 않은 채 누수된다. 소유 방향을 정해 `Weak`로 끊거나, 인덱스·아레나를 쓴다.
 - `Cell`은 값 통째로, `RefCell`은 런타임 빌림 검사, `OnceCell`은 한 번 초기화. `RefCell` 가드를 쥔 채로 콜백을 부르지 않는다.
 - 스레드를 넘으면 `Arc`, `Mutex`/`RwLock`, Atomic, `OnceLock`/`LazyLock`이 각각의 짝이다. `Arc::make_mut`은 copy-on-write로 스냅샷 공유와 수정을 함께 다룬다.
+- 고르는 순서: 힙이 필요하면 `Box`, 주인이 정말 여럿이어야 하면 `Rc`/`Arc`(역방향은 `Weak`), `&`로 받는데 바꿔야 하면 `Cell`/`RefCell` 또는 Atomic/`Mutex`/`RwLock`. Java 습관대로 모든 것을 `Rc<RefCell<T>>`나 `Arc<Mutex<T>>`로 감싸면 컴파일 시점 검사를 런타임 panic과 잠금으로 바꾸는 셈이고, 양방향 관계를 둘 다 `Rc`로 만들면 누수가 된다. 웹 서버의 공유 서비스 자리에는 `Arc`가 온다([Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)의 `AppState`).
 
 다음 글 [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)에서는 `Box<dyn Trait>`의 vtable과 객체 안전성, 그리고 newtype을 다룬다. 이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 있다.
 

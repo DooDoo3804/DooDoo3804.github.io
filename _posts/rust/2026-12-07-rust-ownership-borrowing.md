@@ -503,7 +503,7 @@ JVM 관점에서 보면 `Rc<RefCell<T>>`가 Java의 "그냥 객체 참조"에 �
 - 함수 인자로는 `String`보다 `&str`, `Vec<T>`보다 `&[T]`를 받는 것이 기본이다.
 - 정말로 공유가 필요하면 `Rc`/`RefCell`(단일 스레드), `Arc`/`Mutex`(멀티 스레드)를 쓴다.
 
-다음으로 읽을 글로는 참조가 "얼마나 오래" 유효한지를 다루는 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), 그리고 `Result`와 스레드 안전성을 다루는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/)이 있다.
+다음으로 읽을 글로는 참조가 "얼마나 오래" 유효한지를 다루는 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), 그리고 `Result`와 스레드 안전성을 다루는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/)이 있다. 시리즈 후반부로 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 이어진다.
 
 ## 참고 자료
 

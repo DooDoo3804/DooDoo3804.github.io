@@ -741,7 +741,7 @@ JVM도 JIT가 Stream 파이프라인을 인라이닝할 수 있지만, 실행 �
 - 순회 중 수정은 빌림 규칙에 걸려 컴파일되지 않는다. `retain`, `extend`, `iter_mut`, `drain`을 쓴다.
 - "제로 코스트"는 손으로 쓴 루프와 같은 기계어가 나올 수 있다는 뜻이다. 이 글의 예제에서 release 빌드는 그랬고 debug 빌드는 아니었다.
 
-이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/)가 있다.
+이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/)가 있다. 시리즈 후반부로 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 이어진다.
 
 ## 참고 자료
 

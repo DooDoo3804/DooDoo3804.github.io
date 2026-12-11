@@ -637,6 +637,8 @@ Java의 `synchronized`는 지정한 **객체의 모니터**를 획득하고(JLS 
 - 트레이트는 인터페이스와 비슷하지만 기존 타입에도 구현할 수 있고, 제네릭은 monomorphization으로 정적 디스패치된다. 서로 다른 타입을 섞어야 할 때만 `dyn Trait`(vtable)을 쓴다. JVM 제네릭은 타입 소거 방식이라 런타임 모습이 다르다.
 - `Rc<RefCell<T>>`는 단일 스레드, `Arc<Mutex<T>>`는 멀티 스레드에서의 공유 + 수정 공식이다.
 
+이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/)가 있다. 스마트 포인터와 트레이트 객체는 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/)과 [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)에서 더 깊이 다루고, 실전 예제는 [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)에 있다.
+
 ## 참고 자료
 
 - [The Rust Programming Language, 10장 Generic Types, Traits, and Lifetimes](https://doc.rust-lang.org/book/ch10-00-generics.html)

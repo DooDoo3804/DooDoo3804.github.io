@@ -36,20 +36,20 @@ Spring Boot에 익숙하다면 처음에 허전할 것이다. 컴포넌트 스�
 
 글 전체의 지도다. 각 행을 아래에서 코드로 본다.
 
-| Spring Boot | Axum + SQLx | 이 글 |
-|---|---|---|
-| `@RestController` + `@GetMapping("/users/{id}")` | `Router::new().route("/users/{id}", get(handler))` | 4절 |
-| `@PathVariable`, `@RequestParam`, `@RequestBody` | 추출자 `Path<T>`, `Query<T>`, `Json<T>` | 5절 |
-| `@Service`/`@Repository` 빈 주입 | `State<AppState>` (`Clone` 가능한 구조체) | 4·5절 |
-| HikariCP `DataSource` | `SqlitePool` / `PgPool` (`sqlx::Pool`) | 4·6절 |
-| `JdbcTemplate`, `RowMapper` | `sqlx::query_as` + `#[derive(FromRow)]` | 6절 |
-| Flyway / Liquibase | `sqlx::migrate!()` + `migrations/*.sql` | 4절 |
-| `@ControllerAdvice` + `@ExceptionHandler` | 에러 enum의 `IntoResponse` 구현 | 7절 |
-| `MethodArgumentNotValidException`, `HttpMessageNotReadableException` 처리 | 추출자 거절(rejection)을 에러 타입으로 변환 | 7절 |
-| `Filter`, `HandlerInterceptor`, Spring Security 필터 | `tower::Layer`, `axum::middleware::from_fn` | 8절 |
-| `spring.mvc.async.request-timeout` 같은 타임아웃 설정 | `tower_http::timeout::TimeoutLayer` | 8절 |
-| `server.shutdown=graceful` | `axum::serve(...).with_graceful_shutdown(...)` | 3절 |
-| `MockMvc`, `@SpringBootTest` | `Router`를 `tower::ServiceExt::oneshot`으로 직접 호출 | 10절 |
+| Spring Boot | Axum + SQLx |
+|---|---|
+| `@RestController`, `@GetMapping` | `Router::route(path, get(h))` (4절) |
+| `@PathVariable`, `@RequestParam`, `@RequestBody` | `Path<T>`, `Query<T>`, `Json<T>` (5절) |
+| 빈 주입 | `State<AppState>` (4·5절) |
+| HikariCP `DataSource` | `sqlx::Pool` (4·6절) |
+| `JdbcTemplate`, `RowMapper` | `query_as` + `FromRow` (6절) |
+| Flyway | `sqlx::migrate!()` (4절) |
+| `@ControllerAdvice` | 에러 타입의 `IntoResponse` (7절) |
+| 요청 본문 변환 예외 처리 | 추출자 거절 → 에러 타입 (7절) |
+| `Filter`, `HandlerInterceptor` | tower `Layer`, `from_fn` (8절) |
+| 요청 타임아웃: 직접 대응 없음 (서블릿 필터, Resilience4j `TimeLimiter`) | `TimeoutLayer` (8절) |
+| `server.shutdown=graceful` | `with_graceful_shutdown` (3절) |
+| `MockMvc` | `Router` + `oneshot` (10절) |
 
 ---
 
@@ -76,20 +76,7 @@ http-body-util = "=0.1.5"
 tokio = { version = "=1.54.1", features = ["test-util"] }
 ```
 
-```text
-p9/
-├── Cargo.toml
-├── migrations/
-│   └── 20261210000000_create_users.sql
-├── src/
-│   ├── main.rs        # 설정 읽기, 서버 기동
-│   ├── lib.rs         # AppState, DB 연결, 라우터 조립
-│   ├── users.rs       # 핸들러
-│   ├── error.rs       # AppError, AppJson
-│   └── middleware.rs  # access_log, require_api_key
-└── tests/
-    └── api.rs         # 통합 테스트
-```
+소스는 `src/main.rs`(기동), `src/lib.rs`(상태·DB 연결·라우터 조립), `src/users.rs`(핸들러), `src/error.rs`(에러 응답), `src/middleware.rs`, 그리고 `migrations/`와 `tests/api.rs`로 나눴다.
 
 Spring Boot 스타터처럼 "웹 + JSON + DB"를 한 번에 주는 의존성은 없고, 필요한 것을 하나씩 고른다. 역할은 이렇다.
 
@@ -125,7 +112,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let api_key = std::env::var("API_KEY").unwrap_or_else(|_| "dev-key".into());
 
     let db = connect(&db_url).await?;
-    let state = AppState { db, api_key: api_key.into() };
+    let state = AppState {
+        db,
+        api_key: api_key.into(),
+    };
 
     let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await?;
     println!("listening on {}", listener.local_addr()?);
@@ -190,20 +180,26 @@ pub fn app(state: AppState) -> Router {
     let writes = Router::new()
         .route("/users", post(users::create_user))
         .route("/users/{id}", axum::routing::delete(users::delete_user))
-        .route_layer(from_fn_with_state(state.clone(), middleware::require_api_key));
+        .route_layer(from_fn_with_state(
+            state.clone(),
+            middleware::require_api_key,
+        ));
 
     Router::new()
         .route("/health", get(|| async { "ok" }))
         .route("/users", get(users::list_users))
         .route("/users/{id}", get(users::get_user))
         .merge(writes)
-        .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(5)))
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            Duration::from_secs(5),
+        ))
         .layer(from_fn(middleware::access_log))
         .with_state(state)
 }
 ```
 
-**라우팅.** `route(경로, 메서드 라우터)`로 등록한다. `get(...)`, `post(...)`가 메서드 라우터이고, 같은 경로에 `get(a).post(b)`처럼 이어 붙일 수도 있다. 경로 파라미터는 Axum 0.8부터 `{id}` 문법이다(0.7까지는 `:id`). 어노테이션을 스캔하는 대신 라우트 표가 한 함수에 모여 있어, Spring에서 `/actuator/mappings`로 확인하던 정보를 코드에서 바로 읽을 수 있다.
+**라우팅.** `route(경로, 메서드 라우터)`로 등록한다. `get(...)`, `post(...)`가 메서드 라우터이고, 같은 경로에 `get(a).post(b)`처럼 이어 붙일 수도 있다. 경로 파라미터는 Axum 0.8부터 `{id}` 문법이다(0.7까지는 `:id`). 라우트 표가 한 함수에 모여 있다.
 
 **`merge`와 `route_layer`.** 쓰기 라우트만 모은 `Router`를 따로 만들고 `route_layer`로 인증 미들웨어를 건 다음 `merge`로 합쳤다. 같은 `/users`에 `GET`(공개)과 `POST`(인증)가 섞여 있어도, 합쳐질 때 메서드별로 병합된다. Spring Security에서 `requestMatchers(HttpMethod.POST, "/users").authenticated()`로 표현하던 것을 라우터 구조로 표현한 셈이다.
 
@@ -211,7 +207,7 @@ pub fn app(state: AppState) -> Router {
 
 **`AppState`는 `Clone`이어야 한다.** Axum은 요청마다 상태를 복제해 핸들러에 넘긴다. 그래서 복제가 싸야 한다. `SqlitePool`(sqlx의 `Pool`)은 내부가 `Arc`라 복제해도 커넥션 풀은 하나이고 참조 카운트만 오른다. API 키를 `String`이 아니라 `Arc<str>`로 둔 것도 같은 이유다. 요청마다 문자열을 복사하지 않는다. 바뀌는 상태(캐시, 카운터)가 필요하면 `Arc<RwLock<...>>`이나 Atomic 필드를 추가한다. 상태 구조체가 곧 Spring 컨테이너의 "싱글턴 빈 모음"인데, 누가 무엇을 쓰는지 타입으로 드러난다.
 
-**인메모리 SQLite 주의점.** `sqlite::memory:`는 커넥션마다 별도의 빈 DB가 생긴다. 커넥션이 둘이면 한쪽에서 만든 테이블이 다른 쪽에 없다. 그래서 커넥션을 하나로 고정하고, 유휴 시간·최대 수명으로 커넥션이 닫혀 DB가 사라지지 않도록 둘 다 껐다. 파일 DB(`DATABASE_URL=sqlite://app.db?mode=rwc`)나 PostgreSQL(`PgPoolOptions`, `postgres://...`)에서는 이 설정이 필요 없고 `max_connections`를 HikariCP의 `maximumPoolSize`처럼 정하면 된다. PostgreSQL로 바꾸면 SQL의 바인드 자리표시자가 `?`에서 `$1`로 바뀐다.
+**인메모리 SQLite 주의점.** `sqlite::memory:`는 커넥션마다 별도의 빈 DB가 생기므로 커넥션을 하나로 고정하고, 커넥션이 닫혀 DB가 사라지지 않도록 유휴 시간·최대 수명을 껐다. 파일 DB나 PostgreSQL(`PgPoolOptions`)에서는 `max_connections`를 HikariCP의 `maximumPoolSize`처럼 정하면 된다. PostgreSQL로 바꾸면 SQL의 바인드 자리표시자가 `?`에서 `$1`로 바뀐다.
 
 **`sqlx::migrate!()`**는 매크로다. 컴파일할 때 `migrations/` 디렉터리의 SQL을 읽어 바이너리에 넣고, `run`이 기동 시점에 아직 적용되지 않은 것만 실행한다. 적용 이력은 DB의 `_sqlx_migrations` 테이블에 남는다. Flyway의 `flyway_schema_history`와 같은 구조다.
 
@@ -299,13 +295,12 @@ pub async fn list_users(
     Query(params): Query<ListParams>,
 ) -> Result<AppJson<Vec<User>>, AppError> {
     let limit = params.limit.clamp(1, 100);
-    let users = sqlx::query_as::<_, User>(
-        "SELECT id, email, name FROM users ORDER BY id LIMIT ? OFFSET ?",
-    )
-    .bind(limit)
-    .bind(params.offset.max(0))
-    .fetch_all(&state.db)
-    .await?;
+    let users =
+        sqlx::query_as::<_, User>("SELECT id, email, name FROM users ORDER BY id LIMIT ? OFFSET ?")
+            .bind(limit)
+            .bind(params.offset.max(0))
+            .fetch_all(&state.db)
+            .await?;
     Ok(AppJson(users))
 }
 
@@ -346,7 +341,7 @@ Spring MVC는 `@PathVariable Long id`처럼 어노테이션을 보고 런타임�
 
 - **`query_as::<_, User>(sql)`**: 결과 행을 `User`로 매핑한다. `#[derive(sqlx::FromRow)]`가 컬럼 이름과 필드 이름을 맞춰 주는 `RowMapper` 역할을 한다. 컬럼이 없거나 타입이 안 맞으면 실행 시점에 `sqlx::Error::ColumnNotFound`/`ColumnDecode`가 난다.
 - **`.bind(value)`**: `?` 자리에 순서대로 값을 바인딩한다. 문자열을 이어 붙여 SQL을 만들지 않으므로 SQL 인젝션이 없다. `PreparedStatement.setString`과 같다.
-- **`fetch_one` / `fetch_optional` / `fetch_all` / `execute`**: 결과가 정확히 한 행 / 0~1행(`Option`) / 여러 행(`Vec`) / 행 없음(`rows_affected`). `fetch_one`은 행이 없으면 `RowNotFound` 에러이므로, "없을 수 있는" 조회에는 `fetch_optional`을 쓰고 `None`을 도메인 에러(404)로 바꾸는 편이 의도가 분명하다.
+- **`fetch_one` / `fetch_optional` / `fetch_all` / `execute`**: 결과가 정확히 한 행 / 0~1행(`Option`) / 여러 행(`Vec`) / 행 없음(`rows_affected`). 없을 수 있는 조회는 `fetch_optional`로 받아 `None`을 404로 바꾼다.
 - **`RETURNING`**: INSERT한 행을 바로 돌려받는다. SQLite 3.35+와 PostgreSQL이 지원한다. JPA의 `save()`가 ID를 채워 주던 일을 SQL 한 줄로 한다.
 - **유일 제약 위반**: `sqlx::Error::Database(db)`의 `db.is_unique_violation()`으로 드라이버에 상관없이 판별해 409로 바꿨다. Spring의 `DataIntegrityViolationException`을 잡아 분기하던 일이다.
 
@@ -417,7 +412,7 @@ impl<T: serde::Serialize> IntoResponse for AppJson<T> {
 }
 ```
 
-- **도메인 에러 → 상태 코드 매핑이 `match` 하나에 모여 있다.** `@ExceptionHandler` 메서드 여러 개를 하나의 `match`로 바꾼 것이고, enum에 변형을 추가하고 매핑을 빠뜨리면 컴파일 에러(E0004)가 난다. Spring에서 새 예외 클래스를 만들고 핸들러를 안 만들면 조용히 500이 되는 것과 대비된다.
+- **도메인 에러 → 상태 코드 매핑이 `match` 하나에 모여 있다.** `@ExceptionHandler` 메서드 여러 개를 하나의 `match`로 바꾼 것이고, enum에 변형을 추가하고 매핑을 빠뜨리면 컴파일 에러(E0004)가 난다. Spring에서는 새 예외 클래스를 만들고 핸들러를 빠뜨려도 컴파일은 되고, 실행 중에 기본 처리로 넘어가 스택 트레이스 로그와 함께 500이 나간다. 빠뜨린 것을 아는 시점이 빌드냐 운영이냐의 차이다.
 - **DB 에러는 내용을 숨긴다.** `sqlx::Error`의 메시지에는 SQL이나 스키마 정보가 들어 있을 수 있으므로 응답에는 일반 문구만 내고 원인은 로그로 남긴다. 실무에서는 `eprintln!` 대신 `tracing::error!`를 쓴다.
 - **`AppJson`은 거절을 우리 형식으로 바꾸는 추출자다.** 기본 `axum::Json`의 거절 응답은 평문이다. `#[derive(FromRequest)]`와 `#[from_request(via(Json), rejection(AppError))]`는 "`Json`으로 추출하되, 실패하면 그 거절을 `AppError`로 변환하라"는 뜻이고, `BadJson(#[from] JsonRejection)`이 그 변환을 제공한다. 상태 코드는 `rejection.status()`로 Axum이 정한 것(400/415/422)을 그대로 쓴다. Spring에서 `HttpMessageNotReadableException`과 `HttpMediaTypeNotSupportedException`을 `@ControllerAdvice`로 잡아 공통 에러 포맷으로 바꾸던 일이다. Axum 문서의 error-handling 예제도 같은 방식을 쓴다.
 
@@ -448,7 +443,11 @@ pub async fn access_log(req: Request, next: Next) -> Response {
 
     let res = next.run(req).await; // 안쪽 레이어와 핸들러를 실행
 
-    println!("{method} {path} -> {} ({}us)", res.status().as_u16(), start.elapsed().as_micros());
+    println!(
+        "{method} {path} -> {} ({}us)",
+        res.status().as_u16(),
+        start.elapsed().as_micros()
+    );
     res
 }
 
@@ -466,11 +465,11 @@ pub async fn require_api_key(State(state): State<AppState>, req: Request, next: 
 }
 ```
 
-**`from_fn` 미들웨어**는 `(Request, Next) -> Response` 모양의 async 함수다. `next.run(req).await` 앞은 요청 전처리, 뒤는 응답 후처리다. 서블릿 `Filter.doFilter(request, response, chain)`에서 `chain.doFilter()` 앞뒤에 코드를 쓰던 것과 같은 구조이고, `next.run`을 부르지 않고 응답을 반환하면 체인이 끊긴다(`require_api_key`의 401). 미들웨어도 추출자를 앞쪽 인자로 받을 수 있어서, `from_fn_with_state`로 만들면 `State<AppState>`를 꺼낼 수 있다.
+**`from_fn` 미들웨어**는 `(Request, Next) -> Response` 모양의 async 함수다. `next.run(req).await` 앞은 요청 전처리, 뒤는 응답 후처리다. 서블릿 `Filter.doFilter(request, response, chain)`에서 `chain.doFilter()` 앞뒤에 코드를 쓰던 것과 같은 구조이고, `next.run`을 부르지 않고 응답을 반환하면 체인이 끊긴다(`require_api_key`의 401). 미들웨어도 추출자를 앞쪽 인자로 받을 수 있어서, `from_fn_with_state`로 만들면 `State<AppState>`를 꺼낼 수 있다. 예제의 API 키 비교(`==`)는 상수 시간 비교가 아니라 타이밍 공격에 이론상 노출된다. 운영에서는 `subtle` 크레이트의 `ConstantTimeEq` 같은 상수 시간 비교를 쓴다.
 
-**`layer`와 `route_layer`.** `Router::layer`는 매칭되는 라우트가 없을 때의 404 응답까지 포함한 라우터 전체를 감싸고, `route_layer`는 **매칭된 라우트에만** 적용된다. 인증을 `route_layer`로 건 이유다. `layer`로 걸었다면 존재하지 않는 경로에도 401이 났을 것이다. 다만 경로는 맞고 메서드가 틀린 경우(`PUT /users/2`)는 매칭으로 취급되어 인증이 먼저 돈다. 9절의 마지막 요청이 405가 아니라 401을 받은 이유다. Spring Security도 인증 필터가 디스패처보다 앞에 있으므로 인증 없는 요청은 같은 상황에서 401을 받는다.
+**`layer`와 `route_layer`.** `Router::layer`는 매칭되는 라우트가 없을 때의 404 응답까지 포함한 라우터 전체를 감싸고, `route_layer`는 **매칭된 라우트에만** 적용된다. 인증을 `route_layer`로 건 이유다. `layer`로 걸었다면 존재하지 않는 경로에도 401이 났을 것이다. 다만 경로는 맞고 메서드가 틀린 경우(`PUT /users/2`)는 매칭으로 취급되어 인증이 먼저 돈다. 9절의 마지막 요청이 405가 아니라 401을 받은 이유다. Spring Security라면 `requestMatchers(HttpMethod.POST, "/users")`처럼 메서드별로만 인증을 걸었을 때 `PUT /users/2`는 인증을 거치지 않고 405가 된다. 이 글처럼 401이 되는 것은 `anyRequest().authenticated()`로 나머지 요청 전체에 인증을 건 경우다.
 
-**순서.** `.layer(A).layer(B)`는 B가 A를 감싼다. 나중에 추가한 레이어가 바깥쪽이고, 요청은 바깥에서 안으로, 응답은 안에서 밖으로 지난다. 위 코드는 `TimeoutLayer` 다음에 `access_log`를 추가했으므로 `access_log`가 가장 바깥이다. 그래서 타임아웃으로 생긴 408 응답도 로그에 찍힌다. 반대로 두면 타임아웃이 로그 미들웨어의 시간까지 포함해 잰다. 여러 레이어를 위에서 아래 순서로 읽히게 쓰고 싶으면 `tower::ServiceBuilder`로 묶는다. Spring에서 `@Order`나 `FilterRegistrationBean.setOrder`로 정하던 것이 등록 순서로 정해진다.
+**순서.** `.layer(A).layer(B)`는 B가 A를 감싼다. 나중에 추가한 레이어가 바깥쪽이고, 요청은 바깥에서 안으로, 응답은 안에서 밖으로 지난다. 위 코드는 `TimeoutLayer` 다음에 `access_log`를 추가했으므로 `access_log`가 가장 바깥이다. 그래서 타임아웃으로 생긴 408 응답도 로그에 찍힌다. 반대로 `access_log`를 `TimeoutLayer` 안쪽에 두면, 타임아웃이 `access_log`의 future까지 통째로 drop하므로 `next.run` 뒤의 로그 줄이 실행되지 않아 타임아웃된 요청은 로그에 남지 않는다. 여러 레이어를 위에서 아래 순서로 읽히게 쓰고 싶으면 `tower::ServiceBuilder`로 묶는다. Spring에서 `@Order`나 `FilterRegistrationBean.setOrder`로 정하던 것이 등록 순서로 정해진다.
 
 **tower-http의 기성 레이어.** `TimeoutLayer::with_status_code(408, 5초)`는 핸들러가 5초 안에 끝나지 않으면 그 future를 drop하고(취소는 drop이다, [async/await와 Tokio](/2026/12/07/rust-async-tokio/#7-join과-select-취소는-drop이다)) 408을 돌려준다. 같은 크레이트에 `CorsLayer`, `CompressionLayer`, `TraceLayer`(`tracing` 연동 요청 로그), `RequestBodyLimitLayer` 등이 있다. 이 레이어들은 tower의 `Service` 트레이트 위에 있으므로 Axum 전용이 아니라 hyper·tonic(gRPC) 서버에도 그대로 쓴다.
 
@@ -496,11 +495,8 @@ $ curl -s -X POST http://127.0.0.1:3000/users -H 'content-type: application/json
 $ curl -s -X POST http://127.0.0.1:3000/users -H 'content-type: application/json' -H 'x-api-key: dev-key' \
     -d '{"email":"lee@example.com","name":"lee"}'
 {"id":2,"email":"lee@example.com","name":"lee"}
-```
 
-이메일은 소문자로 정규화되어 저장됐다. 실패 경로를 하나씩 찔러 보자.
-
-```text
+# ---- 실패 경로 (아래는 응답 본문과 상태 코드만) ----
 # 같은 이메일 다시 → 유일 제약 위반 → 409
 {"error":"email already exists: kim@example.com"} [409]
 
@@ -513,16 +509,13 @@ $ curl -s -X POST http://127.0.0.1:3000/users -H 'content-type: application/json
 # 깨진 JSON ('{"email":"park@example.com",') → 400
 {"error":"Failed to parse the request body as JSON: EOF while parsing a value at line 1 column 28"} [400]
 
-# content-type 헤더 없음 → 415
+# content-type이 JSON이 아님 (-H 없이 -d만 주면 curl 기본값 application/x-www-form-urlencoded) → 415
 {"error":"Expected request with `Content-Type: application/json`"} [415]
 
 # 형식은 맞지만 도메인 검증 실패 ('{"email":"park","name":"park"}') → 400
 {"error":"invalid email: park"} [400]
-```
 
-JSON 관련 실패 세 가지가 400/415/422로 갈렸고, 모두 `AppJson` 덕분에 `{"error": ...}` 형식이다. 조회와 삭제다.
-
-```text
+# ---- 조회와 삭제 ----
 $ curl -s "http://127.0.0.1:3000/users?limit=1&offset=1"
 [{"id":2,"email":"lee@example.com","name":"lee"}]
 
@@ -545,30 +538,16 @@ $ curl -s -w ' [%{http_code}]' -X PUT http://127.0.0.1:3000/users/2
 {"error":"missing or invalid api key"} [401]
 ```
 
-`Query`와 `Path`의 거절은 감싸지 않았으므로 평문이다(7절). 서버 쪽 `access_log` 출력은 이랬다. 마지막 줄은 Ctrl+C에 해당하는 SIGINT를 보낸 뒤 graceful shutdown 블록이 찍은 것이다.
+이메일은 소문자로 정규화되어 저장됐다. JSON 관련 실패 세 가지는 400/415/422로 갈렸고 모두 `AppJson` 덕분에 `{"error": ...}` 형식인 반면, `Query`와 `Path`의 거절은 감싸지 않았으므로 평문이다(7절). 서버 쪽 `access_log` 출력은 요청마다 한 줄씩 찍혔다(앞부분과 끝부분만 옮긴다. 처리 시간은 실행마다 다르다). 마지막 줄은 SIGINT를 보낸 뒤 graceful shutdown 블록이 찍은 것이다.
 
 ```text
 listening on 127.0.0.1:3000
 GET /health -> 200 (27us)
 POST /users -> 201 (227us)
-POST /users -> 201 (108us)
-POST /users -> 409 (122us)
-POST /users -> 401 (15us)
-POST /users -> 422 (36us)
-POST /users -> 400 (26us)
-POST /users -> 415 (19us)
-POST /users -> 400 (26us)
-GET /users -> 200 (167us)
-GET /users -> 400 (14us)
-GET /users/1 -> 200 (119us)
-GET /users/abc -> 400 (11us)
-DELETE /users/1 -> 204 (114us)
-GET /users/1 -> 404 (86us)
+(중략)
 PUT /users/2 -> 401 (14us)
 shutdown signal received
 ```
-
-401 응답의 처리 시간이 DB를 거친 요청보다 한 자릿수 작다. 인증 미들웨어에서 끊겨 핸들러와 DB까지 가지 않았다는 뜻이다(debug 빌드, 수치는 실행마다 다르다).
 
 ---
 
@@ -590,14 +569,21 @@ use tower::ServiceExt; // oneshot
 
 async fn test_app() -> Router {
     let db = connect("sqlite::memory:").await.unwrap(); // 테스트마다 새 DB
-    app(AppState { db, api_key: "test-key".into() })
+    app(AppState {
+        db,
+        api_key: "test-key".into(),
+    })
 }
 
 async fn send(app: &Router, req: Request<Body>) -> (StatusCode, Value) {
     let res = app.clone().oneshot(req).await.unwrap(); // 소켓 없이 Router를 서비스로 직접 호출
     let status = res.status();
     let bytes = res.into_body().collect().await.unwrap().to_bytes();
-    let body = if bytes.is_empty() { Value::Null } else { serde_json::from_slice(&bytes).unwrap() };
+    let body = if bytes.is_empty() {
+        Value::Null
+    } else {
+        serde_json::from_slice(&bytes).unwrap()
+    };
     (status, body)
 }
 
@@ -612,12 +598,25 @@ fn post_user(body: Value, key: Option<&str>) -> Request<Body> {
 #[tokio::test]
 async fn create_then_get() {
     let app = test_app().await;
-    let (status, created) = send(&app, post_user(json!({"email": "Kim@Example.com", "name": "kim"}), Some("test-key"))).await;
+    let (status, created) = send(
+        &app,
+        post_user(
+            json!({"email": "Kim@Example.com", "name": "kim"}),
+            Some("test-key"),
+        ),
+    )
+    .await;
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(created["email"], "kim@example.com");
 
     let id = created["id"].as_i64().unwrap();
-    let (status, fetched) = send(&app, Request::get(format!("/users/{id}")).body(Body::empty()).unwrap()).await;
+    let (status, fetched) = send(
+        &app,
+        Request::get(format!("/users/{id}"))
+            .body(Body::empty())
+            .unwrap(),
+    )
+    .await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(fetched, created);
 }
@@ -629,14 +628,10 @@ async fn duplicate_email_is_409() {
     send(&app, post_user(body.clone(), Some("test-key"))).await;
     let (status, err) = send(&app, post_user(body, Some("test-key"))).await;
     assert_eq!(status, StatusCode::CONFLICT);
-    assert_eq!(err, json!({"error": "email already exists: lee@example.com"}));
-}
-
-#[tokio::test]
-async fn write_without_api_key_is_401() {
-    let app = test_app().await;
-    let (status, _) = send(&app, post_user(json!({"email": "a@b.c", "name": "a"}), None)).await;
-    assert_eq!(status, StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        err,
+        json!({"error": "email already exists: lee@example.com"})
+    );
 }
 
 #[tokio::test]
@@ -644,7 +639,12 @@ async fn missing_field_is_422_json() {
     let app = test_app().await;
     let (status, err) = send(&app, post_user(json!({"email": "a@b.c"}), Some("test-key"))).await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert!(err["error"].as_str().unwrap().contains("missing field `name`"));
+    assert!(
+        err["error"]
+            .as_str()
+            .unwrap()
+            .contains("missing field `name`")
+    );
 }
 
 #[tokio::test(start_paused = true)] // 가상 시간: sleep이 실제로 기다리지 않고 시계를 앞으로 돌린다
@@ -654,51 +654,49 @@ async fn slow_handler_times_out_408() {
     use tower_http::timeout::TimeoutLayer;
 
     let app = Router::new()
-        .route("/slow", get(|| async {
-            tokio::time::sleep(Duration::from_secs(10)).await;
-            "done"
-        }))
-        .layer(TimeoutLayer::with_status_code(StatusCode::REQUEST_TIMEOUT, Duration::from_secs(5)));
-    let res = app.oneshot(Request::get("/slow").body(Body::empty()).unwrap()).await.unwrap();
+        .route(
+            "/slow",
+            get(|| async {
+                tokio::time::sleep(Duration::from_secs(10)).await;
+                "done"
+            }),
+        )
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            Duration::from_secs(5),
+        ));
+    let res = app
+        .oneshot(Request::get("/slow").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
     assert_eq!(res.status(), StatusCode::REQUEST_TIMEOUT);
-}
-
-#[tokio::test]
-async fn unknown_user_is_404() {
-    let app = test_app().await;
-    let (status, err) = send(&app, Request::get("/users/999").body(Body::empty()).unwrap()).await;
-    assert_eq!(status, StatusCode::NOT_FOUND);
-    assert_eq!(err["error"], "user 999 not found");
 }
 ```
 
 ```text
 $ cargo test --test api
 (중략)
-running 6 tests
+running 4 tests
 test slow_handler_times_out_408 ... ok
-test write_without_api_key_is_401 ... ok
 test missing_field_is_422_json ... ok
-test unknown_user_is_404 ... ok
-test create_then_get ... ok
 test duplicate_email_is_409 ... ok
+test create_then_get ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 ```
 
-- **테스트마다 새 인메모리 DB.** `test_app()`이 매번 `sqlite::memory:`에 연결하고 마이그레이션을 돌리므로 테스트끼리 데이터가 섞이지 않는다. `cargo test`는 테스트를 기본적으로 병렬 실행하는데, 각자 DB가 따로라 문제없다. Spring의 `@Transactional` 롤백 테스트나 `@DirtiesContext` 없이 격리가 된다. PostgreSQL을 쓴다면 `#[sqlx::test]` 속성이 테스트마다 임시 DB를 만들어 준다(이 글에서는 쓰지 않았다).
+- **테스트마다 새 인메모리 DB.** `test_app()`이 매번 `sqlite::memory:`에 연결하고 마이그레이션을 돌리므로 테스트끼리 데이터가 섞이지 않는다. `cargo test`는 테스트를 기본적으로 병렬 실행하는데, 각자 DB가 따로라 문제없다. Spring의 `@Transactional` 롤백 테스트나 `@DirtiesContext` 없이 격리가 된다. `#[sqlx::test]` 속성을 쓰면 PostgreSQL·MySQL·SQLite 모두에서 테스트마다 격리된 DB를 만들고 풀을 인자로 넘겨준다(이 글에서는 쓰지 않았다).
 - **`app.clone().oneshot(req)`**: `oneshot`은 서비스를 소비하므로 복제해서 쓴다. `Router` 복제는 내부가 `Arc`라 싸다.
 - **본문 읽기**: 응답 본문은 스트림이라 `http_body_util::BodyExt::collect`로 모아서 바이트로 바꾼다.
-- **`start_paused = true`**: Tokio의 가상 시간이다. 시간이 멈춘 상태로 시작하고, 모든 태스크가 타이머를 기다리면 런타임이 시계를 다음 타이머까지 바로 돌린다. 그래서 "10초 걸리는 핸들러에 5초 타임아웃"을 검증하는 테스트가 실제로 5초를 기다리지 않는다. 6개 테스트 전체가 0.01초에 끝났다. `tokio`의 `test-util` feature가 필요하다.
+- **`start_paused = true`**: Tokio의 가상 시간이다. 시간이 멈춘 상태로 시작하고, 모든 태스크가 타이머를 기다리면 런타임이 시계를 다음 타이머까지 바로 돌린다. 그래서 "10초 걸리는 핸들러에 5초 타임아웃"을 검증하는 테스트가 실제로 5초를 기다리지 않는다. 4개 테스트 전체가 0.01초에 끝났다. `tokio`의 `test-util` feature가 필요하다.
 
 ---
 
 ## 11. Spring Boot에서 넘어올 때 달라지는 감각
 
 - **연결 오류가 기동이 아니라 빌드에서 난다.** 상태 타입이 안 맞는 핸들러, 본문 추출자 두 개, `IntoResponse`가 없는 반환 타입은 컴파일되지 않는다. 대신 그 에러 메시지가 제네릭 트레이트 바운드 형태라 처음엔 읽기 어렵다. `#[axum::debug_handler]`를 붙여 본다.
-- **블로킹 호출을 조심한다.** 핸들러는 Tokio 워커 스레드에서 돈다. 동기 DB 드라이버, 무거운 해싱, 동기 파일 I/O를 핸들러에서 그대로 부르면 다른 요청까지 멈춘다. SQLx처럼 async 드라이버를 쓰고, 어쩔 수 없는 동기 작업은 `spawn_blocking`으로 보낸다([async/await와 Tokio](/2026/12/07/rust-async-tokio/#10-블로킹-작업-spawn_blocking)). 요청마다 스레드를 주는 톰캣 모델과 가장 크게 다른 점이다.
-- **생태계는 조립식이다.** 검증(`validator`/`garde`), 설정(`config`), 로깅(`tracing` + `tracing-subscriber` + `TraceLayer`), OpenAPI 문서(`utoipa`), 인증(JWT 크레이트 + 미들웨어)을 각각 고른다. Spring Boot 스타터만큼 한 번에 맞춰지지 않는 대신, 무엇이 들어 있는지 `Cargo.toml`에 전부 보인다.
-- **ORM이 기본이 아니다.** SQLx는 SQL을 직접 쓴다. JPA의 지연 로딩, 더티 체킹, 영속성 컨텍스트가 없으므로 N+1 같은 문제가 숨지 않는 대신 조인과 매핑을 직접 쓴다. ORM이 필요하면 SeaORM이나 Diesel이 있다.
+- **블로킹 호출을 조심한다.** 핸들러는 Tokio 워커 스레드에서 돈다. 동기 DB 드라이버, 무거운 해싱, 동기 파일 I/O를 핸들러에서 그대로 부르면 다른 요청까지 멈춘다. SQLx처럼 async 드라이버를 쓰고, 어쩔 수 없는 동기 작업은 `spawn_blocking`으로 보낸다([async/await와 Tokio](/2026/12/07/rust-async-tokio/#10-블로킹-작업-spawn_blocking)). 요청마다 스레드를 주는 톰캣 모델과 가장 크게 다른 점이다. Spring Boot 3.2+에서 `spring.threads.virtual.enabled=true`로 가상 스레드를 켜면 블로킹 호출이 캐리어 스레드를 놓아주지만, Tokio에는 그런 장치가 없으므로 블로킹 호출을 직접 피해야 한다.
+- **생태계는 조립식이다.** 검증(`validator`), 설정(`config`), 로깅(`tracing` + `TraceLayer`), OpenAPI(`utoipa`)를 각각 고른다. ORM도 기본이 아니어서 SQLx로 SQL을 직접 쓰며, 필요하면 SeaORM이나 Diesel이 있다.
 
 ---
 
@@ -712,7 +710,7 @@ test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 - 미들웨어는 tower 레이어다. `from_fn`이 서블릿 필터 역할을 하고, 나중에 추가한 레이어가 바깥이다. `route_layer`는 매칭된 라우트에만 적용된다.
 - `Router`는 `Service`이므로 `oneshot`으로 소켓 없이 통합 테스트한다. 테스트마다 인메모리 DB를 새로 만들고, 시간 관련 동작은 `start_paused`로 기다리지 않고 검증한다.
 
-"Rust 마스터" 시리즈는 여기까지다. 처음부터 읽으려면 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)에서 시작하면 되고, 나머지 글은 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)다.
+처음부터 읽으려면 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)에서 시작하면 되고, 나머지 글은 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)다.
 
 ## 참고 자료
 
