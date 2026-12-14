@@ -156,7 +156,7 @@
             // 줄 번호는 5줄 이상일 때만 — 짧은 조각에선 소음.
             // Plain text and compiler output (rustc prints its own `12 |` gutter) get none.
             var firstLine = code.textContent.replace(/^\s+/, '');
-            var isText = !!code.closest('.language-text');
+            var isText = !!code.closest('.language-text, .language-plaintext');
             var isDiagnostic = /^(error|warning)(\[|:)/.test(firstLine);
             if (lineHtmls.length >= 5 && !isText && !isDiagnostic) code.classList.add('has-line-numbers');
         });
@@ -488,6 +488,66 @@
             Array.prototype.forEach.call(head.cells, function(cell, i) {
                 if (cols[i] && cols[i].total && cols[i].num === cols[i].total) cell.classList.add('tt-cell-num');
             });
+        });
+    }
+
+    /* --- Inline code in tables: break only at identifier seams --- */
+    // Under 768px table code wraps (_post.scss). Without JS it may break anywhere;
+    // here <wbr> marks the seams instead: after `::` and `_`, before `.`, `<` and
+    // `(`, and after a `/` between two code spans (`Mutex`/`RwLock`). Cuts that
+    // would split punctuation (`::<`, `..`) or leave a sliver (`f|(x)`, `close|()`)
+    // are skipped. Once done the table gets .tt-seamed and switches to break-word:
+    // it wraps at the seams, and a table still too wide scrolls in its box. The
+    // one exception: break-word still breaks a single segment that is wider than
+    // the whole cell on its own. <wbr> carries no text, so textContent (copy,
+    // search) is unchanged; from 768px up the <wbr>s are display:none.
+    var CODE_SEAM = /::|_|[.<(]/g;
+    function seamCuts(text) {
+        var cuts = [], m;
+        CODE_SEAM.lastIndex = 0;
+        while ((m = CODE_SEAM.exec(text))) {
+            var at = m[0] === '::' || m[0] === '_' ? m.index + m[0].length : m.index;
+            if (cuts[cuts.length - 1] === at) continue;
+            if (/\W/.test(text.charAt(at - 1)) && /\W/.test(text.charAt(at))) continue;
+            // at least 2 characters before the cut and 3 after it, within the word
+            var prev = cuts.length ? cuts[cuts.length - 1] : 0;
+            var head = Math.min(text.slice(0, at).split(/\s/).pop().length, at - prev);
+            var tail = text.slice(at).split(/\s/)[0].length;
+            if (head < 2 || tail < 3) continue;
+            cuts.push(at);
+        }
+        return cuts;
+    }
+    function seam() {
+        var w = document.createElement('wbr');
+        w.className = 'tt-seam';
+        return w;
+    }
+    function initTableCodeBreaks() {
+        document.querySelectorAll('.post-container table').forEach(function(table) {
+            table.querySelectorAll('code').forEach(function(code) {
+                if (code.closest('pre') || code.querySelector('wbr')) return;
+                var before = code.previousSibling;
+                if (before && before.nodeType === 3 && /\/$/.test(before.nodeValue) &&
+                    before.previousSibling && before.previousSibling.nodeName === 'CODE') {
+                    code.parentNode.insertBefore(seam(), code);
+                }
+                var walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+                var nodes = [];
+                while (walker.nextNode()) nodes.push(walker.currentNode);
+                nodes.forEach(function(node) {
+                    var text = node.nodeValue, cuts = seamCuts(text);
+                    if (!cuts.length) return;
+                    var frag = document.createDocumentFragment(), from = 0;
+                    cuts.concat(text.length).forEach(function(to) {
+                        if (from) frag.appendChild(seam());
+                        frag.appendChild(document.createTextNode(text.slice(from, to)));
+                        from = to;
+                    });
+                    node.parentNode.replaceChild(frag, node);
+                });
+            });
+            table.classList.add('tt-seamed');
         });
     }
 
@@ -942,6 +1002,7 @@
         initCopyButtons();
         initLazyImages();
         initTableNumerals();
+        initTableCodeBreaks();
         initSameLineStrip();
         initScrollRegions();
         initCallouts();

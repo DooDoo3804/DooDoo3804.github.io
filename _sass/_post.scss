@@ -547,15 +547,32 @@ a.tt-tag:hover {
     font-size: max(12px, 0.84em);
 }
 
-/* On a phone, long identifiers (State<AppState>, tower_http::timeout) may break
-   inside a cell instead of pushing the table past the screen and cutting off the
-   last column. The 646px desktop column keeps identifiers whole (a wide table
-   scrolls in its box there). */
+/* On a phone, long identifiers (State<AppState>, tower_http::timeout) wrap inside
+   a cell instead of pushing the table past the screen. Without JS they may break
+   at any character (as before). Once initTableCodeBreaks (custom.js) has put <wbr>
+   at the seams — after `::`/`_`, before `.`/`<`/`(` — the table gets .tt-seamed
+   and switches to break-word: unlike `anywhere`, that keeps the column's
+   min-content at the widest whole segment, so names wrap only at the seams and a
+   table that still can't fit scrolls in its box (scroll region). The 646px
+   desktop column keeps identifiers whole: the <wbr>s are switched off there. */
 @media (max-width: 767px) {
+    .tt-body .post-container table th,
+    .tt-body .post-container table td {
+        padding: 10px 8px;
+    }
     .tt-body .post-container table :not(pre) > code {
         white-space: normal;
         overflow-wrap: anywhere;
+        /* a wrapped chip keeps its border and padding on every line */
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
     }
+    .tt-body .post-container table.tt-seamed :not(pre) > code {
+        overflow-wrap: break-word;
+    }
+}
+@media (min-width: 768px) {
+    .tt-body .post-container table wbr.tt-seam { display: none; }
 }
 
 .tt-body .post-container table .tt-cell-num {
