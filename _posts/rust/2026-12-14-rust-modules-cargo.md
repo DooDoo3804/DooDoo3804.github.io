@@ -304,7 +304,7 @@ serde_json = "1"
 shop-core = { path = "crates/shop-core", version = "0.3.0" }
 ```
 
-- `members`는 Gradle `settings.gradle`의 `include`다.
+- `members`는 Gradle `settings.gradle`의 `include`다. 이렇게 `[package]` 없이 워크스페이스만 정의한 루트(virtual workspace)는 에디션에서 resolver를 정할 수 없으므로 직접 적어야 한다. 이 줄을 지우고 빌드하면 `virtual workspace defaulting to resolver = "1"` 경고와 함께 옛 해석기로 동작했다.
 - `[workspace.package]`는 버전, 에디션, 라이선스 같은 공통 메타데이터다. 멤버는 `version.workspace = true`처럼 물려받는다. Gradle의 `allprojects { version = ... }`나 convention plugin에 해당한다.
 - `[workspace.dependencies]`는 의존성 버전을 한곳에 모은다. 멤버에서는 `serde = { workspace = true }`로 가져다 쓴다. Gradle version catalog(`libs.versions.toml`)와 같은 역할이다.
 - 내부 크레이트도 같은 표에 `path`와 `version`을 함께 적었다. 로컬 개발에서는 `path`를, crates.io 배포본에서는 `version`을 쓴다.
@@ -385,17 +385,20 @@ shop-api v0.3.0 (./crates/shop-api)
 (중략)
 ```
 
-feature를 끄면 serde 계열이 아예 빌드되지 않는다. 누가 어떤 feature를 켰는지는 `cargo tree -e features -i shop-core`로 역추적할 수 있다.
+feature를 끄면 serde 계열이 아예 빌드되지 않는다. 누가 어떤 feature를 켰는지는 `-e features -i`로 역추적할 수 있다.
 
 ```text
+$ cargo tree -e features -i shop-core --features json
 shop-core v0.3.0 (./crates/shop-core)
-├── shop-core feature "default"
+├── shop-core feature "default" (command-line)
 │   └── shop-api v0.3.0 (./crates/shop-api)
 │       ├── shop-api feature "default" (command-line)
 │       └── shop-api feature "json" (command-line)
-└── shop-core feature "json"
+└── shop-core feature "json" (command-line)
     └── shop-api feature "json" (command-line)
 ```
+
+`(command-line)`은 명령줄에서 켰다는 표시다. 워크스페이스 루트에서 `-p` 없이 `--features json`을 주면 그 이름의 feature를 가진 멤버 모두(여기서는 둘 다)에 적용된다. 그 밖에 shop-core의 json은 shop-api의 json feature를 통해서도 켜진다는 경로가 보인다.
 
 알아 둘 규칙이 하나 있다. **feature는 더하기만 해야 한다.** 한 빌드 안에서 같은 크레이트는 한 번만 컴파일되고, 여러 의존자가 켠 feature의 합집합으로 빌드된다(feature unification). A 크레이트가 `json`을 켜면 B 크레이트도 `json`이 켜진 `shop-core`를 받는다. 그래서 "feature를 켜면 기능이 빠진다"거나 서로 배타적인 feature는 설계하지 않는다.
 
@@ -457,7 +460,7 @@ Cargo의 의존성 버전 표기는 **기본이 semver 호환 범위**다. `serd
 | `"=1.2.3"` | 정확히 1.2.3 | 고정 |
 | `">=1.2, <1.5"` | 직접 쓴 범위 | 드물다 |
 
-Maven에서 `<version>1.2.3</version>`은 사실상 고정 버전이고, 범위 표기는 드물게 쓴다. Cargo는 반대다. 범위가 기본이고, 실제로 쓰일 정확한 버전은 **`Cargo.lock`**에 기록된다. 그래서 같은 lock 파일이면 언제 빌드해도 같은 버전이 나온다. `cargo update`가 lock 파일 안의 버전을 범위 안에서 올리고, `cargo update -p serde`처럼 하나만 올릴 수도 있다. Cargo 팀은 2023년부터 실행 파일뿐 아니라 라이브러리도 `Cargo.lock`을 커밋하는 것을 기본 권장으로 바꿨다.
+Maven에서 `<version>1.2.3</version>`은 사실상 고정 버전이고, 범위 표기는 드물게 쓴다. Cargo는 반대다. 범위가 기본이고, 실제로 쓰일 정확한 버전은 **`Cargo.lock`**에 기록된다. 그래서 같은 lock 파일이면 언제 빌드해도 같은 버전이 나온다. `cargo update`가 lock 파일 안의 버전을 범위 안에서 올리고, `cargo update -p serde`처럼 하나만 올릴 수도 있다. 예전에는 "실행 파일은 커밋, 라이브러리는 무시"가 관례였지만, Cargo 팀은 2023년에 이 지침을 바꿔 라이브러리도 프로젝트 사정에 맞게 커밋해도 된다고 했고, `cargo new`도 더 이상 `Cargo.lock`을 무시 목록에 넣지 않는다.
 
 예제 워크스페이스에서 lock 파일을 새로 만들면 이런 줄이 나온다.
 
@@ -536,7 +539,7 @@ error: `shop-api` cannot be published.
 
 `cargo check`는 코드 생성을 건너뛰고 타입·빌림 검사만 해서 `cargo build`보다 훨씬 빠르다. 편집 중에는 이것을 돌리고, IDE의 rust-analyzer도 같은 검사를 쓴다.
 
-문서 주석은 두 종류다. 아이템 위의 `///`는 그 아이템의 문서이고, 파일 맨 위의 `//!`는 그것을 담은 모듈(또는 크레이트)의 문서다. `lib.rs`의 첫 줄 `//! 주문 도메인 모델`이 크레이트 첫 페이지 설명이 된다. Javadoc과 달리 본문은 Markdown이고, 그 안의 코드 블록은 테스트로 실행된다. 이것이 다음 글의 doc test다.
+문서 주석은 두 종류다. 아이템 위의 `///`는 그 아이템의 문서이고, 파일 맨 위의 `//!`는 그것을 담은 모듈(또는 크레이트)의 문서다. `lib.rs`의 첫 줄 `//! 주문 도메인 모델`이 크레이트 첫 페이지 설명이 된다. 본문은 Markdown이다(Java도 JDK 23의 JEP 467부터 `///` Markdown 문서 주석을 지원한다). 차이는 그 안의 코드 블록이 테스트로 실행된다는 점이다. 이것이 다음 글의 doc test다.
 
 Gradle 빌드 스크립트는 Groovy·Kotlin 코드라서 무엇이든 할 수 있는 대신 빌드마다 모양이 다르다. `Cargo.toml`은 선언형 설정뿐이고, 코드가 필요한 일은 `build.rs`로 격리된다. 그래서 처음 보는 Rust 프로젝트도 대개 같은 명령으로 빌드되고 테스트된다. 대신 Gradle처럼 커스텀 태스크를 정의하는 기능은 없어서, 배포 스크립트 같은 것은 `cargo xtask` 관례(워크스페이스 안에 작업용 실행 파일 크레이트를 두는 것)나 Makefile, just 같은 도구로 처리한다.
 

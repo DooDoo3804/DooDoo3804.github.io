@@ -191,20 +191,7 @@ assertion `left == right` failed
 
 AssertJ처럼 풍부한 메시지는 아니다. 실무에서는 `pretty_assertions`(차이를 색으로 표시) 같은 크레이트를 더하기도 한다.
 
-### 2.1 JUnit 5와 대응
-
-| JUnit 5 | Rust |
-|---|---|
-| `@Test` | `#[test]` |
-| `assertEquals`, `assertTrue` | `assert_eq!`, `assert!` |
-| `assertThrows` | `#[should_panic(expected = ...)]`, 또는 `Result`를 꺼내 비교 |
-| `@Disabled("이유")` | `#[ignore = "이유"]` |
-| `@BeforeEach`, `@AfterEach` | 없음. 도우미 함수와 `Drop`으로 정리 |
-| `@Nested` | 테스트 모듈 안의 중첩 모듈 |
-| `@ParameterizedTest` | 없음. 반복문이나 `rstest` 같은 크레이트 |
-| `@Tag`, 테스트 필터 | 이름 필터(`cargo test codec`) |
-
-생명주기 어노테이션이 없다는 점이 가장 크다. 준비 코드는 평범한 함수로 빼고, 정리는 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/#4-drop과-raii-해제-시점이-코드에-보인다)에서 본 `Drop`에 맡긴다. 임시 디렉터리 같은 자원은 값이 스코프를 벗어날 때 지워지므로, 테스트가 실패해 panic으로 끝나도 정리된다.
+JUnit 5와 가장 크게 다른 점은 `@BeforeEach` 같은 생명주기 어노테이션이 없다는 것이다. `@Nested`는 테스트 모듈 안의 중첩 모듈로, `@ParameterizedTest`는 반복문이나 `rstest` 같은 크레이트로 대신한다. 준비 코드는 평범한 함수로 빼고, 정리는 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/#4-drop과-raii-해제-시점이-코드에-보인다)에서 본 `Drop`에 맡긴다. 임시 디렉터리 같은 자원은 값이 스코프를 벗어날 때 지워지므로, 테스트가 실패해 panic으로 끝나도 정리된다.
 
 ---
 
@@ -291,7 +278,7 @@ test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 ## 5. 문서 테스트: 예제가 곧 테스트
 
-2절의 `withdraw` 문서 주석 안 코드 블록과, 아래 `format_amount`의 예제는 `cargo test`가 각각 별도 프로그램으로 컴파일해 실행한다.
+2절의 `withdraw` 문서 주석 안 코드 블록과, 아래 `format_amount`의 예제는 `cargo test`가 프로그램으로 컴파일해 실행한다. edition 2024부터는 합칠 수 있는 문서 테스트를 하나의 바이너리로 묶어 컴파일하므로(merged doctests), 예제가 많아도 예전처럼 예제마다 컴파일·링크하지 않는다.
 
 ~~~rust
 /// 금액을 세 자리마다 쉼표를 넣은 문자열로 바꾼다.
@@ -314,10 +301,19 @@ pub fn format_amount(n: u64) -> String {
 
 ```text
 $ cargo test --doc
-test src/codec.rs - codec::format_amount (line 3) ... ok
+(중략)
+   Doc-tests bank
+
+running 2 tests
 test src/account.rs - account::Account::withdraw (line 29) ... ok
+test src/codec.rs - codec::format_amount (line 3) ... ok
+
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+all doctests ran in 0.70s; merged doctests compilation took 0.24s
 ```
+
+마지막 줄의 merged doctests가 두 예제를 한 바이너리로 묶어 컴파일한 시간이다.
 
 문서의 예제가 API 변경으로 낡으면 테스트가 실패한다. Javadoc의 `{@code ...}` 예제는 아무도 컴파일하지 않으므로 쉽게 틀린 채로 남는데, Rust에서는 그럴 수 없다. 문서 테스트는 외부 크레이트처럼 컴파일되므로 `bank::` 경로로 공개 API를 써야 한다.
 
@@ -518,7 +514,7 @@ minimal failing input: total = 169687, n = 2
 
 ## 8. 벤치마크: criterion
 
-표준 라이브러리의 `#[bench]`는 아직 nightly 전용이라, stable에서는 criterion을 쓴다. JMH에 해당한다. `Cargo.toml`에 벤치마크 대상을 등록하고 기본 하네스를 끈다.
+표준 라이브러리의 `#[bench]`는 아직 nightly 전용이라, stable에서는 criterion을 쓴다. JMH에 해당한다. `Cargo.toml`에 벤치마크 대상을 등록하고 기본 하네스를 끈다. 개발 의존성을 `=`로 고정한 것은 이 글의 출력과 같은 버전으로 재현되게 하려는 것이다(lock 파일이 있으면 같은 효과다).
 
 ```toml
 [package]
@@ -561,7 +557,7 @@ criterion_group!(benches, bench_format);
 criterion_main!(benches);
 ```
 
-`black_box`는 JMH의 `Blackhole`과 같은 역할이다. 입력이 상수라는 것을 컴파일러가 알면 계산을 통째로 컴파일 시점에 끝내 버릴 수 있으므로, "이 값은 모른다"고 가려 둔다.
+입력을 감싼 `black_box`는 JMH에서 입력을 `@State` 객체의 필드로 넘기는 것에 해당한다. 입력이 상수라는 것을 컴파일러가 알면 계산을 통째로 컴파일 시점에 끝내 버릴 수 있으므로, "이 값은 모른다"고 가려 둔다. 반환값이 버려져 계산이 지워지는 문제(JMH의 `Blackhole`이 막는 것)는 `b.iter`가 반환값을 받아 처리하므로 따로 신경 쓰지 않아도 된다.
 
 ```text
 $ cargo bench --bench codec -- --warm-up-time 1 --measurement-time 3
@@ -575,7 +571,7 @@ Found 7 outliers among 100 measurements (7.00%)
   7 (7.00%) high mild
 ```
 
-세 숫자는 평균 실행 시간의 95% 신뢰 구간(하한, 추정치, 상한)이다. 이 기계, 이 실행에서는 `push` 구현이 약 5배 빨랐다. 중간 `Vec`과 `String`을 여러 번 만드는 비용 차이로 보인다. criterion은 결과를 `target/criterion/`에 저장하고, 다음 실행 때 이전 결과와 비교한다.
+세 숫자는 반복 한 번의 실행 시간 추정치와 그 95% 신뢰 구간(하한, 추정치, 상한)이다. 추정치는 반복 횟수를 늘려 가며 잰 총시간에 대한 선형 회귀의 기울기다. 이 기계, 이 실행에서는 `push` 구현이 약 5배 빨랐다. 중간 `Vec`과 `String`을 여러 번 만드는 비용 차이로 보인다. criterion은 결과를 `target/criterion/`에 저장하고, 다음 실행 때 이전 결과와 비교한다.
 
 ```text
 format_amount/push      time:   [40.792 ns 40.945 ns 41.110 ns]
@@ -583,7 +579,7 @@ format_amount/push      time:   [40.792 ns 40.945 ns 41.110 ns]
                         Change within noise threshold.
 ```
 
-코드를 바꾸지 않고 다시 돌렸더니 1% 차이가 통계적으로는 유의하지만 잡음 범위(기본 ±2%) 안이라고 판정했다. 최적화 전후를 비교할 때 이 출력이 근거가 된다.
+코드를 바꾸지 않고 다시 돌렸더니 p값으로는 유의한 차이였지만, 변화량 신뢰구간 [+0.55%, +1.44%]가 기본 잡음 경계(±1%)에 걸쳐 있어 잡음으로 판정했다. criterion은 신뢰구간 전체가 경계 밖에 있을 때만 성능 변화로 보고한다. 최적화 전후를 비교할 때 이 출력이 근거가 된다.
 
 JMH와 비교하면 JIT 워밍업과 포크 설정을 신경 쓸 필요가 없다. Rust 바이너리는 실행 전에 이미 최적화되어 있기 때문이다. 다만 CPU 캐시와 분기 예측기 상태 때문에 워밍업은 여전히 하고, 노트북처럼 클럭이 오르내리는 환경에서는 수치가 흔들린다. 벤치마크는 release 프로필로 빌드된다.
 
@@ -633,26 +629,9 @@ TOTAL                             201                 7    96.52%          22   
 
 ---
 
-## 11. JVM 도구와 나란히 보기
-
-| 용도 | Java/Kotlin | Rust |
-|---|---|---|
-| 테스트 프레임워크 | JUnit 5 + Gradle/Maven 플러그인 | 내장 (`#[test]`, `cargo test`) |
-| 단언 | AssertJ, Hamcrest | `assert!` 계열, `pretty_assertions` |
-| 목 | Mockito (런타임 프록시) | 트레이트 주입 + 가짜 구현, mockall (컴파일 시점 생성) |
-| 속성 기반 | jqwik | proptest, quickcheck |
-| 마이크로 벤치마크 | JMH | criterion, divan |
-| 병렬 실행 | 설정으로 켬, 포크 단위 | 기본 병렬 (스레드), nextest는 프로세스 단위 |
-| 커버리지 | JaCoCo (바이트코드 계측) | cargo-llvm-cov (컴파일 시점 계측) |
-| 문서 예제 검증 | 없음 | 문서 테스트 |
-| 통합 테스트 컨테이너 | Testcontainers | testcontainers-rs 크레이트 |
-
-정리하면 Rust 테스트 도구는 "설정이 적은 대신, 테스트하기 쉬운 구조를 코드 설계로 만들어야 하는" 쪽이다. 리플렉션으로 아무 클래스나 가짜로 바꾸는 Mockito식 방법이 없으므로, 외부 시스템과의 경계를 트레이트로 긋는 습관이 테스트 가능성을 결정한다.
-
----
-
 ## 정리
 
+- Rust 테스트 도구는 설정이 적은 대신, 테스트하기 쉬운 구조를 코드 설계로 만들어야 한다. 리플렉션으로 아무 클래스나 가짜로 바꾸는 Mockito식 방법이 없으므로, 외부 시스템과의 경계를 트레이트로 긋는 습관이 테스트 가능성을 결정한다.
 - 단위 테스트는 같은 파일의 `#[cfg(test)] mod tests`에 두고, 자식 모듈이므로 비공개 함수와 필드까지 테스트한다. 테스트 빌드에서만 컴파일된다.
 - `assert_eq!` 등 단언 매크로가 panic하면 실패다. `#[should_panic(expected = ...)]`, `Result` 반환 테스트, `#[ignore]`가 JUnit의 `assertThrows`, 예외 전파, `@Disabled`에 해당한다.
 - 테스트는 기본적으로 병렬 실행된다. `cargo test 이름`으로 거르고, `--` 뒤에 러너 옵션을 준다.
