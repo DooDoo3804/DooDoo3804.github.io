@@ -737,14 +737,11 @@ config = ["a", "b", "c"], same alloc as before = true
 
 ## 정리
 
-- 스마트 포인터는 `Deref`와 `Drop`을 구현한 소유 타입이다. Deref가 `*p`, auto-deref 메서드 호출, deref coercion을 만들고, Drop이 스코프 끝 정리를 맡는다. Deref로 상속을 흉내 내지는 않는다.
-- `Box<T>`는 힙 할당 하나다. 재귀 타입에 필요하고, `Option<Box<T>>`는 포인터 하나 크기다.
-- 지역 변수는 선언 역순, 구조체 필드는 선언 순으로 drop된다. `drop(x)`는 소유권을 받아 버리는 평범한 함수이고, `let _ = x`는 즉시 버린다.
-- `Rc`는 공유 소유, `Weak`는 카운트를 올리지 않는 참조다. `upgrade()`가 `Option`을 돌려주며, 마지막 강한 참조가 사라지는 순간 결정적으로 비워진다. GC 시점에 따라 비워지는 Java `WeakReference`와 다르다.
-- 참조 카운트는 순환을 수거하지 못한다. 순환한 `Rc`는 `Drop`도 실행되지 않은 채 누수된다. 소유 방향을 정해 `Weak`로 끊거나, 인덱스·아레나를 쓴다.
-- `Cell`은 값 통째로, `RefCell`은 런타임 빌림 검사, `OnceCell`은 한 번 초기화. RefCell 가드를 쥔 채로 콜백을 부르지 않는다.
-- 스레드를 넘으면 Arc, Mutex/RwLock, Atomic, OnceLock/LazyLock이 각각의 짝이다. `Arc::make_mut`은 copy-on-write로 스냅샷 공유와 수정을 함께 다룬다.
-- 고르는 순서: 힙이 필요하면 Box, 주인이 정말 여럿이어야 하면 Rc/Arc(역방향은 Weak), `&`로 받는데 바꿔야 하면 Cell/RefCell 또는 Atomic/Mutex/RwLock. Java 습관대로 모든 것을 `Rc<RefCell<T>>`나 `Arc<Mutex<T>>`로 감싸면 컴파일 시점 검사를 런타임 panic과 잠금으로 바꾸는 셈이고, 양방향 관계를 둘 다 Rc로 만들면 누수가 된다. 웹 서버의 공유 서비스 자리에는 Arc가 온다([Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)의 AppState).
+- 스마트 포인터는 `Deref`와 `Drop`을 구현한 소유 타입이다. `Box`는 힙 할당 하나로 재귀 타입에 필요하고, `Option<Box<T>>`는 포인터 하나 크기다. Deref로 상속을 흉내 내지는 않는다.
+- 지역 변수는 선언 역순, 구조체 필드는 선언 순으로 drop된다. `drop(x)`는 평범한 함수이고 `let _ = x`는 즉시 버린다.
+- `Weak`는 마지막 강한 참조가 사라지는 순간 결정적으로 비워진다(Java `WeakReference`는 GC 시점). 참조 카운트는 순환을 수거하지 못하므로 소유 방향을 정해 `Weak`로 끊는다.
+- `Cell`은 값 통째로, `RefCell`은 런타임 빌림 검사, `OnceCell`은 한 번 초기화다. RefCell 가드를 쥔 채로 콜백을 부르지 않는다. 스레드를 넘으면 Atomic, Mutex/RwLock, OnceLock/LazyLock이 짝이고, `Arc::make_mut`은 copy-on-write다.
+- Java 습관대로 모든 것을 `Rc<RefCell<T>>`나 `Arc<Mutex<T>>`로 감싸면 컴파일 시점 검사를 런타임 panic과 잠금으로 바꾸는 셈이다. 공유는 정말 필요한 곳에만 둔다.
 
 다음 글 [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)에서는 `Box<dyn Trait>`의 vtable과 객체 안전성, 그리고 newtype을 다룬다. 이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 있다. 이어서 [모듈과 Cargo](/2026/12/14/rust-modules-cargo/), [테스트와 벤치마크](/2026/12/14/rust-testing-benchmarks/), [관측성과 배포](/2026/12/14/rust-observability-deployment/)에서 프로젝트 구성부터 운영까지 다룬다.
 
