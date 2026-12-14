@@ -746,7 +746,7 @@ config = ["a", "b", "c"], same alloc as before = true
 - 스레드를 넘으면 Arc, Mutex/RwLock, Atomic, OnceLock/LazyLock이 각각의 짝이다. `Arc::make_mut`은 copy-on-write로 스냅샷 공유와 수정을 함께 다룬다.
 - 고르는 순서: 힙이 필요하면 Box, 주인이 정말 여럿이어야 하면 Rc/Arc(역방향은 Weak), `&`로 받는데 바꿔야 하면 Cell/RefCell 또는 Atomic/Mutex/RwLock. Java 습관대로 모든 것을 `Rc<RefCell<T>>`나 `Arc<Mutex<T>>`로 감싸면 컴파일 시점 검사를 런타임 panic과 잠금으로 바꾸는 셈이고, 양방향 관계를 둘 다 Rc로 만들면 누수가 된다. 웹 서버의 공유 서비스 자리에는 Arc가 온다([Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)의 AppState).
 
-다음 글 [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)에서는 `Box<dyn Trait>`의 vtable과 객체 안전성, 그리고 newtype을 다룬다. 이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 있다.
+다음 글 [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)에서는 `Box<dyn Trait>`의 vtable과 객체 안전성, 그리고 newtype을 다룬다. 이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 있다. 이어서 [모듈과 Cargo](/2026/12/14/rust-modules-cargo/), [테스트와 벤치마크](/2026/12/14/rust-testing-benchmarks/), [관측성과 배포](/2026/12/14/rust-observability-deployment/)에서 프로젝트 구성부터 운영까지 다룬다.
 
 ## 참고 자료
 

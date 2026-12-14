@@ -783,7 +783,7 @@ test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 - 미들웨어는 tower 레이어다. `from_fn`이 서블릿 필터 역할을 하고, 나중에 추가한 레이어가 바깥이다. `route_layer`는 매칭된 라우트에만 적용된다.
 - `Router`는 `Service`이므로 `oneshot`으로 소켓 없이 통합 테스트한다. 테스트마다 인메모리 DB를 새로 만들고, 시간 관련 동작은 `start_paused`로 기다리지 않고 검증한다.
 
-처음부터 읽으려면 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)에서 시작하면 되고, 나머지 글은 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)다.
+처음부터 읽으려면 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)에서 시작하면 되고, 나머지 글은 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)다. 이어서 [모듈과 Cargo](/2026/12/14/rust-modules-cargo/), [테스트와 벤치마크](/2026/12/14/rust-testing-benchmarks/), [관측성과 배포](/2026/12/14/rust-observability-deployment/)에서 프로젝트 구성부터 운영까지 다룬다.
 
 ## 참고 자료
 
