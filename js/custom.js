@@ -156,7 +156,7 @@
             // 줄 번호는 5줄 이상일 때만 — 짧은 조각에선 소음.
             // Plain text and compiler output (rustc prints its own `12 |` gutter) get none.
             var firstLine = code.textContent.replace(/^\s+/, '');
-            var isText = !!code.closest('.language-text');
+            var isText = !!code.closest('.language-text, .language-plaintext');
             var isDiagnostic = /^(error|warning)(\[|:)/.test(firstLine);
             if (lineHtmls.length >= 5 && !isText && !isDiagnostic) code.classList.add('has-line-numbers');
         });
@@ -489,6 +489,90 @@
                 if (cols[i] && cols[i].total && cols[i].num === cols[i].total) cell.classList.add('tt-cell-num');
             });
         });
+    }
+
+    /* --- Inline code in tables: break only at identifier seams --- */
+    // Under 768px table cells let inline code wrap (_post.scss). Left alone, the
+    // browser can only cut `with_graceful_shutdown` mid-word; <wbr> gives it the
+    // seams instead: after `::` and `_`, before `.`, `<` and `(`, and after a `/`
+    // between two code spans (`Mutex`/`RwLock`). Cuts that would split punctuation
+    // (`::<`, `..`) or leave a sliver (`f|(x)`, `close|()`) are skipped.
+    // <wbr> carries no text, so textContent (copy, search) is unchanged; from
+    // 768px up the <wbr>s are display:none and identifiers stay whole.
+    var CODE_SEAM = /::|_|[.<(]/g;
+    var MOBILE_TABLES = '(max-width: 767px)';
+    function seamCuts(text) {
+        var cuts = [], m;
+        CODE_SEAM.lastIndex = 0;
+        while ((m = CODE_SEAM.exec(text))) {
+            var at = m[0] === '::' || m[0] === '_' ? m.index + m[0].length : m.index;
+            if (cuts[cuts.length - 1] === at) continue;
+            if (/\W/.test(text.charAt(at - 1)) && /\W/.test(text.charAt(at))) continue;
+            // at least 2 characters before the cut and 3 after it, within the word
+            var prev = cuts.length ? cuts[cuts.length - 1] : 0;
+            var head = Math.min(text.slice(0, at).split(/\s/).pop().length, at - prev);
+            var tail = text.slice(at).split(/\s/)[0].length;
+            if (head < 2 || tail < 3) continue;
+            cuts.push(at);
+        }
+        return cuts;
+    }
+    function seam() {
+        var w = document.createElement('wbr');
+        w.className = 'tt-seam';
+        return w;
+    }
+    function initTableCodeBreaks() {
+        var tables = document.querySelectorAll('.post-container table');
+        if (!tables.length) return;
+        document.querySelectorAll('.post-container table code').forEach(function(code) {
+            if (code.closest('pre') || code.querySelector('wbr')) return;
+            var before = code.previousSibling;
+            if (before && before.nodeType === 3 && /\/$/.test(before.nodeValue) &&
+                before.previousSibling && before.previousSibling.nodeName === 'CODE') {
+                code.parentNode.insertBefore(seam(), code);
+            }
+            var walker = document.createTreeWalker(code, NodeFilter.SHOW_TEXT);
+            var nodes = [];
+            while (walker.nextNode()) nodes.push(walker.currentNode);
+            nodes.forEach(function(node) {
+                var text = node.nodeValue, cuts = seamCuts(text);
+                if (!cuts.length) return;
+                var frag = document.createDocumentFragment(), from = 0;
+                cuts.concat(text.length).forEach(function(to) {
+                    if (from) frag.appendChild(seam());
+                    frag.appendChild(document.createTextNode(text.slice(from, to)));
+                    from = to;
+                });
+                node.parentNode.replaceChild(frag, node);
+            });
+        });
+
+        // A table whose whole segments still don't fit the phone screen first
+        // narrows its cell padding (.tt-table-snug); failing that it also gets
+        // the old any-character wrapping back (.tt-code-anywhere), but only if
+        // that makes it fit — otherwise it scrolls in its box, identifiers intact.
+        var mq = window.matchMedia(MOBILE_TABLES);
+        function overflows(t) { return t.parentElement.scrollWidth > t.parentElement.clientWidth + 1; }
+        function fit() {
+            tables.forEach(function(t) {
+                t.classList.remove('tt-table-snug', 'tt-code-anywhere');
+                if (!mq.matches || !t.querySelector('code') || !overflows(t)) return;
+                t.classList.add('tt-table-snug');
+                if (!overflows(t)) return;
+                t.classList.add('tt-code-anywhere');
+                if (overflows(t)) t.classList.remove('tt-table-snug', 'tt-code-anywhere');
+            });
+        }
+        fit();
+        // re-fit on width changes only (a phone's URL bar resizes the height on scroll)
+        var pending = false, lastWidth = window.innerWidth;
+        window.addEventListener('resize', function() {
+            if (pending || window.innerWidth === lastWidth) return;
+            pending = true;
+            requestAnimationFrame(function() { pending = false; lastWidth = window.innerWidth; fit(); });
+        });
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
     }
 
     /* --- Same-line chip strip (under 1200px): keep the current entry in view --- */
@@ -942,6 +1026,7 @@
         initCopyButtons();
         initLazyImages();
         initTableNumerals();
+        initTableCodeBreaks();
         initSameLineStrip();
         initScrollRegions();
         initCallouts();

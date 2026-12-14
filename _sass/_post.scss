@@ -547,15 +547,35 @@ a.tt-tag:hover {
     font-size: max(12px, 0.84em);
 }
 
-/* On a phone, long identifiers (State<AppState>, tower_http::timeout) may break
+/* On a phone, long identifiers (State<AppState>, tower_http::timeout) may wrap
    inside a cell instead of pushing the table past the screen and cutting off the
-   last column. The 646px desktop column keeps identifiers whole (a wide table
-   scrolls in its box there). */
+   last column. They wrap only at the <wbr> seams initTableCodeBreaks (custom.js)
+   inserts after `::`/`_` and before `.`/`<`/`(` — not mid-word. Unlike `anywhere`,
+   break-word leaves the column's min-content at the widest whole segment, so the
+   table sizes columns around whole segments. A table that still can't fit gets
+   .tt-table-snug (narrower cell padding) from the same script, then, if that is
+   not enough, .tt-code-anywhere (any-character wrapping, the last resort).
+   The 646px desktop column keeps identifiers whole: the <wbr>s are switched off
+   there and a wide table scrolls in its box. */
 @media (max-width: 767px) {
     .tt-body .post-container table :not(pre) > code {
         white-space: normal;
+        overflow-wrap: break-word;
+        /* a wrapped chip keeps its border and padding on every line */
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+    }
+    .tt-body .post-container table.tt-table-snug th,
+    .tt-body .post-container table.tt-table-snug td {
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+    .tt-body .post-container table.tt-code-anywhere :not(pre) > code {
         overflow-wrap: anywhere;
     }
+}
+@media (min-width: 768px) {
+    .tt-body .post-container table wbr.tt-seam { display: none; }
 }
 
 .tt-body .post-container table .tt-cell-num {
