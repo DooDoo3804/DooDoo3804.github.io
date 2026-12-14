@@ -455,6 +455,7 @@
             if (wrapper.scrollWidth > wrapper.clientWidth + 1) table.style.removeProperty('--tt-cell-pad-x');
         }
         function updateScrollRegions() {
+            holdSplitGlue();
             document.querySelectorAll('.post-container .table-responsive, .post-container pre').forEach(function(el) {
                 if (el.tagName === 'PRE' && el.closest('.table-responsive')) return; // 바깥 래퍼가 담당
                 if (el.tagName !== 'PRE') snugTable(el);
@@ -511,10 +512,9 @@
     // here <wbr> marks the seams instead: after `::` and `_`, before `.`, `<` and
     // `(`, and after a `/` between two code spans (`Mutex`/`RwLock`). Cuts that
     // would split punctuation (`::<`, `..`) or leave a sliver (`f|(x)`, `close|()`)
-    // are skipped. Once done the table gets .tt-seamed and switches to break-word:
-    // it wraps at the seams, and a table still too wide scrolls in its box. The
-    // one exception: break-word still breaks a single segment that is wider than
-    // the whole cell on its own. <wbr> carries no text, so textContent (copy,
+    // are skipped. Once done the table gets .tt-seamed and switches to
+    // overflow-wrap: normal: it wraps only at the seams, and a table still too wide
+    // scrolls in its box. <wbr> carries no text, so textContent (copy,
     // search) is unchanged; from 768px up the <wbr>s are display:none.
     var CODE_SEAM = /::|_|[.<(]/g;
     function seamCuts(text) {
@@ -538,9 +538,22 @@
         w.className = 'tt-seam';
         return w;
     }
-    // The browser itself may break `#|[cfg]` and `migrate!|()`: the attribute
-    // and macro-call openers go in a nowrap span so `#` or `()` is never left alone.
-    var CODE_GLUE = /(#!?\[|![(\[{])/;
+    // The browser itself may break `#|[cfg]`, `migrate!|()` and `javac -|h`: the
+    // attribute and macro-call openers and a 1–2 letter flag go in a span that is
+    // nowrap under 768px, so `#`, `()` or `h` is never left alone. From 768px up
+    // holdSplitGlue makes only the spans it finds split nowrap (.is-held).
+    var CODE_GLUE = /(#!?\[|![(\[{]|-\w{1,2}(?!\w))/;
+    function holdSplitGlue() {
+        if (window.matchMedia('(max-width: 767px)').matches) return;
+        // holding one span reflows its table and may split another: a few passes
+        for (var pass = 0; pass < 3; pass++) {
+            var split = Array.prototype.filter.call(
+                document.querySelectorAll('.post-container table .tt-glue:not(.is-held)'),
+                function(g) { return g.getClientRects().length > 1; });
+            if (!split.length) return;
+            split.forEach(function(g) { g.classList.add('is-held'); });
+        }
+    }
     function glued(text) {
         var frag = document.createDocumentFragment();
         text.split(CODE_GLUE).forEach(function(part, i) {

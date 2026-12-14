@@ -551,10 +551,14 @@ a.tt-tag:hover {
    a cell instead of pushing the table past the screen. Without JS they may break
    at any character (as before). Once initTableCodeBreaks (custom.js) has put <wbr>
    at the seams — after `::`/`_`, before `.`/`<`/`(` — the table gets .tt-seamed
-   and switches to break-word: unlike `anywhere`, that keeps the column's
+   and switches to `normal`: unlike `anywhere`, that keeps the column's
    min-content at the widest whole segment, so names wrap only at the seams and a
-   table that still can't fit scrolls in its box (scroll region). The 646px
-   desktop column keeps identifiers whole: the <wbr>s are switched off there. */
+   table that still can't fit scrolls in its box (scroll region). Not break-word:
+   min-content counts a segment's chip padding on one side at most, but the cloned
+   chip pads both, so break-word would cut a segment that is a few px too wide and
+   strand its last letter (`.serializatio|n`); `normal` lets it run into the cell
+   padding instead. The 646px desktop column keeps identifiers whole: the <wbr>s
+   are switched off there. */
 @media (max-width: 767px) {
     .tt-body .post-container table th,
     .tt-body .post-container table td {
@@ -569,10 +573,13 @@ a.tt-tag:hover {
         box-decoration-break: clone;
     }
     .tt-body .post-container table.tt-seamed :not(pre) > code {
-        overflow-wrap: break-word;
+        overflow-wrap: normal;
     }
     .tt-body .post-container table .tt-glue { white-space: nowrap; }
 }
+/* From 768px up a glue is held only once it is seen split (holdSplitGlue,
+   custom.js): holding every `#[` would reflow tables that never split one. */
+.tt-body .post-container table .tt-glue.is-held { white-space: nowrap; }
 @media (min-width: 768px) {
     .tt-body .post-container table wbr.tt-seam { display: none; }
 }
