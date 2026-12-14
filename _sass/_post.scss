@@ -547,31 +547,28 @@ a.tt-tag:hover {
     font-size: max(12px, 0.84em);
 }
 
-/* On a phone, long identifiers (State<AppState>, tower_http::timeout) may wrap
-   inside a cell instead of pushing the table past the screen and cutting off the
-   last column. They wrap only at the <wbr> seams initTableCodeBreaks (custom.js)
-   inserts after `::`/`_` and before `.`/`<`/`(` — not mid-word. Unlike `anywhere`,
-   break-word leaves the column's min-content at the widest whole segment, so the
-   table sizes columns around whole segments. A table that still can't fit gets
-   .tt-table-snug (narrower cell padding) from the same script, then, if that is
-   not enough, .tt-code-anywhere (any-character wrapping, the last resort).
-   The 646px desktop column keeps identifiers whole: the <wbr>s are switched off
-   there and a wide table scrolls in its box. */
+/* On a phone, long identifiers (State<AppState>, tower_http::timeout) wrap inside
+   a cell instead of pushing the table past the screen. Without JS they may break
+   at any character (as before). Once initTableCodeBreaks (custom.js) has put <wbr>
+   at the seams — after `::`/`_`, before `.`/`<`/`(` — the table gets .tt-seamed
+   and switches to break-word: unlike `anywhere`, that keeps the column's
+   min-content at the widest whole segment, so names wrap only at the seams and a
+   table that still can't fit scrolls in its box (scroll region). The 646px
+   desktop column keeps identifiers whole: the <wbr>s are switched off there. */
 @media (max-width: 767px) {
+    .tt-body .post-container table th,
+    .tt-body .post-container table td {
+        padding: 10px 8px;
+    }
     .tt-body .post-container table :not(pre) > code {
         white-space: normal;
-        overflow-wrap: break-word;
+        overflow-wrap: anywhere;
         /* a wrapped chip keeps its border and padding on every line */
         -webkit-box-decoration-break: clone;
         box-decoration-break: clone;
     }
-    .tt-body .post-container table.tt-table-snug th,
-    .tt-body .post-container table.tt-table-snug td {
-        padding-left: 8px;
-        padding-right: 8px;
-    }
-    .tt-body .post-container table.tt-code-anywhere :not(pre) > code {
-        overflow-wrap: anywhere;
+    .tt-body .post-container table.tt-seamed :not(pre) > code {
+        overflow-wrap: break-word;
     }
 }
 @media (min-width: 768px) {

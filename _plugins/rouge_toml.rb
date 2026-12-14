@@ -12,6 +12,7 @@
 # Registered under the same tag; being defined after Rouge loads, it wins the lookup.
 # Builds run `bundle exec jekyll build` in Actions (deploy.yml), not GitHub's safe
 # mode, so _plugins/ is loaded.
+# Rouge 업그레이드 시 내장 TOML lexer 수정 여부 재확인 후 이 오버라이드 제거 검토
 
 require "rouge"
 
@@ -42,7 +43,7 @@ module Rouge
       # one top-level value; ends at the line break (arrays and multi-line
       # strings span lines inside their own states)
       state :value do
-        rule %r/\n/, Text, :pop!
+        rule %r/\r?\n/, Text, :pop!
         rule %r/[ \t]+/, Text
         rule %r/#.*$/, Comment
         mixin :literal
@@ -80,7 +81,7 @@ module Rouge
       end
 
       state :inline do
-        rule %r/[ \t]+/, Text
+        rule %r/\s+/, Text
         rule %r/\}/, Punctuation, :pop!
         rule %r/,/, Punctuation
         rule %r/(#{key})([ \t]*)(=)/ do
@@ -96,9 +97,9 @@ module Rouge
 
       state :dq do
         rule %r/"/, Str, :pop!
-        rule %r/\n/, Error, :pop!
+        rule %r/\r?\n/, Error, :pop!
         mixin :esc
-        rule %r/[^"\\\n]+/, Str
+        rule %r/[^"\\\r\n]+/, Str
         rule %r/\\/, Str
       end
 
@@ -111,8 +112,8 @@ module Rouge
 
       state :sq do
         rule %r/'/, Str, :pop!
-        rule %r/\n/, Error, :pop!
-        rule %r/[^'\n]+/, Str
+        rule %r/\r?\n/, Error, :pop!
+        rule %r/[^'\r\n]+/, Str
       end
 
       state :msq do
