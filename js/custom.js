@@ -446,12 +446,13 @@
             var table = wrapper.querySelector('table'), row = table && table.rows[0];
             if (!row) return;
             table.style.removeProperty('--tt-cell-pad-x');
+            if (!window.matchMedia('(max-width: 767px)').matches) return;
             var over = wrapper.scrollWidth - wrapper.clientWidth;
-            if (over <= 0) return;
+            if (over <= 1) return;
             var trim = Math.ceil(over / (2 * row.cells.length));
             if (trim > 4) return;
             table.style.setProperty('--tt-cell-pad-x', (8 - trim) + 'px');
-            if (wrapper.scrollWidth > wrapper.clientWidth) table.style.removeProperty('--tt-cell-pad-x');
+            if (wrapper.scrollWidth > wrapper.clientWidth + 1) table.style.removeProperty('--tt-cell-pad-x');
         }
         function updateScrollRegions() {
             document.querySelectorAll('.post-container .table-responsive, .post-container pre').forEach(function(el) {
@@ -558,7 +559,7 @@
     function initTableCodeBreaks() {
         document.querySelectorAll('.post-container table').forEach(function(table) {
             table.querySelectorAll('code').forEach(function(code) {
-                if (code.closest('pre') || code.querySelector('wbr')) return;
+                if (code.closest('pre') || code.querySelector('wbr, .tt-glue')) return;
                 var before = code.previousSibling;
                 if (before && before.nodeType === 3 && /\/$/.test(before.nodeValue) &&
                     before.previousSibling && before.previousSibling.nodeName === 'CODE') {
