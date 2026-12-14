@@ -188,7 +188,12 @@ impl Notifier for Slack {
         format!("slack: {msg}")
     }
 }
+```
 
+크기를 재고 다운캐스트하는 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 fn main() {
     println!("&Email            = {} bytes", size_of::<&Email>());
     println!("&dyn Notifier     = {} bytes", size_of::<&dyn Notifier>());
@@ -317,7 +322,12 @@ impl Codec for Json {
         Box::new(self.clone())
     }
 }
+```
 
+`Csv` 구현과 `Box<dyn Codec>`의 `Clone`, 그리고 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 impl Codec for Csv {
     fn name(&self) -> String {
         format!("csv({})", self.sep)
@@ -404,7 +414,12 @@ where
     }
     found
 }
+```
 
+같은 예제의 뒷부분은 제네릭 파라미터 쪽이다.
+
+```rust
+// (앞 블록에 이어서)
 // 제네릭 파라미터: 한 타입이 여러 번 구현할 수 있다 (From<T>처럼)
 trait Render<Format> {
     fn render(&self) -> String;
@@ -661,7 +676,12 @@ impl Email {
         &self.0
     }
 }
+```
 
+단위 혼동을 막는 타입과 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 // 3) 단위 혼동 막기
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
 struct Millis(u64);
@@ -728,15 +748,12 @@ struct OrderService { repo: Arc<dyn OrderRepo> }     // 2) 트레이트 객체
 
 ## 정리
 
-- Rust 제네릭은 타입마다 함수를 새로 만든다. `nm`으로 보면 `find_by_id::<User>`와 `find_by_id::<Order>`가 따로 있다. 그래서 제네릭 안에서 `T::default()`, `T::CONST`를 쓸 수 있다. Java는 디스크립터가 `(List)Object` 하나로 소거되어 런타임에 `T`를 모르고, 잘못 섞인 값은 꺼낼 때 `ClassCastException`이 난다.
-- `&dyn Trait`과 `Box<dyn Trait>`은 (데이터, vtable) 16바이트 fat pointer다. 기본은 제네릭, 서로 다른 구현을 한 컬렉션에 담거나 런타임에 고를 때 `dyn`, 경우의 수가 닫혀 있으면 enum(Java의 sealed interface)이다.
-- 제네릭 메서드, `Self` 반환, `self` 없는 연관 함수가 있으면 dyn 호환이 아니다(E0038). `where Self: Sized`로 메서드를 빼거나 `clone_box` 패턴으로 바꾼다.
-- 구현 하나에 하나로 정해지는 타입은 연관 타입, 여러 번 구현할 수 있어야 하면 제네릭 파라미터. 후자는 호출 쪽에서 완전 한정 경로가 필요할 수 있다(E0283).
-- 반환 위치 `impl Trait`은 숨긴 **한** 타입이다. 분기마다 다른 타입이면 `Box<dyn Trait>`이나 enum.
-- 블랭킷 impl로 조건을 만족하는 모든 타입에 트레이트를 구현한다. 겹치는 구현은 E0119로 금지된다.
-- 트레이트와 타입이 둘 다 남의 것이면 구현할 수 없다(고아 규칙, E0117). newtype으로 감싸면 되고, newtype은 크기 비용 없이 검증된 값과 단위 구분까지 준다.
+- Rust 제네릭은 타입마다 함수를 새로 만들어(`nm`에 `find_by_id::<User>`, `::<Order>`가 따로 있다) 제네릭 안에서 `T::default()`를 쓸 수 있다. Java는 `(List)Object` 하나로 소거되고 잘못 섞인 값은 꺼낼 때 `ClassCastException`이 난다.
+- `dyn Trait`은 16바이트 fat pointer다. 기본은 제네릭, 서로 다른 구현을 섞을 때 `dyn`, 경우가 닫혀 있으면 enum이다. 제네릭 메서드나 `Self` 반환이 있으면 dyn 호환이 아니므로(E0038) `where Self: Sized`나 `clone_box`로 푼다.
+- 구현 하나에 하나로 정해지는 타입은 연관 타입, 여러 번 구현할 수 있어야 하면 제네릭 파라미터다. 반환 위치 `impl Trait`은 숨긴 **한** 타입이다.
+- 블랭킷 impl은 조건을 만족하는 모든 타입에 구현하고 겹침은 금지된다(E0119). 트레이트와 타입이 둘 다 남의 것이면 고아 규칙(E0117)에 걸리므로 newtype으로 감싼다.
 
-이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 있다.
+이 시리즈의 다른 글로 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/), [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [Axum과 SQLx로 REST API 만들기](/2026/12/10/rust-axum-rest-api/)가 있다. 이어서 [모듈과 Cargo](/2026/12/14/rust-modules-cargo/), [테스트와 벤치마크](/2026/12/14/rust-testing-benchmarks/), [관측성과 배포](/2026/12/14/rust-observability-deployment/)에서 프로젝트 구성부터 운영까지 다룬다.
 
 ## 참고 자료
 

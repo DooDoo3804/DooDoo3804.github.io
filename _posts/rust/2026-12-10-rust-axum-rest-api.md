@@ -22,11 +22,11 @@ categories:
 
 ## 들어가며
 
-앞의 여덟 편은 언어를 다뤘다. 이번에는 백엔드 개발자가 실제로 만드는 것, REST API 서버를 처음부터 끝까지 만든다. 프레임워크는 Tokio 팀이 관리하는 [Axum](https://github.com/tokio-rs/axum), DB 접근은 [SQLx](https://github.com/launchbadge/sqlx)다.
+앞의 여덟 편은 언어를 다뤘다. 이번에는 REST API 서버를 처음부터 끝까지 만든다. 프레임워크는 [Axum](https://github.com/tokio-rs/axum), DB 접근은 [SQLx](https://github.com/launchbadge/sqlx)다.
 
-Spring Boot에 익숙하다면 처음에 허전할 것이다. 컴포넌트 스캔도, `@Autowired`도, `@ControllerAdvice`도 없다. Axum은 그 자리를 **함수와 트레이트**로 채운다. 핸들러는 평범한 `async fn`이고, 요청에서 무엇을 꺼낼지는 인자 타입이 정하고, 에러가 어떤 HTTP 응답이 될지는 `IntoResponse` 구현이 정한다. 리플렉션이 없으니 연결이 틀리면 대부분 컴파일 에러로 드러난다.
+Axum에는 컴포넌트 스캔도, `@Autowired`도, `@ControllerAdvice`도 없다. 그 자리를 **함수와 트레이트**가 채운다. 요청에서 무엇을 꺼낼지는 핸들러의 인자 타입이, 에러가 어떤 응답이 될지는 `IntoResponse` 구현이 정한다. 리플렉션이 없으니 연결이 틀리면 대부분 컴파일 에러로 드러난다.
 
-이 글에서 앞 편의 내용은 다시 설명하지 않는다. `async`/`.await`와 Tokio 런타임은 [async/await와 Tokio](/2026/12/07/rust-async-tokio/), `thiserror`와 `?`는 [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/#3-thiserror와-anyhow-직접-만들-것과-맡길-것), `#[derive(Serialize)]`가 만드는 코드는 [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/#32-serde의-deriveserialize가-만드는-것), 공유 상태에 `Arc`를 쓰는 이유는 [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/#8-스레드를-넘으면-arc-mutex-rwlock-atomic-lazylock)에서 다뤘다.
+앞 편 내용은 다시 설명하지 않는다: [async와 Tokio](/2026/12/07/rust-async-tokio/), [thiserror와 ?](/2026/12/07/rust-error-handling-concurrency/#3-thiserror와-anyhow-직접-만들-것과-맡길-것), [serde derive](/2026/12/07/rust-macros-unsafe/#32-serde의-deriveserialize가-만드는-것), [공유 상태의 Arc](/2026/12/10/rust-smart-pointers/#8-스레드를-넘으면-arc-mutex-rwlock-atomic-lazylock).
 
 **실행 환경:**
 
@@ -82,16 +82,13 @@ http-body-util = "=0.1.5"
 tokio = { version = "=1.54.1", features = ["test-util"] }
 ```
 
-소스는 기동(main.rs), 상태·DB 연결·라우터 조립(lib.rs), 핸들러(users.rs), 에러 응답(error.rs), 미들웨어(middleware.rs)로 나누고, 마이그레이션과 통합 테스트를 따로 뒀다.
+소스는 기동, 라우터 조립, 핸들러, 에러, 미들웨어 파일로 나눴다. 스타터 같은 묶음 의존성은 없고 하나씩 고른다.
 
-Spring Boot 스타터처럼 "웹 + JSON + DB"를 한 번에 주는 의존성은 없고, 필요한 것을 하나씩 고른다. 역할은 이렇다.
+- **tokio**와 **axum**: async 런타임과, 그 위의 라우팅·추출자·응답 변환. HTTP 처리 자체는 hyper가 한다.
+- **tower / tower-http**: 미들웨어 추상화(`Service`, `Layer`)와 HTTP용 기성 미들웨어. Axum은 자체 미들웨어 시스템 없이 tower를 그대로 쓴다.
+- **sqlx**: async SQL 클라이언트. ORM이 아니라 `JdbcTemplate`에 가깝다.
 
-- **tokio**: async 런타임. Axum은 그 위에서 돈다.
-- **axum**: 라우팅, 추출자, 응답 변환. HTTP 처리 자체는 `hyper`가 한다.
-- **tower / tower-http**: `Service`와 `Layer`라는 미들웨어 추상화(tower)와, 타임아웃·CORS·압축·트레이싱 같은 HTTP용 기성 미들웨어(tower-http). Axum은 자체 미들웨어 시스템을 만들지 않고 tower를 그대로 쓴다.
-- **sqlx**: async SQL 클라이언트. ORM이 아니라 SQL을 직접 쓰고, 결과를 구조체로 매핑한다. JPA보다는 `JdbcTemplate`에 가깝다.
-
-`lib.rs`와 `main.rs`를 나눈 것은 테스트 때문이다. 통합 테스트(`tests/`)는 라이브러리 크레이트만 가져다 쓸 수 있으므로, 라우터를 만드는 코드를 `lib.rs`에 둬야 테스트에서 같은 앱을 조립할 수 있다.
+lib.rs와 main.rs를 나눈 것은 통합 테스트가 라이브러리 크레이트만 가져다 쓸 수 있기 때문이다.
 
 스키마는 마이그레이션 파일로 둔다. Flyway의 `V1__create_users.sql`과 같은 역할이다.
 
@@ -135,11 +132,11 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 ```
 
-Spring Boot의 `SpringApplication.run()`이 하는 일(설정 읽기, 빈 생성, 내장 톰캣 기동)을 `main`에서 손으로 한다. 숨은 단계가 없어서 기동 순서가 코드 순서 그대로다.
+`SpringApplication.run()`이 하는 일(설정 읽기, 빈 생성, 내장 톰캣 기동)을 `main`에서 손으로 한다. 기동 순서가 코드 순서 그대로다.
 
-- 설정은 환경 변수로 받았다. `application.yml`과 프로파일에 해당하는 것이 필요하면 `config`나 `figment` 크레이트를 쓰는데, 작은 서비스는 환경 변수와 `std::env::var`로 충분하다.
+- 설정은 환경 변수로 받았다. 파일과 환경별 계층은 [관측성과 배포](/2026/12/14/rust-observability-deployment/#3-설정-파일-환경-환경-변수의-계층)에서 다룬다.
 - `axum::serve`는 리스너와 `Router`를 받아 HTTP 서버를 돌린다.
-- `with_graceful_shutdown`에 넘긴 future가 끝나면(여기서는 Ctrl+C) 새 연결을 받지 않고, 처리 중인 요청이 끝나기를 기다린 뒤 반환한다. 실행 중인 서버에 SIGINT를 보내자 마지막 로그로 `shutdown signal received`가 찍혔다(9절). Kubernetes에서 SIGTERM을 받으려면 `tokio::signal::unix::signal(SignalKind::terminate())`도 함께 기다리면 된다.
+- `with_graceful_shutdown`에 넘긴 future가 끝나면(여기서는 Ctrl+C) 새 연결을 받지 않고, 처리 중인 요청이 끝나기를 기다린 뒤 반환한다. 컨테이너가 보내는 SIGTERM까지 받는 버전은 [관측성과 배포](/2026/12/14/rust-observability-deployment/#9-main과-graceful-shutdown)에 있다.
 
 ---
 
@@ -216,9 +213,9 @@ pub fn app(state: AppState) -> Router {
 
 **`with_state`.** 라우터 전체에 상태를 주입하고, 핸들러는 `State<AppState>` 인자로 꺼내 쓴다(5절). 상태 타입이 맞지 않는 핸들러를 등록하면 컴파일 에러다. Spring에서 빈이 없을 때 기동 중에 예외가 나는 것과 달리 빌드 단계에서 걸린다.
 
-**상태는 싸게 복제되어야 한다.** Axum은 요청마다 상태를 복제해 핸들러에 넘긴다. SQLx의 커넥션 풀은 내부가 `Arc`라 복제해도 풀은 하나이고 참조 카운트만 오른다. API 키를 String이 아니라 `Arc<str>`로 둔 것도 요청마다 문자열을 복사하지 않기 위해서다. 바뀌는 상태(캐시, 카운터)가 필요하면 RwLock이나 Atomic 필드를 추가한다. 상태 구조체가 곧 Spring 컨테이너의 "싱글턴 빈 모음"인데, 누가 무엇을 쓰는지 타입으로 드러난다.
+**상태는 싸게 복제되어야 한다.** Axum은 요청마다 상태를 복제해 핸들러에 넘긴다. SQLx의 커넥션 풀은 내부가 `Arc`라 복제해도 풀은 하나이고 참조 카운트만 오른다. API 키를 String이 아니라 `Arc<str>`로 둔 것도 요청마다 문자열을 복사하지 않기 위해서다. 상태 구조체가 곧 Spring 컨테이너의 "싱글턴 빈 모음"이다.
 
-**인메모리 SQLite 주의점.** `sqlite::memory:`는 커넥션마다 별도의 빈 DB가 생기므로 커넥션을 하나로 고정하고, 커넥션이 닫혀 DB가 사라지지 않도록 유휴 시간·최대 수명을 껐다. 파일 DB나 PostgreSQL(`PgPoolOptions`)에서는 `max_connections`를 HikariCP의 `maximumPoolSize`처럼 정하면 된다. PostgreSQL로 바꾸면 SQL의 바인드 자리표시자가 `?`에서 `$1`로 바뀐다.
+**인메모리 SQLite 주의점.** `sqlite::memory:`는 커넥션마다 별도의 빈 DB가 생기므로 커넥션을 하나로 고정하고, 커넥션이 닫혀 DB가 사라지지 않도록 유휴 시간·최대 수명을 껐다. PostgreSQL에서는 `max_connections`를 HikariCP의 `maximumPoolSize`처럼 정하고, 자리표시자가 `?` 대신 `$1`이 된다.
 
 **`sqlx::migrate!()`**는 매크로다. 컴파일할 때 `migrations/` 디렉터리의 SQL을 읽어 바이너리에 넣고, `run`이 기동 시점에 아직 적용되지 않은 것만 실행한다. 적용 이력은 DB의 `_sqlx_migrations` 테이블에 남는다. Flyway의 `flyway_schema_history`와 같은 구조다.
 
@@ -344,9 +341,9 @@ pub async fn delete_user(
 
 Spring MVC는 어노테이션을 보고 런타임에 인자 리졸버가 값을 채운다. Axum은 **인자 타입 자체**가 추출 방법이다. `Path<i64>`는 경로 파라미터를 i64로, `Query<ListParams>`는 쿼리 문자열을 serde로 구조체에, `State<AppState>`는 라우터 상태를 꺼낸다는 뜻이다. `Path(id)`처럼 인자 자리에서 바로 구조 분해할 수 있다.
 
-각 추출자는 본문이 아닌 부분(헤더·경로·쿼리)을 읽는 `FromRequestParts`나 본문을 소비하는 `FromRequest`를 구현한 타입이다. 규칙이 하나 있다. **본문을 소비하는 추출자는 마지막 인자 하나만** 가능하다. 본문은 스트림이라 한 번만 읽을 수 있기 때문이고, create_user에서 AppJson이 마지막에 있는 이유다. 순서를 바꾸면 메시지가 장황한 컴파일 에러가 나는데, 핸들러에 `#[axum::debug_handler]`를 붙이면 원인을 짚어 준다(macros feature).
+추출자는 `FromRequestParts`(헤더·경로·쿼리)나 `FromRequest`(본문 소비)를 구현한 타입이다. 본문은 스트림이라 한 번만 읽을 수 있으므로 **본문을 소비하는 추출자는 마지막 인자 하나만** 가능하다. 순서를 바꾸면 메시지가 장황한 컴파일 에러가 나는데, 핸들러에 `#[axum::debug_handler]`를 붙이면 원인을 짚어 준다(macros feature).
 
-추출에 실패하면 핸들러는 호출되지 않고 추출자의 **거절(rejection)** 응답이 바로 나간다. `/users/abc`의 `Path<i64>`, `?limit=abc`의 `Query`, 필드가 빠진 JSON이 그렇다. 실제 응답은 9절에서 본다.
+추출에 실패하면 핸들러는 호출되지 않고 추출자의 **거절(rejection)** 응답이 바로 나간다. 실제 응답은 9절에서 본다.
 
 ### 5.2 반환 타입도 트레이트다
 
@@ -371,7 +368,7 @@ Ok((StatusCode::CREATED, AppJson(user)))
 - **`RETURNING`**: INSERT한 행을 바로 돌려받는다. SQLite 3.35+와 PostgreSQL이 지원한다. JPA의 `save()`가 ID를 채워 주던 일을 SQL 한 줄로 한다.
 - **유일 제약 위반**: 데이터베이스 에러의 `is_unique_violation()`으로 드라이버에 상관없이 판별해 409로 바꿨다. Spring에서 DataIntegrityViolationException을 잡아 분기하던 일이다.
 
-이 글은 런타임에 SQL을 넘기는 `query_as` 함수를 썼다. SQLx의 대표 기능인 **`query!`/`query_as!` 매크로**는 컴파일할 때 실제 DB(또는 `cargo sqlx prepare`로 저장해 둔 쿼리 메타데이터)에 SQL을 보내 문법, 컬럼 이름과 타입, NULL 가능 여부를 검사하고 결과 타입까지 만든다([매크로와 unsafe](/2026/12/07/rust-macros-unsafe/#33-속성-매크로와-함수형-매크로)의 함수형 매크로). 오타 난 컬럼명이 빌드 에러가 되는 대신, 빌드 환경에 `DATABASE_URL`이나 `.sqlx` 디렉터리가 필요하다. 이 글의 예제는 DB 없이 빌드되도록 함수 버전을 썼고 매크로 버전은 실행해 보지 않았다.
+이 글은 런타임에 SQL을 넘기는 `query_as` 함수를 썼다. SQLx의 대표 기능인 **`query!`/`query_as!` 매크로**는 컴파일할 때 실제 DB(또는 `cargo sqlx prepare`로 저장한 메타데이터)로 SQL과 컬럼 타입을 검사하고 결과 타입까지 만든다. 대신 빌드 환경에 DB 접속 정보나 `.sqlx` 디렉터리가 필요하다. 이 글의 예제는 DB 없이 빌드되도록 함수 버전을 썼고 매크로 버전은 실행해 보지 않았다.
 
 트랜잭션은 이런 모양이다(이 부분은 이 글에서 실행하지 않았다).
 
@@ -456,9 +453,9 @@ impl<T: serde::Serialize> IntoResponse for AppJson<T> {
 }
 ```
 
-- **도메인 에러 → 상태 코드 매핑이 `match` 하나에 모여 있다.** `@ExceptionHandler` 메서드 여러 개를 하나의 match로 바꾼 것이고, enum에 변형을 추가하고 매핑을 빠뜨리면 컴파일 에러(E0004)가 난다. Spring에서는 새 예외 클래스를 만들고 핸들러를 빠뜨려도 컴파일은 되고, 실행 중에 기본 처리로 넘어가 스택 트레이스 로그와 함께 500이 나간다. 빠뜨린 것을 아는 시점이 빌드냐 운영이냐의 차이다.
+- **도메인 에러 → 상태 코드 매핑이 `match` 하나에 모여 있다.** `@ExceptionHandler` 메서드 여러 개를 하나의 match로 바꾼 것이고, enum에 변형을 추가하고 매핑을 빠뜨리면 컴파일 에러(E0004)가 난다. Spring에서는 핸들러를 빠뜨려도 컴파일은 되고 실행 중에 스택 트레이스 로그와 함께 500이 나간다.
 - **DB 에러는 내용을 숨긴다.** `sqlx::Error`의 메시지에는 SQL이나 스키마 정보가 들어 있을 수 있으므로 응답에는 일반 문구만 내고 원인은 로그로 남긴다. 실무에서는 `eprintln!` 대신 `tracing::error!`를 쓴다.
-- **AppJson은 거절을 우리 형식으로 바꾸는 추출자다.** 기본 Json 추출자의 거절 응답은 평문이다. `#[from_request(via(Json), rejection(AppError))]`는 "Json으로 추출하되, 실패하면 그 거절을 AppError로 변환하라"는 뜻이고, BadJson 변형의 `#[from]`이 그 변환을 제공한다. 상태 코드는 Axum이 정한 것(400/415/422)을 그대로 쓴다. Spring에서 본문 변환 예외를 `@ControllerAdvice`로 잡아 공통 에러 포맷으로 바꾸던 일이다. Axum 문서의 error-handling 예제도 같은 방식을 쓴다.
+- **AppJson은 거절을 우리 형식으로 바꾸는 추출자다.** 기본 Json 추출자의 거절 응답은 평문이다. `#[from_request(via(Json), rejection(AppError))]`는 "Json으로 추출하되, 실패하면 그 거절을 AppError로 변환하라"는 뜻이고, BadJson 변형의 `#[from]`이 그 변환을 제공한다. 상태 코드는 Axum이 정한 것(400/415/422)을 그대로 쓴다. Spring에서 본문 변환 예외를 `@ControllerAdvice`로 잡던 일이다.
 
 이 글에서는 Json만 감쌌기 때문에 Path와 Query의 거절은 여전히 기본 평문 응답이다(9절의 /users/abc). 모든 에러를 JSON으로 통일하려면 같은 방식으로 AppPath, AppQuery를 만든다.
 
@@ -515,15 +512,9 @@ pub async fn require_api_key(State(state): State<AppState>, req: Request, next: 
 
 **`layer`와 `route_layer`.** layer는 매칭되는 라우트가 없을 때의 404까지 포함한 라우터 전체를 감싸고, route_layer는 **매칭된 라우트에만** 적용된다. 인증을 route_layer로 건 이유다. layer로 걸었다면 존재하지 않는 경로에도 401이 났을 것이다. 다만 경로는 맞고 메서드가 틀린 경우(PUT /users/2)는 매칭으로 취급되어 인증이 먼저 돈다. 9절의 마지막 요청이 405가 아니라 401을 받은 이유다. Spring Security라면 POST에만 인증을 걸었을 때 이 요청은 인증을 거치지 않고 405가 되고, `anyRequest().authenticated()`로 나머지 전체에 인증을 걸었을 때만 401이 된다.
 
-**순서.** 나중에 추가한 레이어가 바깥쪽이다. 요청은 바깥에서 안으로, 응답은 안에서 밖으로 지난다.
+**순서.** 나중에 추가한 레이어가 바깥쪽이다. `.layer(a).layer(b)`라면 b가 a를 감싸서, 요청은 b → a → 핸들러 순으로, 응답은 그 반대로 지난다. 위 코드는 TimeoutLayer 다음에 access_log를 추가했으므로 access_log가 가장 바깥이고, 타임아웃으로 생긴 408 응답도 로그에 찍힌다. 반대로 access_log를 안쪽에 두면 타임아웃이 그 future까지 통째로 drop하므로 `next.run` 뒤의 로그 줄이 실행되지 않아, 타임아웃된 요청은 로그에 남지 않는다. Spring에서 `@Order`로 정하던 필터 순서가 등록 순서로 정해진다.
 
-```rust
-router.layer(a).layer(b) // b가 a를 감싼다: 요청은 b → a → 핸들러
-```
-
-위 코드는 TimeoutLayer 다음에 access_log를 추가했으므로 access_log가 가장 바깥이고, 타임아웃으로 생긴 408 응답도 로그에 찍힌다. 반대로 access_log를 안쪽에 두면 타임아웃이 그 future까지 통째로 drop하므로 `next.run` 뒤의 로그 줄이 실행되지 않아, 타임아웃된 요청은 로그에 남지 않는다. 여러 레이어를 위에서 아래 순서로 읽히게 쓰려면 `tower::ServiceBuilder`로 묶는다. Spring에서 `@Order`로 정하던 필터 순서가 등록 순서로 정해진다.
-
-**tower-http의 기성 레이어.** TimeoutLayer는 핸들러가 정해진 시간 안에 끝나지 않으면 그 future를 drop하고([취소는 drop이다](/2026/12/07/rust-async-tokio/#7-join과-select-취소는-drop이다)) 408을 돌려준다. 같은 크레이트에 CORS, 압축, tracing 연동 요청 로그, 본문 크기 제한 레이어 등이 있다. 이 레이어들은 tower의 `Service` 트레이트 위에 있으므로 Axum 전용이 아니라 hyper·tonic(gRPC) 서버에도 그대로 쓴다.
+**tower-http의 기성 레이어.** TimeoutLayer는 핸들러가 정해진 시간 안에 끝나지 않으면 그 future를 drop하고([취소는 drop이다](/2026/12/07/rust-async-tokio/#7-join과-select-취소는-drop이다)) 408을 돌려준다. 같은 크레이트에 CORS, 압축, 요청 로그 레이어 등이 있고, tower 위에 있으므로 tonic(gRPC) 서버에도 그대로 쓴다.
 
 ---
 
@@ -594,11 +585,8 @@ $ curl -s -w ' [%{http_code}]' http://127.0.0.1:3000/users/1
 
 $ curl -s -w ' [%{http_code}]' -X PUT http://127.0.0.1:3000/users/2
 {"error":"missing or invalid api key"} [401]
-```
 
-`Query`와 `Path`의 거절은 감싸지 않았으므로 평문이다(7절). 서버 쪽 `access_log` 출력은 요청마다 한 줄씩 찍혔다(앞부분과 끝부분만 옮긴다. 처리 시간은 실행마다 다르다). 마지막 줄은 SIGINT를 보낸 뒤 graceful shutdown 블록이 찍은 것이다.
-
-```text
+# 서버 쪽 access_log (앞부분과 끝부분)
 listening on 127.0.0.1:3000
 GET /health -> 200 (27us)
 POST /users -> 201 (227us)
@@ -606,6 +594,8 @@ POST /users -> 201 (227us)
 PUT /users/2 -> 401 (14us)
 shutdown signal received
 ```
+
+`Query`와 `Path`의 거절은 감싸지 않았으므로 평문이다(7절). 서버 로그는 요청마다 한 줄씩 찍혔고(처리 시간은 실행마다 다르다), 마지막 줄은 SIGINT를 보낸 뒤 graceful shutdown 블록이 찍은 것이다.
 
 ---
 
@@ -758,32 +748,29 @@ test create_then_get ... ok
 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 ```
 
-- **테스트마다 새 인메모리 DB.** `test_app()`이 매번 `sqlite::memory:`에 연결하고 마이그레이션을 돌리므로 테스트끼리 데이터가 섞이지 않는다. `cargo test`는 테스트를 기본적으로 병렬 실행하는데, 각자 DB가 따로라 문제없다. Spring의 `@Transactional` 롤백 테스트나 `@DirtiesContext` 없이 격리가 된다. `#[sqlx::test]` 속성을 쓰면 PostgreSQL·MySQL·SQLite 모두에서 테스트마다 격리된 DB를 만들고 풀을 인자로 넘겨준다(이 글에서는 쓰지 않았다).
+- **테스트마다 새 인메모리 DB.** `test_app()`이 매번 새 DB에 마이그레이션을 돌리므로, 병렬로 실행되는 테스트끼리 데이터가 섞이지 않는다. `@Transactional` 롤백이나 `@DirtiesContext` 없이 격리된다. `#[sqlx::test]` 속성도 같은 격리를 제공한다(이 글에서는 쓰지 않았다).
 - **`app.clone().oneshot(req)`**: `oneshot`은 서비스를 소비하므로 복제해서 쓴다. `Router` 복제는 내부가 `Arc`라 싸다.
 - **본문 읽기**: 응답 본문은 스트림이라 `http_body_util::BodyExt::collect`로 모아서 바이트로 바꾼다.
-- **`start_paused = true`**: Tokio의 가상 시간이다. 시간이 멈춘 상태로 시작하고, 모든 태스크가 타이머를 기다리면 런타임이 시계를 다음 타이머까지 바로 돌린다. 그래서 "10초 걸리는 핸들러에 5초 타임아웃"을 검증하는 테스트가 실제로 5초를 기다리지 않는다. 4개 테스트 전체가 0.01초에 끝났다. `tokio`의 `test-util` feature가 필요하다.
+- **`start_paused = true`**: Tokio의 가상 시간이다. 모든 태스크가 타이머를 기다리면 런타임이 시계를 바로 다음 타이머로 돌리므로, "10초 걸리는 핸들러에 5초 타임아웃" 테스트가 실제로 기다리지 않는다. `test-util` feature가 필요하다. 테스트 도구 전반은 [테스트와 벤치마크](/2026/12/14/rust-testing-benchmarks/)에서 다룬다.
 
 ---
 
-## 11. Spring Boot에서 넘어올 때 달라지는 감각
+## 11. Spring Boot와 가장 다른 점: 블로킹 호출
 
-- **연결 오류가 기동이 아니라 빌드에서 난다.** 상태 타입이 안 맞는 핸들러, 본문 추출자 두 개, `IntoResponse`가 없는 반환 타입은 컴파일되지 않는다. 대신 그 에러 메시지가 제네릭 트레이트 바운드 형태라 처음엔 읽기 어렵다. `#[axum::debug_handler]`를 붙여 본다.
-- **블로킹 호출을 조심한다.** 핸들러는 Tokio 워커 스레드에서 돈다. 동기 DB 드라이버, 무거운 해싱, 동기 파일 I/O를 핸들러에서 그대로 부르면 다른 요청까지 멈춘다. SQLx처럼 async 드라이버를 쓰고, 어쩔 수 없는 동기 작업은 `spawn_blocking`으로 보낸다([async/await와 Tokio](/2026/12/07/rust-async-tokio/#10-블로킹-작업-spawn_blocking)). 요청마다 스레드를 주는 톰캣 모델과 가장 크게 다른 점이다. Spring Boot 3.2+에서 `spring.threads.virtual.enabled=true`로 가상 스레드를 켜면 블로킹 호출이 캐리어 스레드를 놓아주지만, Tokio에는 그런 장치가 없으므로 블로킹 호출을 직접 피해야 한다.
-- **생태계는 조립식이다.** 검증(`validator`), 설정(`config`), 로깅(`tracing` + `TraceLayer`), OpenAPI(`utoipa`)를 각각 고른다. ORM도 기본이 아니어서 SQLx로 SQL을 직접 쓰며, 필요하면 SeaORM이나 Diesel이 있다.
+핸들러는 Tokio 워커 스레드에서 돈다. 동기 드라이버나 무거운 계산을 그대로 부르면 다른 요청까지 멈추므로, async 드라이버를 쓰고 동기 작업은 [`spawn_blocking`](/2026/12/07/rust-async-tokio/#10-블로킹-작업-spawn_blocking)으로 보낸다. Spring Boot 3.2+의 가상 스레드는 블로킹 호출이 캐리어 스레드를 놓아주지만, Tokio에는 그런 장치가 없다.
 
 ---
 
 ## 정리
 
-- Axum 앱은 `Router` 하나다. 경로와 메서드 라우터를 `route`로 등록하고(0.8부터 `{id}` 문법), `merge`로 합치며, `with_state`로 상태를 주입한다.
-- 추출자는 인자 타입이다. `Path`, `Query`, `State`는 요청의 일부를, `Json`처럼 본문을 소비하는 추출자는 마지막 인자 하나만 가능하다. 실패하면 핸들러 대신 거절 응답이 나간다.
-- `AppState`는 요청마다 복제되므로 싸게 복제되도록 만든다. SQLx의 `Pool`은 내부가 `Arc`다.
-- SQLx는 `query_as` + `FromRow`로 SQL 결과를 구조체에 매핑하고, `migrate!()`가 Flyway 역할을 한다. `query!` 매크로는 컴파일 시점에 SQL을 검사한다.
-- 에러는 `thiserror` enum + `IntoResponse` 구현 하나로 상태 코드와 JSON 본문을 정한다. `#[from_request(via(Json), rejection(AppError))]`로 추출 실패도 같은 형식으로 바꾼다.
-- 미들웨어는 tower 레이어다. `from_fn`이 서블릿 필터 역할을 하고, 나중에 추가한 레이어가 바깥이다. `route_layer`는 매칭된 라우트에만 적용된다.
-- `Router`는 `Service`이므로 `oneshot`으로 소켓 없이 통합 테스트한다. 테스트마다 인메모리 DB를 새로 만들고, 시간 관련 동작은 `start_paused`로 기다리지 않고 검증한다.
+- Axum 앱은 `Router` 하나다. `route`로 등록하고(0.8부터 `{id}` 문법), `merge`로 합치며, `with_state`로 싸게 복제되는 상태를 주입한다.
+- 추출자는 인자 타입이고, 본문을 소비하는 추출자는 마지막 인자 하나만 가능하다. 실패하면 핸들러 대신 거절 응답이 나간다.
+- SQLx는 `query_as` + `FromRow`로 결과를 매핑하고, `migrate!()`가 Flyway 역할을 한다.
+- 에러는 `thiserror` enum의 `IntoResponse` 구현 하나로 상태 코드와 JSON 본문을 정하고, 추출 실패도 같은 형식으로 바꾼다.
+- 미들웨어는 tower 레이어다. 나중에 추가한 레이어가 바깥이고, `route_layer`는 매칭된 라우트에만 적용된다.
+- `Router`는 `Service`이므로 `oneshot`으로 소켓 없이 통합 테스트한다.
 
-처음부터 읽으려면 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)에서 시작하면 되고, 나머지 글은 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)다.
+처음부터 읽으려면 [소유권과 빌림](/2026/12/07/rust-ownership-borrowing/)에서 시작하면 되고, 나머지 글은 [라이프타임과 트레이트](/2026/12/07/rust-lifetimes-traits/), [에러 처리와 동시성](/2026/12/07/rust-error-handling-concurrency/), [이터레이터와 클로저](/2026/12/07/rust-iterators-closures/), [async/await와 Tokio](/2026/12/07/rust-async-tokio/), [매크로와 unsafe](/2026/12/07/rust-macros-unsafe/), [스마트 포인터와 내부 가변성](/2026/12/10/rust-smart-pointers/), [제네릭과 트레이트 객체 심화](/2026/12/10/rust-generics-trait-objects/)다. 이어서 [모듈과 Cargo](/2026/12/14/rust-modules-cargo/), [테스트와 벤치마크](/2026/12/14/rust-testing-benchmarks/), [관측성과 배포](/2026/12/14/rust-observability-deployment/)에서 프로젝트 구성부터 운영까지 다룬다.
 
 ## 참고 자료
 
