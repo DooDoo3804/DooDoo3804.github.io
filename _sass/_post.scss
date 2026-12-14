@@ -558,7 +558,8 @@ a.tt-tag:hover {
 @media (max-width: 767px) {
     .tt-body .post-container table th,
     .tt-body .post-container table td {
-        padding: 10px 8px;
+        /* --tt-cell-pad-x: set by snugTable (custom.js) on a table a few px too wide */
+        padding: 10px var(--tt-cell-pad-x, 8px);
     }
     .tt-body .post-container table :not(pre) > code {
         white-space: normal;
@@ -570,6 +571,7 @@ a.tt-tag:hover {
     .tt-body .post-container table.tt-seamed :not(pre) > code {
         overflow-wrap: break-word;
     }
+    .tt-body .post-container table .tt-glue { white-space: nowrap; }
 }
 @media (min-width: 768px) {
     .tt-body .post-container table wbr.tt-seam { display: none; }
