@@ -188,7 +188,12 @@ impl Notifier for Slack {
         format!("slack: {msg}")
     }
 }
+```
 
+크기를 재고 다운캐스트하는 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 fn main() {
     println!("&Email            = {} bytes", size_of::<&Email>());
     println!("&dyn Notifier     = {} bytes", size_of::<&dyn Notifier>());
@@ -317,7 +322,12 @@ impl Codec for Json {
         Box::new(self.clone())
     }
 }
+```
 
+`Csv` 구현과 `Box<dyn Codec>`의 `Clone`, 그리고 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 impl Codec for Csv {
     fn name(&self) -> String {
         format!("csv({})", self.sep)
@@ -404,7 +414,12 @@ where
     }
     found
 }
+```
 
+같은 예제의 뒷부분은 제네릭 파라미터 쪽이다.
+
+```rust
+// (앞 블록에 이어서)
 // 제네릭 파라미터: 한 타입이 여러 번 구현할 수 있다 (From<T>처럼)
 trait Render<Format> {
     fn render(&self) -> String;
@@ -661,7 +676,12 @@ impl Email {
         &self.0
     }
 }
+```
 
+단위 혼동을 막는 타입과 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 // 3) 단위 혼동 막기
 #[derive(Debug, Clone, Copy, PartialEq, PartialOrd)]
 struct Millis(u64);

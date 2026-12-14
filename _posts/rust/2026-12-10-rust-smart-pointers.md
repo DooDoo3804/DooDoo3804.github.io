@@ -329,7 +329,12 @@ fn path(c: &Category) -> String {
         None => c.name.clone(),
     }
 }
+```
 
+drop 시점을 보여 주는 `Drop` 구현과 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 impl Drop for Category {
     fn drop(&mut self) {
         println!("[drop] {}", self.name);
@@ -673,7 +678,12 @@ impl FeatureFlags {
         flags.insert(name.to_string(), on);
     }
 }
+```
 
+공유 상태를 여러 스레드에서 읽고 쓰는 `main`이다.
+
+```rust
+// (앞 블록에 이어서)
 fn main() {
     let initial = DEFAULT_FLAGS.iter().map(|(k, v)| (k.to_string(), *v)).collect();
     let ff = Arc::new(FeatureFlags { flags: RwLock::new(initial), reads: AtomicU64::new(0) });
