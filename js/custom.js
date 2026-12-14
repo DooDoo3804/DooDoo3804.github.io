@@ -440,9 +440,24 @@
             var m = host && host.className.match(/language-(\w+)/);
             return m && m[1] !== 'plaintext' && m[1] !== 'text' ? m[1].toUpperCase() + ' 코드' : '코드';
         }
+        // 몇 px 차이로 넘치는 표는 셀 좌우 여백(모바일 8px, _post.scss)을 4px까지 줄여 맞춘다.
+        // 줄여도 안 맞으면 원래 여백으로 두고 스크롤.
+        function snugTable(wrapper) {
+            var table = wrapper.querySelector('table'), row = table && table.rows[0];
+            if (!row) return;
+            table.style.removeProperty('--tt-cell-pad-x');
+            if (!window.matchMedia('(max-width: 767px)').matches) return;
+            var over = wrapper.scrollWidth - wrapper.clientWidth;
+            if (over <= 1) return;
+            var trim = Math.ceil(over / (2 * row.cells.length));
+            if (trim > 4) return;
+            table.style.setProperty('--tt-cell-pad-x', (8 - trim) + 'px');
+            if (wrapper.scrollWidth > wrapper.clientWidth + 1) table.style.removeProperty('--tt-cell-pad-x');
+        }
         function updateScrollRegions() {
             document.querySelectorAll('.post-container .table-responsive, .post-container pre').forEach(function(el) {
                 if (el.tagName === 'PRE' && el.closest('.table-responsive')) return; // 바깥 래퍼가 담당
+                if (el.tagName !== 'PRE') snugTable(el);
                 if (el.scrollWidth > el.clientWidth + 1) {
                     el.setAttribute('tabindex', '0');
                     el.setAttribute('role', 'region');
@@ -523,10 +538,28 @@
         w.className = 'tt-seam';
         return w;
     }
+    // The browser itself may break `#|[cfg]` and `migrate!|()`: the attribute
+    // and macro-call openers go in a nowrap span so `#` or `()` is never left alone.
+    var CODE_GLUE = /(#!?\[|![(\[{])/;
+    function glued(text) {
+        var frag = document.createDocumentFragment();
+        text.split(CODE_GLUE).forEach(function(part, i) {
+            if (!part) return;
+            var node = document.createTextNode(part);
+            if (i % 2) {
+                var span = document.createElement('span');
+                span.className = 'tt-glue';
+                span.appendChild(node);
+                node = span;
+            }
+            frag.appendChild(node);
+        });
+        return frag;
+    }
     function initTableCodeBreaks() {
         document.querySelectorAll('.post-container table').forEach(function(table) {
             table.querySelectorAll('code').forEach(function(code) {
-                if (code.closest('pre') || code.querySelector('wbr')) return;
+                if (code.closest('pre') || code.querySelector('wbr, .tt-glue')) return;
                 var before = code.previousSibling;
                 if (before && before.nodeType === 3 && /\/$/.test(before.nodeValue) &&
                     before.previousSibling && before.previousSibling.nodeName === 'CODE') {
@@ -537,11 +570,11 @@
                 while (walker.nextNode()) nodes.push(walker.currentNode);
                 nodes.forEach(function(node) {
                     var text = node.nodeValue, cuts = seamCuts(text);
-                    if (!cuts.length) return;
+                    if (!cuts.length && !CODE_GLUE.test(text)) return;
                     var frag = document.createDocumentFragment(), from = 0;
                     cuts.concat(text.length).forEach(function(to) {
                         if (from) frag.appendChild(seam());
-                        frag.appendChild(document.createTextNode(text.slice(from, to)));
+                        frag.appendChild(glued(text.slice(from, to)));
                         from = to;
                     });
                     node.parentNode.replaceChild(frag, node);
