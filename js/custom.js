@@ -542,10 +542,16 @@
     // attribute and macro-call openers and a 1–2 letter flag go in a span that is
     // nowrap under 768px, so `#`, `()` or `h` is never left alone. From 768px up
     // holdSplitGlue makes only the spans it finds split nowrap (.is-held).
-    var CODE_GLUE = /(#!?\[|![(\[{]|-\w{1,2}(?!\w))/;
+    // a flag only after a space or the start (`-h`, `-XX`), not `utf-8` or `x-1`
+    var CODE_GLUE = /(#!?\[|![(\[{]|(?<![\w-])-\w{1,2}(?!\w))/;
     function holdSplitGlue() {
+        // start over at every call so the held set matches a fresh load at this width
+        document.querySelectorAll('.post-container table .tt-glue.is-held').forEach(function(g) {
+            g.classList.remove('is-held');
+        });
         if (window.matchMedia('(max-width: 767px)').matches) return;
         // holding one span reflows its table and may split another: a few passes
+        // ponytail: capped at 3 passes, and splits caused by the 3rd pass are not re-measured
         for (var pass = 0; pass < 3; pass++) {
             var split = Array.prototype.filter.call(
                 document.querySelectorAll('.post-container table .tt-glue:not(.is-held)'),
