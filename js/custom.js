@@ -474,10 +474,13 @@
         // web fonts (JetBrains Mono for code) change widths after first layout: measure again
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(updateScrollRegions);
         var regionTimer;
-        window.addEventListener('resize', function() {
+        function scheduleRegions() {
             clearTimeout(regionTimer);
             regionTimer = setTimeout(updateScrollRegions, 150);
-        });
+        }
+        window.addEventListener('resize', scheduleRegions);
+        // fonts.ready may settle before JetBrains Mono swaps in: measure again when it does
+        if (document.fonts) document.fonts.addEventListener('loadingdone', scheduleRegions);
     }
 
     /* --- Table numerals ---
@@ -542,8 +545,7 @@
     // attribute and macro-call openers and a 1–2 letter flag go in a span that is
     // nowrap under 768px, so `#`, `()` or `h` is never left alone. From 768px up
     // holdSplitGlue makes only the spans it finds split nowrap (.is-held).
-    // a flag only after a space or the start (`-h`, `-XX`), not `utf-8` or `x-1`
-    var CODE_GLUE = /(#!?\[|![(\[{]|(?<![\w-])-\w{1,2}(?!\w))/;
+    var CODE_GLUE = /(#!?\[|![(\[{]|-\w{1,2}(?!\w))/;
     function holdSplitGlue() {
         // start over at every call so the held set matches a fresh load at this width
         document.querySelectorAll('.post-container table .tt-glue.is-held').forEach(function(g) {
@@ -561,11 +563,15 @@
         }
     }
     function glued(text) {
-        var frag = document.createDocumentFragment();
+        var frag = document.createDocumentFragment(), last = '';
         text.split(CODE_GLUE).forEach(function(part, i) {
             if (!part) return;
             var node = document.createTextNode(part);
-            if (i % 2) {
+            // a flag only after a space, `(` or the start (`-h`, `-XX`), not `utf-8`
+            // or `x-1` (no regex lookbehind: Safari < 16.4 can't parse one)
+            var flagInWord = part.charAt(0) === '-' && /[\w-]/.test(last);
+            last = part.charAt(part.length - 1);
+            if (i % 2 && !flagInWord) {
                 var span = document.createElement('span');
                 span.className = 'tt-glue';
                 span.appendChild(node);
@@ -659,6 +665,7 @@
         updateEdges();
         // web fonts change line wraps (and so the list height) after first layout
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(function() { revealCurrent(); updateEdges(); });
+        if (document.fonts) document.fonts.addEventListener('loadingdone', function() { revealCurrent(); updateEdges(); });
         strip.addEventListener('scroll', updateEdges, { passive: true });
         window.addEventListener('resize', updateEdges);
     }
